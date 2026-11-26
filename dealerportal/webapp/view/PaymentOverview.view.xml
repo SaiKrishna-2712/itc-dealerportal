@@ -79,29 +79,39 @@
                             <card:Header title="{i18n>itemsByDocType}"/>
                         </f:header>
                         <f:content>
-                            <Table
-                                class="dpDocTable"
-                                items="{payment>/docTypes}"
-                                updateFinished=".onDocTableUpdate">
-                                <columns>
-                                    <Column><Text text="{i18n>colDocType}"/></Column>
-                                    <Column hAlign="End"><Text text="{i18n>colNotDue}"/></Column>
-                                    <Column hAlign="End"><Text text="{i18n>colOverdue}"/></Column>
-                                    <Column hAlign="End"><Text text="{i18n>colTotal}"/></Column>
-                                </columns>
-                                <items>
-                                    <ColumnListItem>
-                                        <cells>
-                                            <ObjectIdentifier title="{payment>docType}"/>
-                                            <Text text="{path:'payment>notDue', formatter:'formatter.amount'}"/>
-                                            <ObjectStatus
-                                                text="{path:'payment>overdue', formatter:'formatter.amount'}"
-                                                state="{path:'payment>overdue', formatter:'formatter.overdueState'}"/>
-                                            <Text text="{path:'payment>total', formatter:'formatter.amount'}"/>
-                                        </cells>
-                                    </ColumnListItem>
-                                </items>
-                            </Table>
+                            <ScrollContainer
+                                class="dpOverviewTableScroll"
+                                width="100%"
+                                height="14rem"
+                                horizontal="true"
+                                vertical="true">
+                                <Table
+                                    class="dpDocTable"
+                                    width="100%"
+                                    fixedLayout="true"
+                                    sticky="ColumnHeaders"
+                                    items="{payment>/docTypes}"
+                                    updateFinished=".onDocTableUpdate">
+                                    <columns>
+                                        <Column width="40%"><Text text="{i18n>colDocType}"/></Column>
+                                        <Column width="20%" hAlign="End"><Text text="{i18n>colNotDue}"/></Column>
+                                        <Column width="20%" hAlign="End"><Text text="{i18n>colOverdue}"/></Column>
+                                        <Column width="20%" hAlign="End"><Text text="{i18n>colTotal}"/></Column>
+                                    </columns>
+                                    <items>
+                                        <ColumnListItem>
+                                            <cells>
+                                                <ObjectIdentifier title="{payment>docType}"/>
+                                                <Text text="{path:'payment>notDue', formatter:'formatter.amount'}"/>
+                                                <ObjectStatus
+                                                    text="{path:'payment>overdue', formatter:'formatter.amount'}"
+                                                    state="{path:'payment>overdue', formatter:'formatter.overdueState'}"/>
+                                                <Text text="{path:'payment>total', formatter:'formatter.amount'}"/>
+                                            </cells>
+                                        </ColumnListItem>
+                                    </items>
+                                </Table>
+                            </ScrollContainer>
                         </f:content>
                     </f:Card>
 

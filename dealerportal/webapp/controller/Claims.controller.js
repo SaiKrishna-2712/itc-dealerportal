@@ -7,100 +7,125 @@ sap.ui.define([
 ], function (Controller, JSONModel, Filter, FilterOperator, MessageToast) {
     "use strict";
 
-    var CLAIMS_ENDPOINT = "finance/getClaims";
-    var MODEL_PATH = "/claims";
-
-    var aSearchFields = [
-        "claimYear",
-        "claimType",
-        "subClaimType",
-        "invoiceNumber",
-        "businessArea",
-        "consignee",
-        "status"
-    ];
-
     return Controller.extend("com.itc.dealerportal.controller.Claims", {
 
         onInit: function () {
+            this.getView().setModel(new JSONModel(this._getDefaultFilters()), "filter");
+            this.getView().setModel(new JSONModel({ step: 1, searched: false, filtersVisible: true, resultCount: 0 }), "ui");
+
             this.getOwnerComponent().getRouter()
                 .getRoute("RouteClaims")
                 .attachPatternMatched(this._onRouteMatched, this);
         },
 
         _onRouteMatched: function () {
-            this._loadClaims();
+            this.getView().getModel("ui").setData({ step: 1, searched: false, filtersVisible: true, resultCount: 0 });
+            this.getView().getModel("filter").setData(this._getDefaultFilters());
         },
 
-        _getUrl: function () {
-            var sBaseUrl = this.getOwnerComponent().getManifestEntry("/sap.app/dataSources/dealerApi/uri");
-
-            return sBaseUrl + CLAIMS_ENDPOINT;
-        },
-
-        _mapClaim: function (oRow) {
+        _getDefaultFilters: function () {
             return {
-                claimNumber: oRow.claimNumber,
-                claimYear: String(oRow.claimYear),
-                claimType: oRow.claimType,
-                subClaimType: oRow.subClaimType,
-                invoiceNumber: oRow.invoiceNumber,
-                docDate: oRow.docDate,
-                businessArea: oRow.businessArea,
-                consignee: oRow.consignee,
-                claimValue: Number(oRow.claimValue),
-                currency: oRow.currency,
-                status: oRow.status
+                customer: "",
+                customers: [{ key: "CH_JAVA", name: "CH.Java & Company" }],
+                claimType: "",
+                claimTypes: ["Quality", "Damage", "Shortage"].map(function (sValue) {
+                    return { key: sValue, name: sValue };
+                }),
+                subClaimType: "",
+                subClaimTypes: ["Quality with GST", "Quality without GST", "Transit Damage", "Quantity Shortage"].map(function (sValue) {
+                    return { key: sValue, name: sValue };
+                }),
+                businessArea: "",
+                businessAreas: ["Bhadrachalam", "Kovai", "Munger", "Saharanpur"].map(function (sValue) {
+                    return { key: sValue, name: sValue };
+                }),
+                consignee: "",
+                docDateFrom: "",
+                docDateTo: "",
+                invoiceNumber: "",
+                gstInvoiceNumber: "",
+                invoicingLocation: "",
+                invoicingLocations: [],
+                product: "",
+                inProcess: false
             };
         },
 
-        _loadClaims: function () {
-            var oView = this.getView();
-            var oModel = oView.getModel("claims");
-
-            if (!oModel) {
-                oModel = new JSONModel({});
-                oView.setModel(oModel, "claims");
-            }
-
-            oView.setBusy(true);
-
-            fetch(this._getUrl(), {
-                headers: {
-                    Accept: "application/json",
-                }
-            })
-                .then(function (oResponse) {
-                    if (!oResponse.ok) {
-                        throw new Error(oResponse.status);
-                    }
-                    return oResponse.json();
-                })
-                .then(function (oResult) {
-                    oModel.setProperty(MODEL_PATH, oResult.value.map(this._mapClaim));
-                }.bind(this))
-                .catch(function () {
-                    MessageToast.show("Unable to load claims");
-                })
-                .finally(function () {
-                    oView.setBusy(false);
-                });
-        },
-
         onSearch: function (oEvent) {
-            var sQuery = oEvent.getParameter("newValue");
+            var oFilter = this.getView().getModel("filter").getData();
             var aFilters = [];
 
-            if (sQuery) {
-                aFilters.push(new Filter({
-                    filters: aSearchFields.map(function (sField) {
-                        return new Filter(sField, FilterOperator.Contains, sQuery);
-                    }),
-                    and: false
-                }));
+            [["claimType", oFilter.claimType], ["subClaimType", oFilter.subClaimType], ["businessArea", oFilter.businessArea]]
+                .forEach(function (aEntry) {
+                    if (aEntry[1]) {
+                        aFilters.push(new Filter(aEntry[0], FilterOperator.EQ, aEntry[1]));
+                    }
+                });
+            [["invoiceNumber", oFilter.invoiceNumber], ["consignee", oFilter.consignee]]
+                .forEach(function (aEntry) {
+                    if (aEntry[1]) {
+                        aFilters.push(new Filter(aEntry[0], FilterOperator.Contains, aEntry[1]));
+                    }
+                });
+            if (oFilter.docDateFrom && oFilter.docDateTo) {
+                aFilters.push(new Filter("docDate", FilterOperator.BT, oFilter.docDateFrom, oFilter.docDateTo));
             }
 
-            this.byId("claimsTable").getBinding("items").filter(aFilters);
+            var oBinding = this.byId("idClaimsTable").getBinding("items");
+            if (oBinding) {
+                oBinding.filter(aFilters);
+                this.getView().getModel("ui").setProperty("/resultCount", oBinding.getLength());
+            }
+            this.getView().getModel("ui").setProperty("/searched", true);
+        },
+
+        onToggleFilters: function () {
+            var oUi = this.getView().getModel("ui");
+            oUi.setProperty("/filtersVisible", !oUi.getProperty("/filtersVisible"));
+        },
+
+        onNext: function () {
+            this.getView().getModel("ui").setProperty("/step", 2);
+        },
+
+        onBack: function () {
+            this.getView().getModel("ui").setProperty("/step", 1);
+        },
+
+        onCancel: function () {
+            this.getOwnerComponent().getRouter().navTo("RouteHome");
+        },
+
+        onMoveToClaims: function () {
+            var aSelected = (this.getView().getModel("claims").getProperty("/claims") || [])
+                .filter(function (oClaim) { return oClaim.selected; });
+
+            if (!aSelected.length) {
+                MessageToast.show("Select at least one item");
+                return;
+            }
+            this.getView().getModel("ui").setProperty("/step", 2);
+        },
+
+        onSelectAll: function () {
+            this._setAllResultsSelected(true);
+        },
+
+        onDeselectAll: function () {
+            this._setAllResultsSelected(false);
+        },
+
+        _setAllResultsSelected: function (bSelected) {
+            var oModel = this.getView().getModel("claims");
+            var aClaims = oModel.getProperty("/claims") || [];
+            aClaims.forEach(function (oClaim) {
+                oClaim.selected = bSelected;
+            });
+            oModel.setProperty("/claims", aClaims);
+        },
+
+        onSubmit: function () {
+            MessageToast.show("Claim submitted");
         },
 
         onNewClaim: function () {

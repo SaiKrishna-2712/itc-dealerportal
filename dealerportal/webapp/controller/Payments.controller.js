@@ -25,6 +25,10 @@ sap.ui.define([
       this._loadData();
     },
 
+    onCreatePayment() {
+      this.getRouter().navTo("RoutePaymentCreate");
+    },
+
     _getDefaultFilters() {
       return {
         tab: "all",
@@ -153,6 +157,14 @@ sap.ui.define([
       oModel.setProperty("/tab", oEvent.getParameter("key"));
       oModel.setProperty("/status", "");
 
+      this._applyFilters();
+    },
+
+    onMobileTabSelect(oEvent) {
+      const oModel = this.getView().getModel("filter");
+
+      oModel.setProperty("/tab", oEvent.getSource().getSelectedKey());
+      oModel.setProperty("/status", "");
       this._applyFilters();
     },
 

@@ -1,7 +1,8 @@
 
 sap.ui.define([
-    "com/itc/dealerportal/controller/BaseController"
-], (BaseController) => {
+    "com/itc/dealerportal/controller/BaseController",
+    "sap/ui/Device"
+], (BaseController, Device) => {
     "use strict";
 
     return BaseController.extend("com.itc.dealerportal.controller.App", {
@@ -9,12 +10,37 @@ sap.ui.define([
         onInit() {
             var mAppViewModel = this.getOwnerComponent().getModel("mAppViewModel");
             mAppViewModel.setProperty("/isMenuExpanded", false);
+            this.getOwnerComponent().getRouter()
+                .attachRouteMatched(this._closeMobileMenu, this);
+        },
+
+        onMenuButtonPress() {
+            var oToolPage = this.byId("toolPage");
+            this._setMenuExpanded(!oToolPage.getSideExpanded());
+        },
+
+        _setMenuExpanded(bExpanded) {
+            this.getOwnerComponent().getModel("mAppViewModel")
+                .setProperty("/isMenuExpanded", bExpanded);
+            this.byId("toolPage").setSideExpanded(bExpanded);
+            this.byId("sideNavigation").setExpanded(bExpanded);
+        },
+
+        _closeMobileMenu() {
+            if (Device.system.phone) {
+                this._setMenuExpanded(false);
+            }
         },
 
         onItemSelect(oEvent) {
             var sKey = oEvent.getParameter("item").getKey();
+            var oRouter = this.getOwnerComponent().getRouter();
 
-            this.getOwnerComponent().getRouter().navTo(sKey);
+            if (oRouter.getRoute(sKey)) {
+                oRouter.navTo(sKey);
+            }
+
+            this._closeMobileMenu();
         }
 
     });

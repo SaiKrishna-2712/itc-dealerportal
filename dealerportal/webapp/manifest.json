@@ -68,7 +68,7 @@
       },
       "claims": {
         "type": "sap.ui.model.json.JSONModel",
-        "uri": "model/claims.json"
+        "uri": "model/mockData/claims.json"
       }
     },
     "resources": {
@@ -132,6 +132,13 @@
           "target": [
             "TargetClaimsOverview"
           ]
+        },
+        {
+          "name": "RoutePaymentCreate",
+          "pattern": "payments/create",
+          "target": [
+            "TargetPaymentCreate"
+          ]
         }
       ],
       "targets": {
@@ -158,6 +165,10 @@
         "TargetClaimsOverview": {
           "id": "idClaimsOverviewPage",
           "name": "ClaimsOverview"
+        },
+        "TargetPaymentCreate": {
+          "id": "idPaymentCreatePage",
+          "name": "PaymentCreate"
         }
       }
     },

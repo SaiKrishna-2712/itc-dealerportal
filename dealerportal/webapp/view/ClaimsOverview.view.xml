@@ -45,7 +45,7 @@
 
                             <grid:CSSGrid
                                 class="dpFilterGrid"
-                                gridTemplateColumns="minmax(0, 14rem) minmax(0, 18rem) minmax(0, 18rem) auto auto"
+                                gridTemplateColumns="minmax(0, 14rem) minmax(0, 18rem) minmax(0, 18rem) minmax(0, 1fr) auto auto"
                                 gridGap="1rem"
                             >
                                 <Select

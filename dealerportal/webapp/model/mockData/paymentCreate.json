@@ -1,0 +1,33 @@
+{
+  "customers": [
+    { "key": "CH_JAVA", "name": "CH.Java & Company" }
+  ],
+  "paymentTypes": [
+    { "key": "Advance", "name": "Advance" },
+    { "key": "Settlement with Payment", "name": "Settlement with Payment" }
+  ],
+  "documentTypes": [
+    { "key": "Invoice", "name": "Invoice" },
+    { "key": "Debit Note", "name": "Debit Note" },
+    { "key": "Credit Note", "name": "Credit Note" },
+    { "key": "Advance", "name": "Advance" }
+  ],
+  "instrumentTypes": [
+    { "key": "RTGS", "name": "RTGS" },
+    { "key": "NEFT", "name": "NEFT" },
+    { "key": "Cheque", "name": "Cheque" }
+  ],
+  "banks": [
+    { "key": "HDFC", "name": "HDFC Bank" },
+    { "key": "SBI", "name": "State Bank of India" },
+    { "key": "ICICI", "name": "ICICI Bank" }
+  ],
+  "openItems": [
+    { "id": "OI-1", "customer": "CH_JAVA", "overdueFlag": true, "overdueDays": 40, "busArea": "2000", "docType": "RV", "docTypeName": "Invoice", "docNo": "0900113433", "invoiceNo": "0900113433", "docDate": "2026-11-03", "dueDate": "2026-12-03", "paymentTerm": "C030", "docAmount": 566400, "balanceAmount": 566400, "referenceNo": "E24AC22161000009", "claimAmount": 0, "remarks": "", "tds": 1200 },
+    { "id": "OI-2", "customer": "CH_JAVA", "overdueFlag": true, "overdueDays": 23, "busArea": "2000", "docType": "RV", "docTypeName": "Invoice", "docNo": "0900113445", "invoiceNo": "0900113445", "docDate": "2026-11-05", "dueDate": "2026-12-05", "paymentTerm": "C030", "docAmount": 47369, "balanceAmount": 47369, "referenceNo": "E36A125101000095", "claimAmount": 0, "remarks": "", "tds": 1200 },
+    { "id": "OI-3", "customer": "CH_JAVA", "overdueFlag": true, "overdueDays": 23, "busArea": "2000", "docType": "DC", "docTypeName": "Credit Note", "docNo": "0900113446", "invoiceNo": "0900113446", "docDate": "2026-11-10", "dueDate": "2026-12-10", "paymentTerm": "C030", "docAmount": 46953, "balanceAmount": 46953, "referenceNo": "E36A125101000096", "claimAmount": 0, "remarks": "", "tds": 1200 },
+    { "id": "OI-4", "customer": "CH_JAVA", "overdueFlag": true, "overdueDays": 23, "busArea": "2000", "docType": "DC", "docTypeName": "Credit Note", "docNo": "0900113447", "invoiceNo": "0900113447", "docDate": "2026-11-12", "dueDate": "2026-12-12", "paymentTerm": "C030", "docAmount": 46953, "balanceAmount": 46953, "referenceNo": "E36A125101000097", "claimAmount": 0, "remarks": "", "tds": 1200 },
+    { "id": "OI-5", "customer": "CH_JAVA", "overdueFlag": false, "overdueDays": 0, "busArea": "2000", "docType": "DB", "docTypeName": "Debit Note", "docNo": "0900113448", "invoiceNo": "0900113448", "docDate": "2026-11-15", "dueDate": "2026-12-15", "paymentTerm": "C030", "docAmount": 25000, "balanceAmount": 25000, "referenceNo": "E36A125101000098", "claimAmount": 0, "remarks": "", "tds": 0 },
+    { "id": "OI-6", "customer": "CH_JAVA", "overdueFlag": true, "overdueDays": 12, "busArea": "2000", "docType": "RV", "docTypeName": "Invoice", "docNo": "0900113449", "invoiceNo": "0900113449", "docDate": "2026-11-18", "dueDate": "2026-12-18", "paymentTerm": "C030", "docAmount": 120000, "balanceAmount": 120000, "referenceNo": "E36A125101000099", "claimAmount": 0, "remarks": "", "tds": 1200 }
+  ]
+}

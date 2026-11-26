@@ -8,6 +8,7 @@
 
     <tnt:ToolPage
         id="toolPage"
+        sideExpanded="{mAppViewModel>/isMenuExpanded}"
         class="sapUiDemoToolPage">
 
         <!-- ================= HEADER ================= -->

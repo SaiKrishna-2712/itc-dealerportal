@@ -34,13 +34,14 @@
                     <Button
                         icon="sap-icon://add"
                         text="{i18n>addPayment}"
-                        type="Emphasized"/>
+                        type="Emphasized"
+                        press=".onCreatePayment"/>
                 </Toolbar>
 
                 <!-- Filter Section -->
                 <f:Card class="dpFilterPanel">
                     <f:content>
-                        <VBox renderType="Bare">
+                        <VBox renderType="Bare" width="100%">
 
                             <!-- Payment Status Tabs -->
                             <IconTabBar
@@ -71,14 +72,26 @@
                                 </items>
                             </IconTabBar>
 
+                            <Select
+                                class="dpPaymentsMobileTab"
+                                width="100%"
+                                selectedKey="{filter>/tab}"
+                                change=".onMobileTabSelect">
+                                <core:Item key="all" text="{i18n>tabAll}"/>
+                                <core:Item key="Pending" text="{i18n>tabPending}"/>
+                                <core:Item key="Approved" text="{i18n>tabApproved}"/>
+                                <core:Item key="Rejected" text="{i18n>tabRejected}"/>
+                            </Select>
+
                             <!-- Filter Controls -->
                             <grid:CSSGrid
-                                class="dpPaymentsFilterGrid"
+                                class="dpFilterGrid dpPaymentsFilterGrid"
                                 gridTemplateColumns="repeat(5, minmax(0, 1fr)) minmax(12rem, auto)"
                                 gridGap="1rem">
 
                                 <!-- Customer -->
                                 <ComboBox
+                                    width="100%"
                                     placeholder="{i18n>customer}"
                                     selectedKey="{filter>/customer}"
                                     items="{filter>/customers}">
@@ -90,6 +103,7 @@
 
                                 <!-- Payment Type -->
                                 <ComboBox
+                                    width="100%"
                                     placeholder="{i18n>paymentType}"
                                     selectedKey="{filter>/paymentType}"
                                     items="{filter>/paymentTypes}">
@@ -101,6 +115,7 @@
 
                                 <!-- Submitted Date -->
                                 <DatePicker
+                                    width="100%"
                                     placeholder="{i18n>submittedDate}"
                                     value="{filter>/submittedDate}"
                                     valueFormat="yyyy-MM-dd"
@@ -108,6 +123,7 @@
 
                                 <!-- Payment Date -->
                                 <DatePicker
+                                    width="100%"
                                     placeholder="{i18n>paymentDate}"
                                     value="{filter>/paymentDate}"
                                     valueFormat="yyyy-MM-dd"
@@ -115,6 +131,7 @@
 
                                 <!-- Status -->
                                 <ComboBox
+                                    width="100%"
                                     placeholder="{i18n>status}"
                                     selectedKey="{filter>/status}"
                                     items="{filter>/statuses}">
@@ -129,7 +146,7 @@
                                     class="dpPaymentsFilterActions"
                                     width="100%"
                                     justifyContent="End"
-                                    alignItems="Center">
+                                    alignItems="Stretch">
 
                                     <Button
                                         text="{i18n>applyFilter}"
@@ -139,7 +156,7 @@
                                     <Button
                                         text="{i18n>reset}"
                                         press=".onResetFilter"
-                                        class="sapUiTinyMarginBegin"/>
+                                        class="sapUiTinyMarginBegin dpPaymentResetButton"/>
 
                                 </HBox>
 
