@@ -388,6 +388,11 @@
 .dpPaymentCreate .dpStep[data-done="true"] .dpStepLabel { color: var(--sapPositiveColor); }
 
 .dpPaymentCreate .dpMakeGrid { padding: 0.5rem 1rem 1rem; }
+.dpPaymentCreate .dpAdvancePaymentGrid { padding: 0.5rem 1rem 1rem; }
+.dpPaymentCreate .dpAdvancePaymentColumn { gap: 1rem; }
+.dpPaymentCreate .dpAdvanceUploadButton { align-self: start; }
+.dpPaymentCreate .dpAdvanceDraweeField { margin-top: 2rem; }
+.dpPaymentCreate .dpAdvanceAttachmentField { margin-top: 3rem; }
 .dpPaymentCreate .dpItemCount {
   display: block;
   padding: 0.75rem 1rem;
@@ -401,6 +406,7 @@
 
 @media (max-width: 600px) {
   .dpPaymentCreate .dpMakeGrid { grid-template-columns: minmax(0, 1fr) !important; }
+  .dpPaymentCreate .dpAdvancePaymentGrid { grid-template-columns: minmax(0, 1fr) !important; }
 }
 
 .dpPaymentCreate .sapFCardContent,

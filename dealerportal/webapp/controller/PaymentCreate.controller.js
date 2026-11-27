@@ -35,9 +35,9 @@ sap.ui.define([
         dueDateFrom: null,
         dueDateTo: null,
         documentNo: "",
+        documentTypes: [],
         overDueDays: "",
         referenceNo: "",
-        documentTypes: [],
         instrumentType: "",
         draweeBank: "",
         tds194Q: 0,
@@ -45,6 +45,7 @@ sap.ui.define([
         instrumentNo: "",
         instrumentAmount: "",
         depositingBank: "",
+        businessArea: "",
         paymentDate: null,
         reason: ""
       };
@@ -54,6 +55,7 @@ sap.ui.define([
       return {
         step: 1,
         searched: false,
+        showSettlementCriteria: false,
         results: [],
         resultCount: 0,
         selectedCount: 0,
@@ -125,7 +127,8 @@ sap.ui.define([
     onSearch() {
       const oForm = this.getView().getModel("form").getData();
       const oUi = this.getView().getModel("ui");
-      const aAll = this.getView().getModel("options").getProperty("/openItems") || [];
+      const oOptions = this.getView().getModel("options");
+      const aAll = oOptions.getProperty("/openItems") || [];
 
       const aResults = aAll.filter((oItem) =>
         (!oForm.customer || oItem.customer === oForm.customer)
@@ -134,7 +137,6 @@ sap.ui.define([
         && (!oForm.documentNo || oItem.docNo.includes(oForm.documentNo) || oItem.invoiceNo.includes(oForm.documentNo))
         && (!oForm.overDueDays || oItem.overdueDays > Number(oForm.overDueDays))
         && (!oForm.referenceNo || oItem.referenceNo.includes(oForm.referenceNo))
-        && (!oForm.documentTypes.length || oForm.documentTypes.includes(oItem.docTypeName))
       );
 
       this.byId("idOpenItemsTable").removeSelections(true);
@@ -144,6 +146,24 @@ sap.ui.define([
       oUi.setProperty("/searched", true);
     },
 
+    onPaymentTypeChange(oEvent) {
+      const sType = oEvent.getSource().getSelectedKey();
+      const oUi = this.getView().getModel("ui");
+      const oOptions = this.getView().getModel("options");
+      const bSettlement = sType === "SETTLEMENT_WITH_PAYMENT" || sType === "SETTLEMENT_WITHOUT_PAYMENT";
+      const aDocumentTypes = bSettlement
+        ? oOptions.getProperty("/settlementDocumentTypes") || []
+        : oOptions.getProperty(`/documentTypesByPaymentType/${sType}`) || [];
+
+      oOptions.setProperty("/documentTypes", aDocumentTypes);
+      this.getView().getModel("form").setProperty("/documentTypes", []);
+      oUi.setProperty("/showSettlementCriteria", sType === "SETTLEMENT_WITH_PAYMENT" || sType === "SETTLEMENT_WITHOUT_PAYMENT");
+      oUi.setProperty("/searched", false);
+      oUi.setProperty("/results", []);
+      oUi.setProperty("/resultCount", 0);
+      oUi.setProperty("/selectedCount", 0);
+    },
+
     onSelectionChange(oEvent) {
       const iCount = oEvent.getSource().getSelectedContexts().length;
 
@@ -151,7 +171,10 @@ sap.ui.define([
     },
 
     onNext() {
-      const aItems = this.byId("idOpenItemsTable")
+      const bAdvancePayment = ["ADVANCE", "RESIDUAL_ADVANCE"].includes(
+        this.getView().getModel("form").getProperty("/paymentType")
+      );
+      const aItems = bAdvancePayment ? [] : this.byId("idOpenItemsTable")
         .getSelectedContexts()
         .map((oContext) => ({ ...oContext.getObject() }));
 

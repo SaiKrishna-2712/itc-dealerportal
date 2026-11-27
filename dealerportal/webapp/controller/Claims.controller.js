@@ -28,7 +28,16 @@ sap.ui.define([
                 customer: "",
                 customers: [{ key: "CH_JAVA", name: "CH.Java & Company" }],
                 claimType: "",
-                claimTypes: ["Quality", "Damage", "Shortage"].map(function (sValue) {
+                claimTypes: [
+                    "Price Difference",
+                    "Quality",
+                    "Short Shipment",
+                    "OD Interest Waiver",
+                    "Other Claims",
+                    "Offline Special Discount",
+                    "Offline Dealer Incentive",
+                    "Offline Cash Discount"
+                ].map(function (sValue) {
                     return { key: sValue, name: sValue };
                 }),
                 subClaimType: "",

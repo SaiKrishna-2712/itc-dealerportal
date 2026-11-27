@@ -74,6 +74,7 @@
                                         width="100%"
                                         placeholder="{i18n>select}"
                                         selectedKey="{form>/paymentType}"
+                                        selectionChange=".onPaymentTypeChange"
                                         items="{options>/paymentTypes}">
                                         <core:Item key="{options>key}" text="{options>name}"/>
                                     </ComboBox>
@@ -223,7 +224,7 @@
                     </f:content>
                 </f:Card>
 
-                <f:Card class="dpTableCard" visible="{= ${ui>/step} === 2 }">
+                <f:Card class="dpTableCard" visible="{= ${ui>/step} === 2 &amp;&amp; ${form>/paymentType} !== 'ADVANCE' &amp;&amp; ${form>/paymentType} !== 'RESIDUAL_ADVANCE' }">
                     <f:header>
                         <card:Header title="{i18n>selectedItemTitle}"/>
                     </f:header>
@@ -299,15 +300,16 @@
 
                 <f:Card visible="{= ${ui>/step} === 2 }">
                     <f:header>
-                        <card:Header title="{i18n>stepMakePayment}"/>
+                        <card:Header title="{= ${form>/paymentType} === 'ADVANCE' || ${form>/paymentType} === 'RESIDUAL_ADVANCE' ? ${i18n>advancesTitle} : ${i18n>stepMakePayment} }"/>
                     </f:header>
                     <f:content>
                         <grid:CSSGrid
                             class="dpMakeGrid"
+                            visible="{= ${form>/paymentType} !== 'ADVANCE' &amp;&amp; ${form>/paymentType} !== 'RESIDUAL_ADVANCE' }"
                             gridTemplateColumns="repeat(5, minmax(0, 1fr))"
                             gridGap="1rem 1.5rem">
 
-                            <VBox>
+                            <VBox visible="{= ${form>/paymentType} !== 'ADVANCE' &amp;&amp; ${form>/paymentType} !== 'RESIDUAL_ADVANCE' }">
                                 <Label text="{i18n>totalAmount}" labelFor="idTotalAmount"/>
                                 <Input
                                     id="idTotalAmount"
@@ -337,12 +339,12 @@
                                     value="{form>/draweeBank}"/>
                             </VBox>
 
-                            <VBox>
+                            <VBox visible="{= ${form>/paymentType} !== 'ADVANCE' &amp;&amp; ${form>/paymentType} !== 'RESIDUAL_ADVANCE' }">
                                 <Label text="{i18n>tds194Q}" labelFor="idTds194Q"/>
                                 <Input id="idTds194Q" width="100%" editable="false" value="{form>/tds194Q}"/>
                             </VBox>
 
-                            <VBox>
+                            <VBox visible="{= ${form>/paymentType} !== 'ADVANCE' &amp;&amp; ${form>/paymentType} !== 'RESIDUAL_ADVANCE' }">
                                 <Label text="{i18n>tds194A}" labelFor="idTds194A"/>
                                 <Input id="idTds194A" width="100%" editable="false" value="{form>/tds194A}"/>
                             </VBox>
@@ -387,7 +389,19 @@
                                     dateValue="{form>/paymentDate}"/>
                             </VBox>
 
-                            <VBox>
+                            <VBox visible="{= ${form>/paymentType} === 'ADVANCE' || ${form>/paymentType} === 'RESIDUAL_ADVANCE' }">
+                                <Label text="{i18n>businessArea}" labelFor="idBusinessArea"/>
+                                <ComboBox
+                                    id="idBusinessArea"
+                                    width="100%"
+                                    placeholder="{i18n>select}"
+                                    selectedKey="{form>/businessArea}"
+                                    items="{options>/businessAreas}">
+                                    <core:Item key="{options>key}" text="{options>name}"/>
+                                </ComboBox>
+                            </VBox>
+
+                            <VBox visible="{= ${form>/paymentType} !== 'ADVANCE' &amp;&amp; ${form>/paymentType} !== 'RESIDUAL_ADVANCE' }">
                                 <Label text="{i18n>reasonLabel}" labelFor="idReason"/>
                                 <Input
                                     id="idReason"
@@ -408,6 +422,76 @@
                             </VBox>
 
                         </grid:CSSGrid>
+
+                        <grid:CSSGrid
+                            class="dpAdvancePaymentGrid"
+                            visible="{= ${form>/paymentType} === 'ADVANCE' || ${form>/paymentType} === 'RESIDUAL_ADVANCE' }"
+                            gridTemplateColumns="repeat(2, minmax(0, 1fr))"
+                            gridGap="1.5rem 3rem">
+                            <VBox class="dpAdvancePaymentColumn" renderType="Bare">
+                                <VBox>
+                                    <Label text="{i18n>instrumentType}" required="true" labelFor="idAdvanceInstrumentType"/>
+                                    <ComboBox
+                                        id="idAdvanceInstrumentType"
+                                        width="100%"
+                                        placeholder="{i18n>select}"
+                                        selectedKey="{form>/instrumentType}"
+                                        items="{options>/instrumentTypes}">
+                                        <core:Item key="{options>key}" text="{options>name}"/>
+                                    </ComboBox>
+                                </VBox>
+                                <VBox class="dpAdvanceDraweeField">
+                                    <Label text="{i18n>draweeBank}" required="true" labelFor="idAdvanceDraweeBank"/>
+                                    <Input id="idAdvanceDraweeBank" width="100%" placeholder="{i18n>enterDraweeBank}" value="{form>/draweeBank}"/>
+                                </VBox>
+                                <VBox class="dpAdvanceAttachmentField">
+                                    <Label text="{i18n>attachment}" labelFor="idAdvanceAttachment"/>
+                                    <u:FileUploader
+                                        id="idAdvanceAttachment"
+                                        width="100%"
+                                        placeholder="{i18n>noFileChosen}"
+                                        buttonText="{i18n>chooseFile}"
+                                        uploadOnChange="false"/>
+                                </VBox>
+                            </VBox>
+                            <VBox class="dpAdvancePaymentColumn" renderType="Bare">
+                                <VBox>
+                                    <Label text="{i18n>instrumentNumber}" required="true" labelFor="idAdvanceInstrumentNo"/>
+                                    <Input id="idAdvanceInstrumentNo" width="100%" placeholder="{i18n>enterInstrumentNumber}" value="{form>/instrumentNo}"/>
+                                </VBox>
+                                <VBox>
+                                    <Label text="{i18n>instrumentAmount}" required="true" labelFor="idAdvanceInstrumentAmount"/>
+                                    <Input id="idAdvanceInstrumentAmount" width="100%" type="Number" value="{form>/instrumentAmount}"/>
+                                </VBox>
+                                <VBox>
+                                    <Label text="{i18n>depositingBank}" labelFor="idAdvanceDepositingBank"/>
+                                    <ComboBox
+                                        id="idAdvanceDepositingBank"
+                                        width="100%"
+                                        placeholder="{i18n>selectBank}"
+                                        selectedKey="{form>/depositingBank}"
+                                        items="{options>/banks}">
+                                        <core:Item key="{options>key}" text="{options>name}"/>
+                                    </ComboBox>
+                                </VBox>
+                                <VBox>
+                                    <Label text="{i18n>paymentDateLabel}" required="true" labelFor="idAdvancePaymentDate"/>
+                                    <DatePicker id="idAdvancePaymentDate" width="100%" placeholder="{i18n>datePlaceholder}" displayFormat="dd/MM/yyyy" dateValue="{form>/paymentDate}"/>
+                                </VBox>
+                                <VBox>
+                                    <Label text="{i18n>businessArea}" labelFor="idAdvanceBusinessArea"/>
+                                    <ComboBox
+                                        id="idAdvanceBusinessArea"
+                                        width="100%"
+                                        placeholder="{i18n>select}"
+                                        selectedKey="{form>/businessArea}"
+                                        items="{options>/businessAreas}">
+                                        <core:Item key="{options>key}" text="{options>name}"/>
+                                    </ComboBox>
+                                </VBox>
+                                <Button text="{i18n>upload}" class="dpAdvanceUploadButton"/>
+                            </VBox>
+                        </grid:CSSGrid>
                     </f:content>
                 </f:Card>
 
@@ -426,7 +510,7 @@
                     icon="sap-icon://navigation-right-arrow"
                     text="{i18n>next}"
                     visible="{= ${ui>/step} === 1 }"
-                    enabled="{= ${ui>/selectedCount} &gt; 0 }"
+                    enabled="{= ${ui>/selectedCount} &gt; 0 || ${form>/paymentType} === 'ADVANCE' || ${form>/paymentType} === 'RESIDUAL_ADVANCE' }"
                     press=".onNext"/>
                 <Button
                     text="{i18n>submit}"
