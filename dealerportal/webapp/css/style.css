@@ -1,18 +1,429 @@
 /* Enter your custom styles here */
+
 :root {
     --sapShellColor: #000080;
     --sapShell_SubBrand_TextColor: #F0F2FA;
-    --sapShell_InteractiveTextColor:#F0F2FA; 
+    --sapShell_InteractiveTextColor: #F0F2FA;
+    --dash-bg: #edf1f5;
+    --dash-ink: #1d2d5c;
+    --dash-muted: #5b6b8c;
+    --dash-line: #e3e8ef;
+    --dash-card: #ffffff;
+
+    --tone-blue: #bcdcfc;
+    --tone-green: #6fcf97;
+    --tone-tan: #d6c38f;
+    --tone-purple: #b8a3e0;
+
+    --bar-green: #2e7d32;
+    --bar-orange: #e9730c;
+    --bar-red: #a50e0e;
 }
+/* App View Styles Start*/
+
 
 .mainTitleCss {
     color: #F0F2FA !important;
-    font-size:16px !important;
+    font-size: 16px !important;
     font-style: normal !important;
     font-weight: 600 !important;
     line-height: normal !important;
 }
 
-.mainVBoxCss {
-    height: 100%;
+/* App View Styles End*/
+
+
+.salesOVCardCss {
+    border-radius: 8px;
+    background: #CBDCE4;
+    display: flex;
+    width: 100%;
+    padding: 12px 12px 20px 12px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 12px;
+
+}
+
+.stockLotCardCss {
+    border-radius: 8px;
+    background: #E1E5F3;
+    display: flex;
+    width: 100%;
+    padding: 12px 12px 20px 12px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.finCardCss {
+    border-radius: 8px;
+    background: #F3E1F0;
+    display: flex;
+    width: 100%;
+    padding: 12px 12px 20px 12px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.kpiCardCss {
+    border-radius: 8px;
+    background: #FFF;
+    box-shadow: 0 0 2px 0 rgba(34, 53, 72, 0.20), 0 2px 4px 0 rgba(34, 53, 72, 0.20);
+    display: flex;
+    height: 113px;
+    padding: 12px 12px 16px 12px;
+    flex-direction: column;
+    align-items: flex-start;
+    flex: 1 0 0;
+}
+
+/* =====================================================
+   Page + spacing
+   ===================================================== */
+.dashPageCss,
+.dashPageCss > section {
+    background: var(--dash-bg);
+}
+
+.dashBodyCss {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 90rem;
+    margin: 0 auto;
+    padding: 1rem 1rem 2rem;
+}
+
+.blockTitleCss,
+.sectionTitleCss,
+.panelTitleCss {
+    color: var(--dash-ink);
+}
+
+.blockTitleCss {
+    margin: 1.75rem 0 0.75rem;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+/* =====================================================
+   Hero banner
+   ===================================================== */
+.heroCss {
+    box-sizing: border-box;
+    padding: 1.25rem 1.5rem;
+    border-radius: 1rem;
+    color: #fff;
+    background:
+        radial-gradient(120% 140% at 70% 10%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 55%),
+        linear-gradient(100deg, #5a5fb6 0%, #7466c4 55%, #8a82d2 100%);
+}
+
+.heroDateCss.sapMText {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.8rem;
+}
+
+.heroNameCss.sapMTitle {
+    color: #fff;
+    font-weight: 700;
+    margin-right: 0.4rem;
+}
+
+.heroPersonaCss.sapMText {
+    color: #fff;
+    font-size: 1.25rem;
+    font-weight: 400;
+}
+
+/* =====================================================
+   KPI sections (three tinted containers, fixed height)
+   ===================================================== */
+.kpiRowCss {
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.kpiSectionCss {
+    box-sizing: border-box;
+    flex: 1 1 22rem;
+    min-width: 0;
+    height: 12rem;                  /* fixed height */
+    padding: 0.9rem 0.9rem 0.6rem;
+    border-radius: 0.9rem;
+    overflow: hidden;
+}
+
+.kpiSalesCss  { background: #CBDCE4; }
+.kpiStockCss  { background: #E1E5F3; }
+.kpiFinCss    { background: #F3E1F0; }
+
+.sectionTitleCss.sapMTitle {
+    margin-bottom: 0.6rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+/* Fixed-size KPI cards */
+.kpiCardCss {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    width: 9rem;
+    min-width: 9rem;
+    height: 6.75rem;                /* fixed height */
+    margin-right: 0.5rem;
+    padding: 0.6rem 0.7rem;
+    overflow: hidden;
+    background: var(--dash-card);
+    border-radius: 0.6rem;
+    box-shadow: 0 1px 3px rgba(20, 40, 80, 0.12);
+}
+
+.kpiLabelCss.sapMText {
+    color: var(--dash-ink);
+    font-size: 0.8rem;
+    line-height: 1.1rem;
+    white-space: normal;
+    word-break: break-word;
+}
+
+.kpiValueCss.sapMTitle {
+    margin: 0.25rem 0;
+    color: var(--dash-ink);
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.kpiSubCss.sapMObjStatus {
+    font-size: 0.65rem;
+    line-height: 0.9rem;
+}
+
+.kpiSubCss .sapMObjStatusText {
+    white-space: normal;
+    word-break: break-word;
+}
+
+/* =====================================================
+   Application tiles
+   ===================================================== */
+.appRowCss {
+    gap: 0.75rem;
+}
+
+.appTileCss.sapFCard {
+    box-sizing: border-box;
+    flex: 1 1 14rem;
+    min-width: 12rem;
+    height: 4rem;                   /* fixed height */
+    border-radius: 0.6rem;
+}
+
+.appTileCss .sapFCardHeader {
+    position: relative;
+    padding-right: 2.25rem;
+}
+
+.appTileCss .sapFCardTitle {
+    color: var(--dash-ink);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.appTileCss .sapFCardSubtitle {
+    color: var(--dash-muted);
+    font-size: 0.7rem;
+}
+
+/* chevron on the right of each tile */
+.appTileCss .sapFCardHeader::after {
+    content: "\203A";
+    position: absolute;
+    top: 50%;
+    right: 1rem;
+    transform: translateY(-55%);
+    color: var(--dash-ink);
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+/* =====================================================
+   Panels (white containers with titles)
+   ===================================================== */
+.panelRowCss {
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.panelCss {
+    box-sizing: border-box;
+    flex: 1 1 26rem;
+    min-width: 0;
+    height: 21rem;                  /* fixed height */
+    padding: 1rem 1.25rem;
+    overflow: hidden;
+    background: var(--dash-card);
+    border-radius: 0.9rem;
+    box-shadow: 0 1px 3px rgba(20, 40, 80, 0.08);
+}
+
+.panelTitleCss.sapMTitle {
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+/* ---------- Aging list ---------- */
+.agingListCss {
+    margin-top: 1.5rem;
+}
+
+.agingRowCss {
+    box-sizing: border-box;
+    height: 3.1rem;
+    border-bottom: 1px solid var(--dash-line) !important;
+}
+
+.agingRowCss:last-child {
+    border-bottom: 0 !important;
+}
+
+.agingLabelCss.sapMText {
+    flex: 0 0 8.5rem;
+    color: var(--dash-ink);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.agingLabelCss[data-tone="red"] {
+    color: var(--bar-red);
+}
+
+.agingAmountCss.sapMText {
+    flex: 0 0 7rem;
+    text-align: right;
+    color: var(--dash-muted);
+    font-size: 0.75rem;
+    white-space: normal;
+}
+
+.agingBarCss.sapMPI {
+    flex: 1 1 auto;
+    min-width: 4rem;
+    height: 0.5rem !important;
+    margin: 0 0.75rem !important;
+    background: transparent;
+    border: 0;
+}
+
+.agingBarCss .sapMPIBar {
+    border-radius: 0.3rem;
+}
+
+.agingBarCss[data-tone="green"]  .sapMPIBar { background: var(--bar-green)  !important; }
+.agingBarCss[data-tone="orange"] .sapMPIBar { background: var(--bar-orange) !important; }
+.agingBarCss[data-tone="red"]    .sapMPIBar { background: var(--bar-red)    !important; }
+
+/* ---------- Column chart ---------- */
+.chartBoxCss {
+    width: 100%;
+    height: 17rem;
+}
+
+/* ---------- Donut + legend ---------- */
+.donutRowCss {
+    margin-top: 0.5rem;
+    gap: 1rem;
+}
+
+.donutWrapCss {
+    position: relative;
+    flex: 0 0 13rem;
+    width: 13rem;
+    height: 13rem;
+}
+
+.donutCenterCss {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.donutTotalCss.sapMTitle {
+    color: var(--dash-ink);
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
+.donutCaptionCss.sapMText {
+    color: var(--dash-muted);
+    font-size: 0.7rem;
+}
+
+.legendCss {
+    flex: 1 1 12rem;
+    min-width: 11rem;
+}
+
+.legendRowCss {
+    box-sizing: border-box;
+    height: 2.4rem;
+    border-bottom: 1px solid var(--dash-line);
+}
+
+.legendRowCss:last-child {
+    border-bottom: 0;
+}
+
+.legendDotCss {
+    flex: 0 0 0.7rem;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin-right: 0.6rem;
+    border-radius: 0.2rem;
+}
+
+.legendDotCss[data-tone="blue"]   { background: var(--tone-blue); }
+.legendDotCss[data-tone="green"]  { background: var(--tone-green); }
+.legendDotCss[data-tone="tan"]    { background: var(--tone-tan); }
+.legendDotCss[data-tone="purple"] { background: var(--tone-purple); }
+
+.legendLabelCss.sapMText {
+    color: var(--dash-ink);
+    font-size: 0.8rem;
+    white-space: normal;
+    word-break: break-word;
+}
+
+.legendValueCss.sapMText {
+    margin-left: 0.5rem;
+    color: var(--dash-ink);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+/* =====================================================
+   Small screens
+   ===================================================== */
+@media (max-width: 600px) {
+    .panelCss {
+        flex-basis: 100%;
+        height: auto;
+        min-height: 21rem;
+    }
+
+    .donutWrapCss {
+        margin: 0 auto;
+    }
+
+    .heroPersonaCss.sapMText {
+        font-size: 1rem;
+    }
 }
