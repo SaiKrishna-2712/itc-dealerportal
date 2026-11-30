@@ -1,7 +1,521 @@
-<mvc:View controllerName="com.itc.dealerportal.controller.Home"
+<mvc:View
+    controllerName="com.itc.dealerportal.controller.Home"
     xmlns:mvc="sap.ui.core.mvc"
-    xmlns="sap.m">
-    <Page id="idHomePage" showHeader="false">
-        <Title text="Home Page"></Title>
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.f"
+    xmlns:card="sap.f.cards"
+    xmlns:viz="sap.viz.ui5.controls"
+    xmlns:viz.data="sap.viz.ui5.data"
+    xmlns:viz.feeds="sap.viz.ui5.controls.common.feeds"
+    xmlns="sap.m"
+>
+    <Page
+        id="idHomePage"
+        showHeader="false"
+        enableScrolling="true"
+        class="dashPageCss"
+    >
+        <content>
+            <VBox class="dashBodyCss">
+                <!-- ===================== HERO ===================== -->
+                <f:HeroBanner
+                    headerText="Good Morning, Anna"
+                    overlineText="Monday, May 26, 2026"
+                    backgroundImage="{mAppViewModel>/heroBannerImg}"
+                />
+
+                <!-- ===================== KPI SECTIONS ===================== -->
+                <HBox
+                    wrap="NoWrap"
+                    class="kpiRowCss"
+                >
+                    <!-- Sales Overview -->
+                    <VBox class="kpiSectionCss kpiSalesCss">
+                        <Title
+                            text="Sales Overview"
+                            class="sectionTitleCss"
+                        />
+                        <ScrollContainer
+                            horizontal="true"
+                            vertical="false"
+                            width="100%"
+                            height="8.5rem"
+                        >
+                            <HBox
+                                items="{mAppViewModel>/tiles}"
+                                wrap="NoWrap"
+                            >
+                                <VBox class="kpiCardCss">
+                                    <Text
+                                        text="{mAppViewModel>title}"
+                                        maxLines="1"
+                                        class="kpiLabelCss"
+                                    />
+                                    <Title
+                                        text="{mAppViewModel>kpivalue}"
+                                        class="kpiValueCss"
+                                    />
+                                    <ObjectStatus
+                                        class="kpiSubCss"
+                                        text="{mAppViewModel>footer}"
+                                        state="{mAppViewModel>color}"
+                                    />
+                                </VBox>
+                            </HBox>
+                        </ScrollContainer>
+                    </VBox>
+
+                    <!-- Stock lot -->
+                    <VBox class="kpiSectionCss kpiStockCss">
+                        <Title
+                            text="Stock lot"
+                            class="sectionTitleCss"
+                        />
+                        <ScrollContainer
+                            horizontal="true"
+                            vertical="false"
+                            width="100%"
+                            height="8.5rem"
+                        >
+                            <HBox
+                                items="{mAppViewModel>/tiles}"
+                                wrap="NoWrap"
+                            >
+                                <VBox class="kpiCardCss">
+                                    <Text
+                                        text="{mAppViewModel>title}"
+                                        maxLines="1"
+                                        class="kpiLabelCss"
+                                    />
+                                    <Title
+                                        text="{mAppViewModel>kpivalue}"
+                                        class="kpiValueCss"
+                                    />
+                                    <ObjectStatus
+                                        class="kpiSubCss"
+                                        text="{mAppViewModel>footer}"
+                                        state="Error"
+                                    />
+                                </VBox>
+                            </HBox>
+                        </ScrollContainer>
+                    </VBox>
+
+                    <!-- Finance -->
+                    <VBox class="kpiSectionCss kpiFinCss">
+                        <Title
+                            text="Finance"
+                            class="sectionTitleCss"
+                        />
+                        <ScrollContainer
+                            horizontal="true"
+                            vertical="false"
+                            width="100%"
+                            height="8.5rem"
+                        >
+                            <HBox
+                                items="{mAppViewModel>/tiles}"
+                                wrap="NoWrap"
+                            >
+                                <VBox class="kpiCardCss">
+                                    <Text
+                                        text="{mAppViewModel>title}"
+                                        maxLines="1"
+                                        class="kpiLabelCss"
+                                    />
+                                    <Title
+                                        text="{mAppViewModel>kpivalue}"
+                                        class="kpiValueCss"
+                                    />
+                                    <ObjectStatus
+                                        class="kpiSubCss"
+                                        text="{mAppViewModel>footer}"
+                                        state="Error"
+                                    />
+                                </VBox>
+                            </HBox>
+                        </ScrollContainer>
+                    </VBox>
+                </HBox>
+
+                <!-- ===================== APPLICATIONS ===================== -->
+                <Title
+                    text="Applications"
+                    class="blockTitleCss"
+                />
+                <f:GridList
+                    id="gridList"
+                    items="{mAppViewModel>/apps}"
+                >
+                    <f:GridListItem>
+                        <f:Card class="sapUiSmallMarginBottom appTileCss">
+                            <f:header>
+                                <card:Header
+                                    iconSrc="{mAppViewModel>icon}"
+                                    title="{mAppViewModel>title}"
+                                    subtitle="{mAppViewModel>subtitle}"
+                                    titleMaxLines="1"
+                                    subtitleMaxLines="1"
+                                    press=".onAppPress"
+                                />
+                            </f:header>
+                        </f:Card>
+                    </f:GridListItem>
+                </f:GridList>
+
+                <!-- ===================== CHART ROW 1 ===================== -->
+                <HBox
+                    wrap="Wrap"
+                    class="panelRowCss"
+                >
+                    <!-- Aging & Overdue (CSS grid version: no FlexItemData needed) -->
+                    <VBox class="panelCss">
+                        <Title
+                            text="Aging &amp; Overdue Analysis"
+                            class="panelTitleCss"
+                        />
+
+                        <!-- This VBox is the grid; each row shares its 3 columns through subgrid -->
+
+                        <VBox
+                            items="{mAppViewModel>/aging}"
+                            renderType="Bare"
+                            class="sapUiLargeMarginTop agingGridCss"
+                        >
+                            <HBox
+                                renderType="Bare"
+                                class="agingRowCss"
+                                alignItems="Stretch"
+                            >
+                                <Text
+                                    text="{mAppViewModel>bucket}"
+                                    class="sapUiSmallMarginTop agingLabelCss"
+                                >
+                                    <customData>
+                                        <core:CustomData
+                                            key="tone"
+                                            value="{mAppViewModel>tone}"
+                                            writeToDom="true"
+                                        />
+                                    </customData>
+                                </Text>
+
+                                <ProgressIndicator
+                                    percentValue="{mAppViewModel>percent}"
+                                    displayValue=""
+                                    class="sapUiSmallMarginBottom agingBarCss"
+                                >
+                                    <customData>
+                                        <core:CustomData
+                                            key="tone"
+                                            value="{mAppViewModel>tone}"
+                                            writeToDom="true"
+                                        />
+                                    </customData>
+                                </ProgressIndicator>
+
+                                <Text
+                                    text="{mAppViewModel>amount}"
+                                    textAlign="End"
+                                    class="sapUiSmallMarginTop agingAmountCss"
+                                />
+                            </HBox>
+                        </VBox>
+                    </VBox>
+                    <!-- Dispatch & Delivery -->
+                    <VBox class="panelCss">
+                        <Title
+                            text="Dispatch &amp; Delivery Status"
+                            class="panelTitleCss"
+                        />
+                        <VBox class="chartBoxCss">
+                            <viz:VizFrame
+                                id="idVizFrame"
+                                uiConfig="{applicationSet:'fiori'}"
+                                height='100%'
+                                width="100%"
+                                vizType='column'
+                            >
+                                <viz:dataset>
+                                    <viz.data:FlattenedDataset data="{mAppViewModel>/dispatch}">
+                                        <viz.data:dimensions>
+                                            <viz.data:DimensionDefinition
+                                                name="Status"
+                                                value="{mAppViewModel>label}"
+                                            />
+                                        </viz.data:dimensions>
+                                        <viz.data:measures>
+                                            <viz.data:MeasureDefinition
+                                                name="Quantity"
+                                                value="{mAppViewModel>value}"
+                                            />
+                                        </viz.data:measures>
+                                    </viz.data:FlattenedDataset>
+                                </viz:dataset>
+
+                                <viz:feeds>
+                                    <viz.feeds:FeedItem
+                                        id='valueAxisFeed'
+                                        uid="valueAxis"
+                                        type="Measure"
+                                        values="Quantity"
+                                    />
+                                    <viz.feeds:FeedItem
+                                        id='categoryAxisFeed'
+                                        uid="categoryAxis"
+                                        type="Dimension"
+                                        values="Status"
+                                    />
+                                </viz:feeds>
+                                <viz:dependents>
+                                    <viz:Popover id="idPopOver" />
+                                </viz:dependents>
+                            </viz:VizFrame>
+                            <viz:VizFrame
+                                id="idDispatchChart"
+                                vizType="column"
+                                width="100%"
+                                height="100%"
+                                uiConfig="{applicationSet:'fiori'}"
+                            >
+                                <viz:dataset>
+                                    <viz.data:FlattenedDataset
+                                        data="{mAppViewModel>/dispatch}"
+                                    >
+                                        <viz.data:dimensions>
+                                            <viz.data:DimensionDefinition
+                                                name="Stage"
+                                                value="{mAppViewModel>label}"
+                                            />
+                                        </viz.data:dimensions>
+                                        <viz.data:measures>
+                                            <viz.data:MeasureDefinition
+                                                name="Count"
+                                                value="{mAppViewModel>value}"
+                                            />
+                                        </viz.data:measures>
+                                    </viz.data:FlattenedDataset>
+                                </viz:dataset>
+                                <viz:feeds>
+                                    <viz.feeds:FeedItem
+                                        uid="valueAxis"
+                                        type="Measure"
+                                        values="Count"
+                                    />
+                                    <viz.feeds:FeedItem
+                                        uid="categoryAxis"
+                                        type="Dimension"
+                                        values="Stage"
+                                    />
+                                    <viz.feeds:FeedItem
+                                        uid="color"
+                                        type="Dimension"
+                                        values="Stage"
+                                    />
+                                </viz:feeds>
+                            </viz:VizFrame>
+                        </VBox>
+                    </VBox>
+                </HBox>
+
+                <!-- ===================== CHART ROW 2 ===================== -->
+                <HBox
+                    wrap="Wrap"
+                    class="panelRowCss"
+                >
+                    <!-- Order Status -->
+                    <VBox class="panelCss">
+                        <Title
+                            text="Order Status"
+                            class="panelTitleCss"
+                        />
+                        <HBox
+                            wrap="Wrap"
+                            alignItems="Center"
+                            class="donutRowCss"
+                        >
+                            <VBox class="donutWrapCss">
+                                <viz:VizFrame
+                                    id="idOrderDonut"
+                                    vizType="donut"
+                                    width="100%"
+                                    height="100%"
+                                    uiConfig="{applicationSet:'fiori'}"
+                                >
+                                    <viz:dataset>
+                                        <viz.data:FlattenedDataset
+                                            data="{mAppViewModel>/orderStatus}"
+                                        >
+                                            <viz.data:dimensions>
+                                                <viz.data:DimensionDefinition
+                                                    name="Status"
+                                                    value="{mAppViewModel>label}"
+                                                />
+                                            </viz.data:dimensions>
+                                            <viz.data:measures>
+                                                <viz.data:MeasureDefinition
+                                                    name="Count"
+                                                    value="{mAppViewModel>value}"
+                                                />
+                                            </viz.data:measures>
+                                        </viz.data:FlattenedDataset>
+                                    </viz:dataset>
+                                    <viz:feeds>
+                                        <viz.feeds:FeedItem
+                                            uid="size"
+                                            type="Measure"
+                                            values="Count"
+                                        />
+                                        <viz.feeds:FeedItem
+                                            uid="color"
+                                            type="Dimension"
+                                            values="Status"
+                                        />
+                                    </viz:feeds>
+                                </viz:VizFrame>
+                                <VBox class="donutCenterCss">
+                                    <Title
+                                        text="{mAppViewModel>/orderTotal}"
+                                        class="donutTotalCss"
+                                    />
+                                    <Text
+                                        text="Orders"
+                                        class="donutCaptionCss"
+                                    />
+                                </VBox>
+                            </VBox>
+
+                            <VBox
+                                items="{mAppViewModel>/orderStatus}"
+                                class="legendCss"
+                            >
+                                <HBox
+                                    alignItems="Center"
+                                    class="legendRowCss"
+                                >
+                                    <VBox class="legendDotCss">
+                                        <customData>
+                                            <core:CustomData
+                                                key="tone"
+                                                value="{mAppViewModel>tone}"
+                                                writeToDom="true"
+                                            />
+                                        </customData>
+                                    </VBox>
+                                    <Text
+                                        text="{mAppViewModel>label}"
+                                        class="legendLabelCss"
+                                    >
+                                        <layoutData>
+                                            <FlexItemData growFactor="1" />
+                                        </layoutData>
+                                    </Text>
+                                    <Text
+                                        text="{mAppViewModel>value}"
+                                        class="legendValueCss"
+                                    />
+                                </HBox>
+                            </VBox>
+                        </HBox>
+                    </VBox>
+
+                    <!-- Stock Lot / Bid Status -->
+                    <VBox class="panelCss">
+                        <Title
+                            text="Stock Lot / Bid Status"
+                            class="panelTitleCss"
+                        />
+                        <HBox
+                            wrap="Wrap"
+                            alignItems="Center"
+                            class="donutRowCss"
+                        >
+                            <VBox class="donutWrapCss">
+                                <viz:VizFrame
+                                    id="idBidDonut"
+                                    vizType="donut"
+                                    width="100%"
+                                    height="100%"
+                                    uiConfig="{applicationSet:'fiori'}"
+                                >
+                                    <viz:dataset>
+                                        <viz.data:FlattenedDataset
+                                            data="{mAppViewModel>/bidStatus}"
+                                        >
+                                            <viz.data:dimensions>
+                                                <viz.data:DimensionDefinition
+                                                    name="Status"
+                                                    value="{mAppViewModel>label}"
+                                                />
+                                            </viz.data:dimensions>
+                                            <viz.data:measures>
+                                                <viz.data:MeasureDefinition
+                                                    name="Count"
+                                                    value="{mAppViewModel>value}"
+                                                />
+                                            </viz.data:measures>
+                                        </viz.data:FlattenedDataset>
+                                    </viz:dataset>
+                                    <viz:feeds>
+                                        <viz.feeds:FeedItem
+                                            uid="size"
+                                            type="Measure"
+                                            values="Count"
+                                        />
+                                        <viz.feeds:FeedItem
+                                            uid="color"
+                                            type="Dimension"
+                                            values="Status"
+                                        />
+                                    </viz:feeds>
+                                </viz:VizFrame>
+                                <VBox class="donutCenterCss">
+                                    <Title
+                                        text="{mAppViewModel>/bidTotal}"
+                                        class="donutTotalCss"
+                                    />
+                                    <Text
+                                        text="Lots"
+                                        class="donutCaptionCss"
+                                    />
+                                </VBox>
+                            </VBox>
+
+                            <VBox
+                                items="{mAppViewModel>/bidStatus}"
+                                class="legendCss"
+                            >
+                                <HBox
+                                    alignItems="Center"
+                                    class="legendRowCss"
+                                >
+                                    <VBox class="legendDotCss">
+                                        <customData>
+                                            <core:CustomData
+                                                key="tone"
+                                                value="{mAppViewModel>tone}"
+                                                writeToDom="true"
+                                            />
+                                        </customData>
+                                    </VBox>
+                                    <Text
+                                        text="{mAppViewModel>label}"
+                                        class="legendLabelCss"
+                                    >
+                                        <layoutData>
+                                            <FlexItemData growFactor="1" />
+                                        </layoutData>
+                                    </Text>
+                                    <Text
+                                        text="{mAppViewModel>value}"
+                                        class="legendValueCss"
+                                    />
+                                </HBox>
+                            </VBox>
+                        </HBox>
+                    </VBox>
+                </HBox>
+            </VBox>
+        </content>
     </Page>
 </mvc:View>
