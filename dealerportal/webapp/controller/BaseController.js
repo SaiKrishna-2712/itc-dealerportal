@@ -5,6 +5,36 @@ sap.ui.define([
 
   return Controller.extend("com.itc.dealerportal.controller.BaseController", {
 
+    doAjax: function (sUrl, sMethod, oData, rSuccess, rError, oHeaders) {
+      var that = this;
+      sUrl = sap.ui.require.toUrl("com/itc/dealerportal/") + sUrl;
+      var headers = {
+        "Content-Type": "application/json",
+        "systemType": selSystem
+      };
+      if (oData) {
+        oData = JSON.stringify(oData);
+      }
+      if (oHeaders) {
+        if (oHeaders["Content-Type"]) {
+          headers = oHeaders;
+        } else {
+          Object.assign(headers, oHeaders);
+        }
+      }
+
+      var tempJsonModel = new sap.ui.model.json.JSONModel();
+      this.getView().setModel(tempJsonModel, "tempJsonModel");
+      tempJsonModel.loadData(sUrl, oData, true, sMethod, false, false, headers);
+      tempJsonModel.attachRequestCompleted(function (oEvent) {
+        rSuccess(oEvent.getSource().getData());
+      }.bind(rSuccess));
+      tempJsonModel.attachRequestFailed(function (oEvent) {
+        rError(oEvent);
+      }.bind(rError));
+    },
+
+
     getRouter() {
       return this.getOwnerComponent().getRouter();
     },

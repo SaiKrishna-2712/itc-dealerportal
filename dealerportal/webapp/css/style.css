@@ -1,435 +1,482 @@
 /* Enter your custom styles here */
 
 :root {
-    --sapShellColor: #000080;
-    --sapShell_SubBrand_TextColor: #F0F2FA;
-    --sapShell_InteractiveTextColor: #F0F2FA;
-    --dash-bg: #edf1f5;
-    --dash-ink: #1d2d5c;
-    --dash-muted: #5b6b8c;
-    --dash-line: #e3e8ef;
-    --dash-card: #ffffff;
+  --sapShellColor: #000080;
+  --sapShell_SubBrand_TextColor: #F0F2FA;
+  --sapShell_InteractiveTextColor: #F0F2FA;
+  --dash-bg: #edf1f5;
+  --dash-ink: #1d2d5c;
+  --dash-muted: #5b6b8c;
+  --dash-line: #e3e8ef;
+  --dash-card: #ffffff;
 
-    --tone-blue: #bcdcfc;
-    --tone-green: #6fcf97;
-    --tone-tan: #d6c38f;
-    --tone-purple: #b8a3e0;
+  --tone-blue: #bcdcfc;
+  --tone-green: #6fcf97;
+  --tone-tan: #d6c38f;
+  --tone-purple: #b8a3e0;
 
-    --bar-green: #2e7d32;
-    --bar-orange: #e9730c;
-    --bar-red: #a50e0e;
+  --bar-green: #2e7d32;
+  --bar-orange: #e9730c;
+  --bar-red: #a50e0e;
 }
+
 /* App View Styles Start*/
 
 
 .mainTitleCss {
-    color: #F0F2FA !important;
-    font-size: 16px !important;
-    font-style: normal !important;
-    font-weight: 600 !important;
-    line-height: normal !important;
+  color: #F0F2FA !important;
+  font-size: 16px !important;
+  font-style: normal !important;
+  font-weight: 600 !important;
+  line-height: normal !important;
 }
 
 /* App View Styles End*/
 
 
 .salesOVCardCss {
-    border-radius: 8px;
-    background: #CBDCE4;
-    display: flex;
-    width: 100%;
-    padding: 12px 12px 20px 12px;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
-    gap: 12px;
+  border-radius: 8px;
+  background: #CBDCE4;
+  display: flex;
+  width: 100%;
+  padding: 12px 12px 20px 12px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 12px;
 
 }
 
 .stockLotCardCss {
-    border-radius: 8px;
-    background: #E1E5F3;
-    display: flex;
-    width: 100%;
-    padding: 12px 12px 20px 12px;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
-    gap: 12px;
+  border-radius: 8px;
+  background: #E1E5F3;
+  display: flex;
+  width: 100%;
+  padding: 12px 12px 20px 12px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 12px;
 }
 
 .finCardCss {
-    border-radius: 8px;
-    background: #F3E1F0;
-    display: flex;
-    width: 100%;
-    padding: 12px 12px 20px 12px;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
-    gap: 12px;
+  border-radius: 8px;
+  background: #F3E1F0;
+  display: flex;
+  width: 100%;
+  padding: 12px 12px 20px 12px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 12px;
 }
 
 .kpiCardCss {
-    border-radius: 8px;
-    background: #FFF;
-    box-shadow: 0 0 2px 0 rgba(34, 53, 72, 0.20), 0 2px 4px 0 rgba(34, 53, 72, 0.20);
-    display: flex;
-    height: 113px;
-    padding: 12px 12px 16px 12px;
-    flex-direction: column;
-    align-items: flex-start;
-    flex: 1 0 0;
+  border-radius: 8px;
+  background: #FFF;
+  box-shadow: 0 0 2px 0 rgba(34, 53, 72, 0.20), 0 2px 4px 0 rgba(34, 53, 72, 0.20);
+  display: flex;
+  height: 113px;
+  padding: 12px 12px 16px 12px;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1 0 0;
 }
 
 /* =====================================================
    Page + spacing
    ===================================================== */
 .dashPageCss,
-.dashPageCss > section {
-    background: var(--dash-bg);
+.dashPageCss>section {
+  background: var(--dash-bg);
 }
 
 .dashBodyCss {
-    box-sizing: border-box;
-    width: 100%;
-    max-width: 90rem;
-    margin: 0 auto;
-    padding: 1rem 1rem 2rem;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 2rem;
 }
 
 .blockTitleCss,
 .sectionTitleCss,
 .panelTitleCss {
-    color: var(--dash-ink);
+  color: var(--dash-ink);
 }
 
 .blockTitleCss {
-    margin: 1.75rem 0 0.75rem;
-    font-size: 1rem;
-    font-weight: 700;
+  margin: 1.75rem 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 700;
 }
 
 /* =====================================================
    Hero banner
    ===================================================== */
 .heroCss {
-    box-sizing: border-box;
-    padding: 1.25rem 1.5rem;
-    border-radius: 1rem;
-    color: #fff;
-    background:
-        radial-gradient(120% 140% at 70% 10%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 55%),
-        linear-gradient(100deg, #5a5fb6 0%, #7466c4 55%, #8a82d2 100%);
+  box-sizing: border-box;
+  padding: 1.25rem 1.5rem;
+  border-radius: 1rem;
+  color: #fff;
+  background:
+    radial-gradient(120% 140% at 70% 10%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(100deg, #5a5fb6 0%, #7466c4 55%, #8a82d2 100%);
 }
 
 .heroDateCss.sapMText {
-    color: rgba(255, 255, 255, 0.85);
-    font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.8rem;
 }
 
 .heroNameCss.sapMTitle {
-    color: #fff;
-    font-weight: 700;
-    margin-right: 0.4rem;
+  color: #fff;
+  font-weight: 700;
+  margin-right: 0.4rem;
 }
 
 .heroPersonaCss.sapMText {
-    color: #fff;
-    font-size: 1.25rem;
-    font-weight: 400;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 400;
 }
 
 /* =====================================================
    KPI sections (three tinted containers, fixed height)
    ===================================================== */
 .kpiRowCss {
-    gap: 1rem;
-    margin-top: 1.5rem;
+  gap: 1rem;
+  margin-top: 1.5rem;
 }
 
 .kpiSectionCss {
-    box-sizing: border-box;
-    flex: 1 1 22rem;
-    min-width: 0;
-    height: 12rem;                  /* fixed height */
-    padding: 0.9rem 0.9rem 0.6rem;
-    border-radius: 0.9rem;
-    overflow: hidden;
+  box-sizing: border-box;
+  flex: 1 1 22rem;
+  min-width: 0;
+  height: 12rem;
+  /* fixed height */
+  padding: 0.9rem 0.9rem 0.6rem;
+  border-radius: 0.9rem;
+  overflow: hidden;
 }
 
-.kpiSalesCss  { background: #CBDCE4; }
-.kpiStockCss  { background: #E1E5F3; }
-.kpiFinCss    { background: #F3E1F0; }
+.kpiSalesCss {
+  background: #CBDCE4;
+}
+
+.kpiStockCss {
+  background: #E1E5F3;
+}
+
+.kpiFinCss {
+  background: #F3E1F0;
+}
 
 .sectionTitleCss.sapMTitle {
-    margin-bottom: 0.6rem;
-    font-size: 0.95rem;
-    font-weight: 700;
+  margin-bottom: 0.6rem;
+  font-size: 0.95rem;
+  font-weight: 700;
 }
 
 /* Fixed-size KPI cards */
 .kpiCardCss {
-    box-sizing: border-box;
-    flex: 0 0 auto;
-    width: 9rem;
-    min-width: 9rem;
-    height: 6.75rem;                /* fixed height */
-    margin-right: 0.5rem;
-    padding: 0.6rem 0.7rem;
-    overflow: hidden;
-    background: var(--dash-card);
-    border-radius: 0.6rem;
-    box-shadow: 0 1px 3px rgba(20, 40, 80, 0.12);
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: 9rem;
+  min-width: 9rem;
+  height: 6.75rem;
+  /* fixed height */
+  margin-right: 0.5rem;
+  padding: 0.6rem 0.7rem;
+  overflow: hidden;
+  background: var(--dash-card);
+  border-radius: 0.6rem;
+  box-shadow: 0 1px 3px rgba(20, 40, 80, 0.12);
 }
 
 .kpiLabelCss.sapMText {
-    color: var(--dash-ink);
-    font-size: 0.8rem;
-    line-height: 1.1rem;
-    white-space: normal;
-    word-break: break-word;
+  color: var(--dash-ink);
+  font-size: 0.8rem;
+  line-height: 1.1rem;
+  white-space: normal;
+  word-break: break-word;
 }
 
 .kpiValueCss.sapMTitle {
-    margin: 0.25rem 0;
-    color: var(--dash-ink);
-    font-size: 1.4rem;
-    font-weight: 700;
+  margin: 0.25rem 0;
+  color: var(--dash-ink);
+  font-size: 1.4rem;
+  font-weight: 700;
 }
 
 .kpiSubCss.sapMObjStatus {
-    font-size: 0.65rem;
-    line-height: 0.9rem;
+  font-size: 0.65rem;
+  line-height: 0.9rem;
 }
 
 .kpiSubCss .sapMObjStatusText {
-    white-space: normal;
-    word-break: break-word;
+  white-space: normal;
+  word-break: break-word;
 }
 
 /* =====================================================
    Application tiles
    ===================================================== */
 .appRowCss {
-    gap: 0.75rem;
+  gap: 0.75rem;
 }
 
 .appTileCss.sapFCard {
-    box-sizing: border-box;
-    flex: 1 1 14rem;
-    min-width: 12rem;
-    height: 4rem;                   /* fixed height */
-    border-radius: 0.6rem;
+  box-sizing: border-box;
+  flex: 1 1 14rem;
+  min-width: 12rem;
+  height: 4rem;
+  /* fixed height */
+  border-radius: 0.6rem;
 }
 
 .appTileCss .sapFCardHeader {
-    position: relative;
-    padding-right: 2.25rem;
+  position: relative;
+  padding-right: 2.25rem;
 }
 
 .appTileCss .sapFCardTitle {
-    color: var(--dash-ink);
-    font-size: 0.85rem;
-    font-weight: 700;
+  color: var(--dash-ink);
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 
 .appTileCss .sapFCardSubtitle {
-    color: var(--dash-muted);
-    font-size: 0.7rem;
+  color: var(--dash-muted);
+  font-size: 0.7rem;
 }
 
 /* chevron on the right of each tile */
 .appTileCss .sapFCardHeader::after {
-    content: "\203A";
-    position: absolute;
-    top: 50%;
-    right: 1rem;
-    transform: translateY(-55%);
-    color: var(--dash-ink);
-    font-size: 1.5rem;
-    line-height: 1;
+  content: "\203A";
+  position: absolute;
+  top: 50%;
+  right: 1rem;
+  transform: translateY(-55%);
+  color: var(--dash-ink);
+  font-size: 1.5rem;
+  line-height: 1;
 }
 
 /* =====================================================
    Panels (white containers with titles)
    ===================================================== */
 .panelRowCss {
-    gap: 1rem;
-    margin-top: 1rem;
+  gap: 1rem;
+  margin-top: 1rem;
 }
 
 .panelCss {
-    box-sizing: border-box;
-    flex: 1 1 26rem;
-    min-width: 0;
-    height: 21rem;                  /* fixed height */
-    padding: 1rem 1.25rem;
-    overflow: hidden;
-    background: var(--dash-card);
-    border-radius: 0.9rem;
-    box-shadow: 0 1px 3px rgba(20, 40, 80, 0.08);
+  box-sizing: border-box;
+  flex: 1 1 26rem;
+  min-width: 0;
+  height: 21rem;
+  padding: 1rem 1.25rem;
+  overflow: hidden;
+  background: var(--dash-card);
+  border-radius: 0.9rem;
+  box-shadow: 0 1px 3px rgba(20, 40, 80, 0.08);
 }
 
 .panelTitleCss.sapMTitle {
-    font-size: 0.85rem;
-    font-weight: 700;
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 
 /* ---------- Aging list ---------- */
 .agingListCss {
-    margin-top: 1.5rem;
+  margin-top: 1.5rem;
 }
 
 .agingRowCss {
-    box-sizing: border-box;
-    height: 3.1rem;
-    border-bottom: 1px solid var(--dash-line) !important;
+  box-sizing: border-box;
+  height: 3.1rem;
+  border-bottom: 1px solid var(--dash-line) !important;
 }
 
 .agingRowCss:last-child {
-    border-bottom: 0 !important;
+  border-bottom: 0 !important;
 }
 
 .agingLabelCss.sapMText {
-    flex: 0 0 8.5rem;
-    color: var(--dash-ink);
-    font-size: 0.8rem;
-    font-weight: 600;
+  flex: 0 0 8.5rem;
+  color: var(--dash-ink);
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
 .agingLabelCss[data-tone="red"] {
-    color: var(--bar-red);
+  color: var(--bar-red);
 }
 
 .agingAmountCss.sapMText {
-    flex: 0 0 7rem;
-    text-align: right;
-    color: var(--dash-muted);
-    font-size: 0.75rem;
-    white-space: normal;
+  flex: 0 0 7rem;
+  text-align: right;
+  color: var(--dash-muted);
+  font-size: 0.75rem;
+  white-space: normal;
 }
 
 .agingBarCss.sapMPI {
-    flex: 1 1 auto;
-    min-width: 4rem;
-    height: 0.5rem !important;
-    margin: 0 0.75rem !important;
-    background: transparent;
-    border: 0;
+  flex: 1 1 auto;
+  min-width: 4rem;
+  height: 0.5rem !important;
+  margin: 0 0.75rem !important;
+  background: transparent;
+  border: 0;
 }
 
 .agingBarCss .sapMPIBar {
-    border-radius: 0.3rem;
+  border-radius: 0.3rem;
 }
 
-.agingBarCss[data-tone="green"]  .sapMPIBar { background: var(--bar-green)  !important; }
-.agingBarCss[data-tone="orange"] .sapMPIBar { background: var(--bar-orange) !important; }
-.agingBarCss[data-tone="red"]    .sapMPIBar { background: var(--bar-red)    !important; }
+.agingBarCss[data-tone="green"] .sapMPIBar {
+  background: var(--bar-green) !important;
+}
+
+.agingBarCss[data-tone="orange"] .sapMPIBar {
+  background: var(--bar-orange) !important;
+}
+
+.agingBarCss[data-tone="red"] .sapMPIBar {
+  background: var(--bar-red) !important;
+}
 
 /* ---------- Column chart ---------- */
+/* Column chart container: responsive definite height */
 .chartBoxCss {
-    width: 100%;
-    height: 17rem;
+  width: 100%;
+  height: clamp(15rem, 32vh, 22rem);
+  min-width: 0;
+}
+
+/* Make UI5's auto-generated wrapper and the chart fill the container */
+.chartBoxCss>.sapMFlexItem,
+.donutWrapCss>.sapMFlexItem:first-child {
+  width: 100%;
+  height: 100%;
 }
 
 /* ---------- Donut + legend ---------- */
 .donutRowCss {
-    margin-top: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 1rem;
 }
 
 .donutWrapCss {
     position: relative;
-    flex: 0 0 13rem;
-    width: 13rem;
-    height: 13rem;
+    flex: 1 1 14rem;
+    width: 100%;
+    max-width: 18rem;          /* raise this for an even bigger donut */
+    aspect-ratio: 1 / 1;
 }
 
 .donutCenterCss {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    pointer-events: none;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
 }
 
 .donutTotalCss.sapMTitle {
-    color: var(--dash-ink);
-    font-size: 1.6rem;
-    font-weight: 700;
+  color: var(--dash-ink);
+  font-size: 1.6rem;
+  font-weight: 700;
 }
 
 .donutCaptionCss.sapMText {
-    color: var(--dash-muted);
-    font-size: 0.7rem;
+  color: var(--dash-muted);
+  font-size: 0.7rem;
 }
 
 .legendCss {
-    flex: 1 1 12rem;
-    min-width: 11rem;
+    flex: 0 0 10rem;           /* was 1 1 10rem, which let it stretch */
+    width: 10rem;
+    max-width: 100%;
+    min-width: 0;
 }
 
 .legendRowCss {
-    box-sizing: border-box;
-    height: 2.4rem;
-    border-bottom: 1px solid var(--dash-line);
+  box-sizing: border-box;
+  height: 2.4rem;
+  border-bottom: 1px solid var(--dash-line);
 }
 
 .legendRowCss:last-child {
-    border-bottom: 0;
+  border-bottom: 0;
 }
 
 .legendDotCss {
-    flex: 0 0 0.7rem;
-    width: 0.7rem;
-    height: 0.7rem;
-    margin-right: 0.6rem;
-    border-radius: 0.2rem;
+  flex: 0 0 0.7rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.6rem;
+  border-radius: 0.2rem;
 }
 
-.legendDotCss[data-tone="blue"]   { background: var(--tone-blue); }
-.legendDotCss[data-tone="green"]  { background: var(--tone-green); }
-.legendDotCss[data-tone="tan"]    { background: var(--tone-tan); }
-.legendDotCss[data-tone="purple"] { background: var(--tone-purple); }
+.legendDotCss[data-tone="blue"] {
+  background: var(--tone-blue);
+}
+
+.legendDotCss[data-tone="green"] {
+  background: var(--tone-green);
+}
+
+.legendDotCss[data-tone="tan"] {
+  background: var(--tone-tan);
+}
+
+.legendDotCss[data-tone="purple"] {
+  background: var(--tone-purple);
+}
 
 .legendLabelCss.sapMText {
-    color: var(--dash-ink);
-    font-size: 0.8rem;
-    white-space: normal;
-    word-break: break-word;
+  color: var(--dash-ink);
+  font-size: 0.8rem;
+  white-space: normal;
+  word-break: break-word;
 }
 
 .legendValueCss.sapMText {
-    margin-left: 0.5rem;
-    color: var(--dash-ink);
-    font-size: 0.8rem;
-    font-weight: 700;
+  margin-left: 0.5rem;
+  color: var(--dash-ink);
+  font-size: 0.8rem;
+  font-weight: 700;
 }
 
 /* =====================================================
    Small screens
    ===================================================== */
 @media (max-width: 600px) {
-    .panelCss {
-        flex-basis: 100%;
-        height: auto;
-        min-height: 21rem;
-    }
+  .panelCss {
+    flex-basis: 100%;
+    height: auto;
+    min-height: 21rem;
+  }
 
-    .donutWrapCss {
-        margin: 0 auto;
-    }
+  .donutWrapCss {
+    margin: 0 auto;
+  }
 
-    .heroPersonaCss.sapMText {
-        font-size: 1rem;
-    }
+  .heroPersonaCss.sapMText {
+    font-size: 1rem;
+  }
 }
 
 
-.dpPaymentOverview { background: #eef1f6; }
+.dpPaymentOverview {
+  background: #eef1f6;
+}
 
 .dpPaymentOverview .dpHeader {
   background: #fff;
@@ -446,7 +493,10 @@
   border: none;
   box-shadow: none;
 }
-.dpPaymentOverview .dpTitleBar.sapMTB { margin-bottom: 0.75rem; }
+
+.dpPaymentOverview .dpTitleBar.sapMTB {
+  margin-bottom: 0.75rem;
+}
 
 .dpPaymentOverview .dpLastUpdated .sapMText {
   font-size: 0.6875rem;
@@ -473,13 +523,29 @@
 }
 
 .dpPaymentOverview .dpKpiBlue,
-.dpPaymentOverview .dpKpiBlue .sapFCardHeader { --sapTile_Background: #e3f0fb; background: #e3f0fb; }
+.dpPaymentOverview .dpKpiBlue .sapFCardHeader {
+  --sapTile_Background: #e3f0fb;
+  background: #e3f0fb;
+}
+
 .dpPaymentOverview .dpKpiRed,
-.dpPaymentOverview .dpKpiRed .sapFCardHeader { --sapTile_Background: #fdecec; background: #fdecec; }
+.dpPaymentOverview .dpKpiRed .sapFCardHeader {
+  --sapTile_Background: #fdecec;
+  background: #fdecec;
+}
+
 .dpPaymentOverview .dpKpiOrange,
-.dpPaymentOverview .dpKpiOrange .sapFCardHeader { --sapTile_Background: #fff3e2; background: #fff3e2; }
+.dpPaymentOverview .dpKpiOrange .sapFCardHeader {
+  --sapTile_Background: #fff3e2;
+  background: #fff3e2;
+}
+
 .dpPaymentOverview .dpKpiGreen,
-.dpPaymentOverview .dpKpiGreen .sapFCardHeader { --sapTile_Background: #e6f5ea; background: #e6f5ea; }
+.dpPaymentOverview .dpKpiGreen .sapFCardHeader {
+  --sapTile_Background: #e6f5ea;
+  background: #e6f5ea;
+}
+
 .dpPaymentOverview .dpKpiBlue,
 .dpPaymentOverview .dpKpiRed,
 .dpPaymentOverview .dpKpiOrange,
@@ -488,10 +554,21 @@
   transition: border-color 0.2s ease;
 }
 
-.dpPaymentOverview .dpKpiBlue:hover   { border-color: var(--sapInformativeColor); }
-.dpPaymentOverview .dpKpiRed:hover    { border-color: var(--sapNegativeColor); }
-.dpPaymentOverview .dpKpiOrange:hover { border-color: var(--sapCriticalColor); }
-.dpPaymentOverview .dpKpiGreen:hover  { border-color: var(--sapPositiveColor); }
+.dpPaymentOverview .dpKpiBlue:hover {
+  border-color: var(--sapInformativeColor);
+}
+
+.dpPaymentOverview .dpKpiRed:hover {
+  border-color: var(--sapNegativeColor);
+}
+
+.dpPaymentOverview .dpKpiOrange:hover {
+  border-color: var(--sapCriticalColor);
+}
+
+.dpPaymentOverview .dpKpiGreen:hover {
+  border-color: var(--sapPositiveColor);
+}
 
 .dpPaymentOverview .dpKpiGrid .sapMNCValueScr,
 .dpPaymentOverview .dpKpiGrid .sapMNCValue {
@@ -503,12 +580,16 @@
   min-height: 0;
   border-bottom: 1px solid #d9d9d9;
 }
+
 .dpPaymentOverview .dpCard .sapFCardHeaderContent {
   min-height: 0;
   padding: 0.5rem 0.25rem;
 }
 
-.dpPaymentOverview .dpDocTable.sapMList { padding: 0 1rem 1.5rem; }
+.dpPaymentOverview .dpDocTable.sapMList {
+  padding: 0 1rem 1.5rem;
+}
+
 .dpPaymentOverview .dpOverviewTableScroll {
   display: block;
   width: 100%;
@@ -517,48 +598,122 @@
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
-.dpPaymentOverview .dpDocTable { min-width: 46rem; }
-.dpPaymentOverview .dpDocTable thead th { height: 2.5rem; padding: 0.5rem 0.75rem; }
-.dpPaymentOverview .dpDocTable tr.sapMListTblRow { height: 2.5rem; }
-.dpPaymentOverview .dpDocTable .sapMListTblCell { padding: 0.5rem 0.75rem; }
-.dpPaymentOverview .dpDocTable .dpTotalRow { border-top: 1px solid #89919a; }
+
+.dpPaymentOverview .dpDocTable {
+  min-width: 46rem;
+}
+
+.dpPaymentOverview .dpDocTable thead th {
+  height: 2.5rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.dpPaymentOverview .dpDocTable tr.sapMListTblRow {
+  height: 2.5rem;
+}
+
+.dpPaymentOverview .dpDocTable .sapMListTblCell {
+  padding: 0.5rem 0.75rem;
+}
+
+.dpPaymentOverview .dpDocTable .dpTotalRow {
+  border-top: 1px solid #89919a;
+}
+
 .dpPaymentOverview .dpDocTable .dpTotalRow .sapMText,
 .dpPaymentOverview .dpDocTable .dpTotalRow .sapMObjStatus,
-.dpPaymentOverview .dpDocTable .dpTotalRow .sapMObjStatusText { font-weight: 700; }
+.dpPaymentOverview .dpDocTable .dpTotalRow .sapMObjStatusText {
+  font-weight: 700;
+}
 
-.dpPaymentOverview .dpAgingList { padding-top: 0.5rem; }
-.dpPaymentOverview .dpAgingRow { padding: 0.875rem 1rem; }
-.dpPaymentOverview .dpAgingLabel { font-size: 0.75rem; font-weight: 600; }
-.dpPaymentOverview .dpAgingAmount { justify-self: end; font-size: 0.75rem; }
-.dpPaymentOverview .dpAgingBar { background: transparent; border: none; }
+.dpPaymentOverview .dpAgingList {
+  padding-top: 0.5rem;
+}
+
+.dpPaymentOverview .dpAgingRow {
+  padding: 0.875rem 1rem;
+}
+
+.dpPaymentOverview .dpAgingLabel {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.dpPaymentOverview .dpAgingAmount {
+  justify-self: end;
+  font-size: 0.75rem;
+}
+
+.dpPaymentOverview .dpAgingBar {
+  background: transparent;
+  border: none;
+}
+
 .dpPaymentOverview .dpAgingBar .sapMPIBarRemaining,
 .dpPaymentOverview .dpAgingBar .sapMPIBar::after,
-.dpPaymentOverview .dpAgingBar .sapMPIBar::before { display: none; }
-.dpPaymentOverview .dpAgingBar .sapMPIBar { background: #2e7d32; border-radius: 0.25rem; }
-.dpPaymentOverview .dpAgingBar[data-state="Warning"] .sapMPIBar { background: #e9730c; }
-.dpPaymentOverview .dpAgingBar[data-state="Error"] .sapMPIBar { background: #b00000; }
+.dpPaymentOverview .dpAgingBar .sapMPIBar::before {
+  display: none;
+}
+
+.dpPaymentOverview .dpAgingBar .sapMPIBar {
+  background: #2e7d32;
+  border-radius: 0.25rem;
+}
+
+.dpPaymentOverview .dpAgingBar[data-state="Warning"] .sapMPIBar {
+  background: #e9730c;
+}
+
+.dpPaymentOverview .dpAgingBar[data-state="Error"] .sapMPIBar {
+  background: #b00000;
+}
 
 
 @media (max-width: 1200px) {
-  .dpPaymentOverview .dpKpiGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-  .dpPaymentOverview .dpMainGrid { grid-template-columns: minmax(0, 1fr) !important; }
+  .dpPaymentOverview .dpKpiGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .dpPaymentOverview .dpMainGrid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
 }
 
 @media (max-width: 600px) {
-  .dpPaymentOverview .dpKpiGrid { grid-template-columns: minmax(0, 1fr) !important; }
+  .dpPaymentOverview .dpKpiGrid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
   .dpPaymentOverview .dpTitleBar,
-  .dpPaymentOverview .dpFilterBar { padding-left: 1rem; padding-right: 1rem; }
-  .dpPaymentOverview .dpBody { padding: 0.75rem 1rem 1rem; }
-  .dpPaymentOverview .dpDocTable.sapMList { padding: 0 0.5rem 0.75rem; }
+  .dpPaymentOverview .dpFilterBar {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .dpPaymentOverview .dpBody {
+    padding: 0.75rem 1rem 1rem;
+  }
+
+  .dpPaymentOverview .dpDocTable.sapMList {
+    padding: 0 0.5rem 0.75rem;
+  }
+
   .dpPaymentOverview .dpDocTable .sapMListTblHeaderCell,
-  .dpPaymentOverview .dpDocTable .sapMListTblCell { padding: 0.375rem 0.5rem; }
-  .dpPaymentOverview .dpDocTable tr.sapMListTblRow { height: auto; }
+  .dpPaymentOverview .dpDocTable .sapMListTblCell {
+    padding: 0.375rem 0.5rem;
+  }
+
+  .dpPaymentOverview .dpDocTable tr.sapMListTblRow {
+    height: auto;
+  }
 }
 
 
 /* Payments css */
 
-.dpPayments { background: var(--sapBackgroundColor); }
+.dpPayments {
+  background: var(--sapBackgroundColor);
+}
 
 .dpPayments .dpBody {
   box-sizing: border-box;
@@ -580,33 +735,56 @@
   border-radius: 0.5rem;
   box-shadow: var(--sapContent_Shadow0);
 }
+
 .dpPayments .dpFilterPanel .sapFCardContent,
-.dpPayments .dpFilterPanel .sapFCardContent > * {
+.dpPayments .dpFilterPanel .sapFCardContent>* {
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
 }
 
-.dpPayments .dpPaymentTabs .sapMITH { padding: 0 1rem; }
-.dpPayments .dpPaymentsMobileTab { display: none; }
-.dpPayments .dpPaymentsFilterGrid { padding: 0.5rem 1rem 1rem; }
-.dpPayments .dpFilterGrid { padding: 0.5rem 1rem 1rem; }
+.dpPayments .dpPaymentTabs .sapMITH {
+  padding: 0 1rem;
+}
+
+.dpPayments .dpPaymentsMobileTab {
+  display: none;
+}
+
+.dpPayments .dpPaymentsFilterGrid {
+  padding: 0.5rem 1rem 1rem;
+}
+
+.dpPayments .dpFilterGrid {
+  padding: 0.5rem 1rem 1rem;
+}
+
 .dpPayments .dpPaymentsFilterActions {
   justify-self: end;
   gap: 0.5rem;
 }
-.dpPayments .dpPaymentsFilterActions .sapMBtn { flex: 0 0 auto; }
+
+.dpPayments .dpPaymentsFilterActions .sapMBtn {
+  flex: 0 0 auto;
+}
 
 .dpPayments .dpTableToolbar.sapMTB {
   height: auto;
   padding: 0.75rem 1rem;
   background: transparent;
 }
-.dpPayments .dpPaymentsTable tr.sapMListTblRow { height: 3rem; }
+
+.dpPayments .dpPaymentsTable tr.sapMListTblRow {
+  height: 3rem;
+}
 
 @media (max-width: 900px) {
+
   .dpPayments .dpFilterGrid,
-  .dpPayments .dpPaymentsFilterGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .dpPayments .dpPaymentsFilterGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
   .dpPayments .dpPaymentsFilterActions {
     grid-column: 1 / -1;
     justify-self: end;
@@ -614,31 +792,44 @@
 }
 
 @media (max-width: 600px) {
-  .dpPayments .dpPaymentTabs { display: none !important; }
+  .dpPayments .dpPaymentTabs {
+    display: none !important;
+  }
+
   .dpPayments .dpPaymentsMobileTab {
     display: block !important;
     width: calc(100% - 1.5rem) !important;
     margin: 0.5rem 0.75rem;
   }
+
   .dpPayments .dpFilterGrid,
   .dpPayments .dpPaymentsFilterGrid {
     grid-template-columns: minmax(0, 1fr) !important;
     grid-gap: 0.5rem !important;
     padding: 0.5rem 0.75rem 0.75rem;
   }
-  .dpPayments .dpFilterGrid > .sapMBtn { width: 100%; }
+
+  .dpPayments .dpFilterGrid>.sapMBtn {
+    width: 100%;
+  }
+
   .dpPayments .dpPaymentsFilterActions {
     grid-column: 1;
     align-items: stretch;
     flex-direction: column;
     justify-self: stretch;
   }
+
   .dpPayments .dpPaymentsFilterActions .sapMBtn,
-  .dpPayments .dpPaymentsFilterActions .sapMBtnInner { width: 100%; }
+  .dpPayments .dpPaymentsFilterActions .sapMBtnInner {
+    width: 100%;
+  }
+
   .dpPayments .dpPaymentsFilterActions .sapUiTinyMarginBegin {
     margin-top: 0.25rem;
     margin-left: 0 !important;
   }
+
   .dpPayments .dpPaymentsFilterActions .dpPaymentResetButton .sapMBtnInner {
     border-color: transparent;
     background: transparent;
@@ -651,6 +842,7 @@
   color: var(--sapContent_LabelColor);
   text-align: right;
 }
+
 .dpClaimsOverview .dpLastUpdated .sapMText:last-child {
   font-weight: 700;
   color: var(--sapTextColor);
@@ -660,27 +852,42 @@
   border: 1px solid var(--sapButton_BorderColor);
 }
 
-.dpClaimsOverview .dpFilterGrid > .sapMBtn:nth-last-child(2) {
+.dpClaimsOverview .dpFilterGrid>.sapMBtn:nth-last-child(2) {
   grid-column: 5;
   justify-self: end;
   width: 8rem;
 }
-.dpClaimsOverview .dpFilterGrid > .sapMBtn:last-child {
+
+.dpClaimsOverview .dpFilterGrid>.sapMBtn:last-child {
   grid-column: 6;
   justify-self: end;
   width: 6rem;
 }
 
-.dpClaimsOverview .dpTintInfo     { --dpTint: var(--sapInformativeColor); }
-.dpClaimsOverview .dpTintPositive { --dpTint: var(--sapPositiveColor); }
-.dpClaimsOverview .dpTintNegative { --dpTint: var(--sapNegativeColor); }
-.dpClaimsOverview .dpTintCritical { --dpTint: var(--sapCriticalColor); }
+.dpClaimsOverview .dpTintInfo {
+  --dpTint: var(--sapInformativeColor);
+}
+
+.dpClaimsOverview .dpTintPositive {
+  --dpTint: var(--sapPositiveColor);
+}
+
+.dpClaimsOverview .dpTintNegative {
+  --dpTint: var(--sapNegativeColor);
+}
+
+.dpClaimsOverview .dpTintCritical {
+  --dpTint: var(--sapCriticalColor);
+}
 
 .dpClaimsOverview .dpKpi {
   border: 1px solid transparent;
   transition: border-color 0.2s ease;
 }
-.dpClaimsOverview .dpTintNegative:hover { border-color: var(--sapNegativeColor); }
+
+.dpClaimsOverview .dpTintNegative:hover {
+  border-color: var(--sapNegativeColor);
+}
 
 .dpClaimsOverview .dpKpi,
 .dpClaimsOverview .dpKpi .sapFCardHeader {
@@ -694,10 +901,12 @@
   font-weight: 700;
 }
 
-.dpClaimsOverview .dpPaymentsTable tr.sapMListTblRow { height: 3rem; }
+.dpClaimsOverview .dpPaymentsTable tr.sapMListTblRow {
+  height: 3rem;
+}
 
 @media (max-width: 900px) {
-  .dpClaimsOverview .dpFilterGrid > .sapMBtn {
+  .dpClaimsOverview .dpFilterGrid>.sapMBtn {
     grid-column: auto;
     justify-self: stretch;
     width: 100%;
@@ -705,18 +914,24 @@
 }
 
 @media (max-width: 1200px) {
-  .dpClaimsOverview .dpClaimsKpiGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .dpClaimsOverview .dpClaimsKpiGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
 }
 
 @media (max-width: 600px) {
-  .dpClaimsOverview .dpClaimsKpiGrid { grid-template-columns: minmax(0, 1fr) !important; }
-  .dpClaimsOverview .dpFilterGrid > .sapMBtn:nth-last-child(2) {
+  .dpClaimsOverview .dpClaimsKpiGrid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .dpClaimsOverview .dpFilterGrid>.sapMBtn:nth-last-child(2) {
     grid-column: 1;
     grid-row: 4;
     justify-self: stretch;
     width: 100%;
   }
-  .dpClaimsOverview .dpFilterGrid > .sapMBtn:last-child {
+
+  .dpClaimsOverview .dpFilterGrid>.sapMBtn:last-child {
     grid-column: 1;
     grid-row: 5;
     justify-self: stretch;
@@ -724,14 +939,19 @@
   }
 }
 
-.dpPaymentCreate .dpStepper { margin: 0.5rem 0; }
+.dpPaymentCreate .dpStepper {
+  margin: 0.5rem 0;
+}
 
 .dpPaymentCreate .dpStep {
   gap: 0.5rem;
   padding-bottom: 0.5rem;
   border-bottom: 2px solid transparent;
 }
-.dpPaymentCreate .dpStep[data-active="true"] { border-bottom-color: var(--sapSelectedColor); }
+
+.dpPaymentCreate .dpStep[data-active="true"] {
+  border-bottom-color: var(--sapSelectedColor);
+}
 
 .dpPaymentCreate .dpStepNumber {
   display: inline-grid;
@@ -742,12 +962,16 @@
   border: 1px solid var(--sapContent_ForegroundBorderColor);
   color: var(--sapTextColor);
 }
+
 .dpPaymentCreate .dpStep[data-active="true"] .dpStepNumber {
   background: var(--sapSelectedColor);
   border-color: var(--sapSelectedColor);
   color: var(--sapContent_ContrastTextColor);
 }
-.dpPaymentCreate .dpStep[data-active="true"] .dpStepLabel { color: var(--sapSelectedColor); }
+
+.dpPaymentCreate .dpStep[data-active="true"] .dpStepLabel {
+  color: var(--sapSelectedColor);
+}
 
 .dpPaymentCreate .dpStepLine {
   width: 3rem;
@@ -756,14 +980,20 @@
   background: var(--sapSelectedColor);
 }
 
-.dpPaymentCreate .dpCreateGrid { padding: 0.5rem 1rem 0; }
+.dpPaymentCreate .dpCreateGrid {
+  padding: 0.5rem 1rem 0;
+}
 
 @media (max-width: 1200px) {
-  .dpPaymentCreate .dpCreateGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .dpPaymentCreate .dpCreateGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
 }
 
 @media (max-width: 600px) {
-  .dpPaymentCreate .dpCreateGrid { grid-template-columns: minmax(0, 1fr) !important; }
+  .dpPaymentCreate .dpCreateGrid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
 }
 
 .dpPayments .dpTableCard {
@@ -771,17 +1001,20 @@
   min-width: 0;
   max-width: 100%;
 }
+
 .dpPayments .dpTableCard .sapFCardContent,
-.dpPayments .dpTableCard .sapFCardContent > * {
+.dpPayments .dpTableCard .sapFCardContent>* {
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
 }
+
 .dpPayments .dpTableBox {
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
 }
+
 .dpPayments .dpScroll {
   display: block;
   width: 100%;
@@ -791,50 +1024,90 @@
   container-type: inline-size;
 }
 
-.dpPaymentCreate .dpStep[data-done="true"] { border-bottom-color: transparent; }
+.dpPaymentCreate .dpStep[data-done="true"] {
+  border-bottom-color: transparent;
+}
+
 .dpPaymentCreate .dpStep[data-done="true"] .dpStepNumber {
   background: transparent;
   border-color: var(--sapPositiveColor);
   color: var(--sapPositiveColor);
 }
-.dpPaymentCreate .dpStep[data-done="true"] .dpStepLabel { color: var(--sapPositiveColor); }
 
-.dpPaymentCreate .dpMakeGrid { padding: 0.5rem 1rem 1rem; }
-.dpPaymentCreate .dpAdvancePaymentGrid { padding: 0.5rem 1rem 1rem; }
-.dpPaymentCreate .dpAdvancePaymentColumn { gap: 1rem; }
-.dpPaymentCreate .dpAdvanceUploadButton { align-self: start; }
-.dpPaymentCreate .dpAdvanceDraweeField { margin-top: 2rem; }
-.dpPaymentCreate .dpAdvanceAttachmentField { margin-top: 3rem; }
+.dpPaymentCreate .dpStep[data-done="true"] .dpStepLabel {
+  color: var(--sapPositiveColor);
+}
+
+.dpPaymentCreate .dpMakeGrid {
+  padding: 0.5rem 1rem 1rem;
+}
+
+.dpPaymentCreate .dpAdvancePaymentGrid {
+  padding: 0.5rem 1rem 1rem;
+}
+
+.dpPaymentCreate .dpAdvancePaymentColumn {
+  gap: 1rem;
+}
+
+.dpPaymentCreate .dpAdvanceUploadButton {
+  align-self: start;
+}
+
+.dpPaymentCreate .dpAdvanceDraweeField {
+  margin-top: 2rem;
+}
+
+.dpPaymentCreate .dpAdvanceAttachmentField {
+  margin-top: 3rem;
+}
+
 .dpPaymentCreate .dpItemCount {
   display: block;
   padding: 0.75rem 1rem;
   color: var(--sapContent_LabelColor);
 }
-.dpPaymentCreate .dpTotalRow .sapMText { font-weight: 700; }
+
+.dpPaymentCreate .dpTotalRow .sapMText {
+  font-weight: 700;
+}
 
 @media (max-width: 1200px) {
-  .dpPaymentCreate .dpMakeGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .dpPaymentCreate .dpMakeGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
 }
 
 @media (max-width: 600px) {
-  .dpPaymentCreate .dpMakeGrid { grid-template-columns: minmax(0, 1fr) !important; }
-  .dpPaymentCreate .dpAdvancePaymentGrid { grid-template-columns: minmax(0, 1fr) !important; }
+  .dpPaymentCreate .dpMakeGrid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .dpPaymentCreate .dpAdvancePaymentGrid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
 }
 
 .dpPaymentCreate .sapFCardContent,
-.dpPaymentCreate .sapFCardContent > * {
+.dpPaymentCreate .sapFCardContent>* {
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
 }
 
-.dpPaymentCreate .dpWideTable { min-width: 96rem; }
-.dpPaymentCreate .dpSelectedItemsTable { min-width: 124rem; }
+.dpPaymentCreate .dpWideTable {
+  min-width: 96rem;
+}
+
+.dpPaymentCreate .dpSelectedItemsTable {
+  min-width: 124rem;
+}
 
 .dpClaimCreate .dpBody {
   gap: 0.5rem;
   padding: 0.5rem 0.875rem 1rem;
 }
+
 .dpClaimCreate .dpPageTitle.sapMTB {
   min-height: 2rem;
   padding: 0;
@@ -842,12 +1115,17 @@
   background: transparent;
   box-shadow: none;
 }
-.dpClaimCreate .dpClaimStepper { min-height: 2.5rem; }
+
+.dpClaimCreate .dpClaimStepper {
+  min-height: 2.5rem;
+}
+
 .dpClaimCreate .dpClaimStep {
   position: relative;
   gap: 0.5rem;
   padding-bottom: 0.5rem;
 }
+
 .dpClaimCreate .dpClaimStep[data-active="true"]::after {
   position: absolute;
   bottom: -0.25rem;
@@ -857,6 +1135,7 @@
   background: var(--sapSelectedColor);
   content: "";
 }
+
 .dpClaimCreate .dpClaimStepNumber {
   display: inline-grid;
   place-items: center;
@@ -866,53 +1145,374 @@
   border-radius: 50%;
   color: var(--sapTextColor);
 }
+
 .dpClaimCreate .dpClaimStep[data-active="true"] .dpClaimStepNumber {
   border-color: var(--sapSelectedColor);
   background: var(--sapSelectedColor);
   color: var(--sapContent_ContrastTextColor);
 }
-.dpClaimCreate .dpClaimStep[data-active="true"] .dpClaimStepLabel { color: var(--sapSelectedColor); }
+
+.dpClaimCreate .dpClaimStep[data-active="true"] .dpClaimStepLabel {
+  color: var(--sapSelectedColor);
+}
+
 .dpClaimCreate .dpClaimStepLine {
   width: 3rem;
   height: 1px;
   margin: 0 0.75rem;
   background: var(--sapSelectedColor);
 }
-.dpClaimCreate .dpClaimFilterContent { padding: 0.75rem 0.875rem 1rem; }
-.dpClaimCreate .dpClaimFilterHeader { margin-bottom: 0.5rem; }
-.dpClaimCreate .dpClaimFilterGrid { align-items: end; }
-.dpClaimCreate .dpClaimSearchActions { margin-top: 0.75rem; }
-.dpClaimCreate .dpClaimShowFilters { padding: 0.75rem 1rem; }
-.dpClaimCreate .dpClaimInProcess { min-height: 3.5rem; }
-.dpClaimCreate .dpClaimStepTwoContent { min-height: 14rem; padding: 1rem; gap: 1rem; }
-.dpClaimCreate .dpClaimsResultsBox { width: 100%; min-width: 0; }
-.dpClaimCreate .dpClaimsResultTable tr.sapMListTblRow { height: 2.25rem; }
+
+.dpClaimCreate .dpClaimFilterContent {
+  padding: 0.75rem 0.875rem 1rem;
+}
+
+.dpClaimCreate .dpClaimFilterHeader {
+  margin-bottom: 0.5rem;
+}
+
+.dpClaimCreate .dpClaimFilterGrid {
+  align-items: end;
+}
+
+.dpClaimCreate .dpClaimSearchActions {
+  margin-top: 0.75rem;
+}
+
+.dpClaimCreate .dpClaimShowFilters {
+  padding: 0.75rem 1rem;
+}
+
+.dpClaimCreate .dpClaimInProcess {
+  min-height: 3.5rem;
+}
+
+.dpClaimCreate .dpClaimStepTwoContent {
+  min-height: 14rem;
+  padding: 1rem;
+  gap: 1rem;
+}
+
+.dpClaimCreate .dpClaimsResultsBox {
+  width: 100%;
+  min-width: 0;
+}
+
+.dpClaimCreate .dpClaimsResultTable tr.sapMListTblRow {
+  height: 2.25rem;
+}
+
 .dpClaimCreate .dpClaimsResultTable .sapMListTblHeaderCell,
 .dpClaimCreate .dpClaimsResultTable .sapMListTblCell {
   padding-right: 0.25rem;
   padding-left: 0.25rem;
   font-size: 0.75rem;
 }
+
 .dpClaimCreate .dpClaimsTableFooter {
   min-height: 2.25rem;
   padding: 0.25rem 0.5rem;
   border-top: 1px solid var(--sapContent_ForegroundBorderColor);
   color: var(--sapContent_LabelColor);
 }
+
 .dpClaimCreate .dpClaimsTableFooter .sapMBtnInner {
   min-width: 1.75rem;
 }
+
 .dpClaimCreate .dpClaimsTableFooter .dpCurrentPage .sapMBtnInner {
   border: 1px solid var(--sapButton_BorderColor);
   border-radius: 0.25rem;
 }
 
 @media (max-width: 760px) {
-  .dpClaimCreate .dpClaimFilterGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .dpClaimCreate .dpClaimFilterGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
 }
 
 @media (max-width: 520px) {
-  .dpClaimCreate .dpClaimFilterGrid { grid-template-columns: minmax(0, 1fr) !important; }
-  .dpClaimCreate .dpClaimStepper { justify-content: flex-start; }
+  .dpClaimCreate .dpClaimFilterGrid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .dpClaimCreate .dpClaimStepper {
+    justify-content: flex-start;
+  }
 }
 
+
+/* =========================================
+   ERP SYSTEM SELECTION DIALOG
+   ========================================= */
+
+.erpSelectionDialog {
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.erpSelectionDialog .sapMDialogScrollCont {
+  padding: 0;
+}
+
+.erpSelectionDialog .sapMDialogSection {
+  padding: 0;
+}
+
+.erpDialogContent {
+  padding: 24px 22px 22px 22px;
+  box-sizing: border-box;
+}
+
+/* =========================================
+   USER PROFILE
+   ========================================= */
+
+.erpUserAvatar {
+  margin-bottom: 12px;
+}
+
+.erpWelcomeText {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.erpUserEmail {
+  margin-top: 4px;
+  font-size: 0.72rem;
+  color: #6a6d70;
+  text-align: center;
+}
+
+.erpChooseText {
+  margin-top: 12px;
+  margin-bottom: 18px;
+  font-size: 0.72rem;
+  color: #32363a;
+  text-align: center;
+}
+
+/* =========================================
+   ERP OPTIONS
+   ========================================= */
+
+.erpOptionsContainer {
+  width: 100%;
+}
+
+.erpOptionItem {
+  margin-bottom: 8px;
+  border: 1px solid #d9d9d9;
+  border-radius: 10px;
+  background: #fafafa;
+  overflow: hidden;
+}
+
+.erpOptionItem:last-child {
+  margin-bottom: 0;
+}
+
+.erpOptionItem .sapMLIBContent {
+  padding: 0;
+}
+
+.erpOption {
+  min-height: 40px;
+  padding: 0 10px;
+  box-sizing: border-box;
+}
+
+.erpOptionLeft {
+  gap: 10px;
+}
+
+.erpOptionIcon {
+  width: 28px;
+  height: 28px;
+  line-height: 28px;
+  text-align: center;
+  border-radius: 50%;
+  background: #eaf2ff;
+  color: #256fce;
+}
+
+.erpOptionText {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #32363a;
+}
+
+/* =========================================
+   RADIO BUTTON
+   ========================================= */
+
+.erpOption .sapMRb {
+  margin: 0;
+}
+
+/* =========================================
+   HOVER / SELECTED STATE
+   ========================================= */
+
+.erpOptionItem:hover {
+  background: #f5f7fa;
+  cursor: pointer;
+}
+
+.erpOptionItem:has(.sapMRbSel) {
+  border-color: #91bff5;
+  background: #f8fbff;
+}
+
+
+/* =========================================
+   ORDER STATUS CHART
+   ========================================= */
+
+.orderStatusChartContainer {
+  width: 100%;
+  height: 16rem;
+  gap: 0.5rem;
+}
+
+
+/* =========================================
+   DONUT AREA
+   ========================================= */
+
+.donutChartContainer {
+  position: relative;
+  width: 55%;
+  height: 13rem;
+  min-width: 11rem;
+}
+
+.donutChartContainer .sapVizFrame {
+  position: relative;
+  z-index: 1;
+}
+
+
+/* =========================================
+   DONUT CENTER
+   ========================================= */
+
+.donutCenterCss {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+
+  transform: translate(-50%, -50%);
+
+  z-index: 2;
+
+  pointer-events: none;
+
+  text-align: center;
+}
+
+.donutTotalCss {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #24324b;
+}
+
+.donutCaptionCss {
+  margin-top: 0.15rem;
+  font-size: 0.65rem;
+  color: #5f6b7a;
+}
+
+
+/* =========================================
+   CUSTOM LEGEND
+   ========================================= */
+
+/* legend */
+.legendCss {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.legendRowCss {
+  display: flex;
+  align-items: center;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid #E5E9F0;
+}
+
+.legendRowCss:last-child {
+  border-bottom: none;
+}
+
+.legendDotCss {
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-right: 0.75rem;
+  border-radius: 0.15rem;
+  flex: 0 0 auto;
+}
+
+.legendDotCss[data-tone="open"] {
+  background: #BBD9FF;
+}
+
+.legendDotCss[data-tone="ack"] {
+  background: #5FBF8A;
+}
+
+.legendDotCss[data-tone="cyan"] {
+  background: #5FBF8A;
+}
+
+.legendDotCss[data-tone="dispatch"] {
+  background: #D6BE85;
+}
+
+.legendDotCss[data-tone="done"] {
+  background: #A99BDD;
+}
+
+.legendLabelCss {
+  flex: 1 1 auto;
+  color: #1D2D50;
+}
+
+/* replaces growFactor */
+.legendValueCss {
+  font-weight: 700;
+  color: #1D2D50;
+}
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+
+@media (max-width: 600px) {
+
+  .panelCss {
+    flex-basis: 100%;
+    height: auto;
+    min-height: 21rem;
+  }
+
+  .orderStatusChartContainer {
+    height: auto;
+    flex-direction: column;
+    padding-top: 0.5rem;
+    padding-bottom: 1rem;
+  }
+
+  .donutChartContainer {
+    width: 100%;
+    height: 12rem;
+  }
+
+  .orderStatusLegend {
+    width: 85%;
+    padding-left: 0;
+  }
+}

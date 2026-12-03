@@ -1,0 +1,7 @@
+{
+  "data": [
+    { "label": "Processed",         "value": 56, "tone": "open" },
+    { "label": "In Process", "value": 14,  "tone": "ack" },
+    { "label": "Failed / Rejected",  "value": 8,  "tone": "dispatch" }
+  ]
+}

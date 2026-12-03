@@ -1,0 +1,8 @@
+{
+  "data": [
+    { "label": "Applications Recieved",         "value": 17, "tone": "open" },
+    { "label": "Under Review", "value": 10,  "tone": "ack" },
+    { "label": "Approved / Won",  "value": 6,  "tone": "dispatch" },
+    { "label": "Not Approved",    "value": 4,  "tone": "done" }
+  ]
+}

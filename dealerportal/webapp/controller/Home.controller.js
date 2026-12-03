@@ -2,11 +2,15 @@ sap.ui.define([
     "com/itc/dealerportal/controller/BaseController",
     "sap/ui/model/json/JSONModel",
     "sap/ui/core/format/DateFormat",
-    "sap/m/MessageToast"
+    "sap/m/MessageToast",
+    "sap/viz/ui5/format/ChartFormatter",
+    "sap/viz/ui5/api/env/Format",
+    "com/itc/dealerportal/utils/formatter"
 
-], (Controller, JSONModel, DateFormat, MessageToast) => {
+], (Controller, JSONModel, DateFormat, MessageToast, ChartFormatter, Format, formatter) => {
     "use strict";
-    
+    formatter: formatter;
+
     var TONE = {
         blue: "#bcdcfc",
         green: "#6fcf97",
@@ -22,12 +26,19 @@ sap.ui.define([
 
     return Controller.extend("com.itc.dealerportal.controller.Home", {
         onInit() {
+            this._initDispatchChart();
+            this._initOrderStatusChart();
+            this._initStockLotChart();
+            this._initPaymentStatusChart();
+            this._initOpenItemsChart();
+
+            this._initHomeData();
+        },
+
+        _initHomeData: function () {
             var mAppViewModel = this.getOwnerComponent().getModel("mAppViewModel");
             var sUrl = sap.ui.require.toUrl("com/itc/dealerportal/images/heroBanner.png");
             mAppViewModel.setProperty("/heroBannerImg", 'url("' + sUrl + '")');
-
-             this.getView().setModel(this._buildModel(), "homeDash");
-            this._buildModel();
 
             var oTiles = [
                 {
@@ -86,88 +97,306 @@ sap.ui.define([
             ];
 
             var oAodData = [
-                    { bucket: "0 - 30 Days", percent: 45, tone: "green", amount: "₹ 0.00" },
-                    { bucket: "31 - 60 Days", percent: 40, tone: "orange", amount: "₹ 24,481" },
-                    { bucket: "61 - 90 Days", percent: 85, tone: "orange", amount: "₹ 0.00" },
-                    { bucket: "90 Days & Above", percent: 70, tone: "red", amount: "₹ 49,854,341" }
-                ];
+                { bucket: "0 - 30 Days", percent: 45, tone: "green", amount: "₹ 0.00" },
+                { bucket: "31 - 60 Days", percent: 40, tone: "orange", amount: "₹ 24,481" },
+                { bucket: "61 - 90 Days", percent: 85, tone: "orange", amount: "₹ 0.00" },
+                { bucket: "90 Days & Above", percent: 70, tone: "red", amount: "₹ 49,854,341" }
+            ];
 
-            var oDispatchData = [
-                    { label: "Dispatch Created", value: 86 },
-                    { label: "Dispatched", value: 72 },
-                    { label: "In Transit", value: 58 },
-                    { label: "Delivered", value: 54 }
-                ];
             mAppViewModel.setProperty("/aging", oAodData);
             mAppViewModel.setProperty("/apps", oApps);
             mAppViewModel.setProperty("/tiles", oTiles);
-            mAppViewModel.setProperty("/dispatch", oDispatchData);
         },
 
-         _buildModel: function () {
-            var orderStatus = [
-                { label: "Open", value: 129, tone: "blue" },
-                { label: "Acknowledged", value: 59, tone: "green" },
-                { label: "In Dispatch", value: 40, tone: "tan" },
-                { label: "Delivered", value: 20, tone: "purple" }
-            ];
-            var bidStatus = [
-                { label: "Applications Received", value: 17, tone: "blue" },
-                { label: "Under Review", value: 10, tone: "green" },
-                { label: "Approved / Won", value: 6, tone: "tan" },
-                { label: "Rejected", value: 4, tone: "purple" }
-            ];
+        _initDispatchChart: function () {
+            Format.numericFormatter(ChartFormatter.getInstance());
+            var formatPattern = ChartFormatter.DefaultPattern;
+            var oVizFrame = this.byId("idVizFrame");
 
-            return new JSONModel({
-                greeting: "Hello",
-                userName: "Alain Chevallier",
-                personaTitle: "Dealer Persona Dashboard",
-                today: DateFormat.getDateInstance({ pattern: "EEEE, MMM d, yyyy" }).format(new Date()),
-
-                sales: [
-                    { label: "Order Placed", value: "24", sub: "12% vs last month", trend: "down" },
-                    { label: "Acknowledged", value: "16", sub: "89% of orders", trend: "none" },
-                    { label: "Order Value", value: "₹34L", sub: "18% vs last month", trend: "up" }
-                ],
-                stock: [
-                    { label: "Active Bids", value: "24", sub: "Close in next 24 hours", trend: "none" },
-                    { label: "Your Bids", value: "5", sub: "Across active lots", trend: "none" },
-                    { label: "Winning Bids", value: "1", sub: "Across active lots", trend: "none" }
-                ],
-                finance: [
-                    { label: "Open Invoices", value: "24", sub: "12% vs last month", trend: "down" },
-                    { label: "Due in Next 7 Days", value: "7", sub: "18% vs last month", trend: "up" },
-                    { label: "Pending Payments", value: "3", sub: "18% vs last month", trend: "up" }
-                ],
-
-                apps: [
-                    { icon: "sap-icon://sales-order", title: "Order Enquiry", subtitle: "Open and cleared items", route: "orderEnquiry" },
-                    { icon: "sap-icon://cart", title: "Sales Order Entry", subtitle: "Create and track sales orders", route: "salesOrderEntry" },
-                    { icon: "sap-icon://target-group", title: "Stock Lot Bidding", subtitle: "View lots and submit bids", route: "stockLotBidding" },
-                    { icon: "sap-icon://credit-card", title: "Payment", subtitle: "View lots and submit bids", route: "payment" }
-                ],
-
-                // percent = bar length (0-100), tone = green | orange | red
-                aging: [
-                    { bucket: "0 - 30 Days", percent: 45, tone: "green", amount: "₹ 0.00" },
-                    { bucket: "31 - 60 Days", percent: 40, tone: "orange", amount: "₹ 24,481" },
-                    { bucket: "61 - 90 Days", percent: 85, tone: "orange", amount: "₹ 0.00" },
-                    { bucket: "90 Days & Above", percent: 70, tone: "red", amount: "₹ 49,854,341" }
-                ],
-
-                dispatch: [
-                    { label: "Dispatch Created", value: 86 },
-                    { label: "Dispatched", value: 72 },
-                    { label: "In Transit", value: 58 },
-                    { label: "Delivered", value: 54 }
-                ],
-
-                orderStatus: orderStatus,
-                orderTotal: sum(orderStatus),
-                bidStatus: bidStatus,
-                bidTotal: sum(bidStatus)
+            oVizFrame.setVizProperties({
+                interaction: {
+                    selectability: {
+                        mode: "none"
+                    }
+                },
+                plotArea: {
+                    dataLabel: { visible: true, formatString: formatPattern.SHORTFLOAT_MFD2 },
+                    dataPointStyle: {
+                        rules: [
+                            {
+                                dataContext: { Label: "Dispatch Created" },
+                                properties: { color: "#bcdfff" },
+                                displayName: "Dispatch Created"
+                            },
+                            {
+                                dataContext: { Label: "Dispatched" },
+                                properties: { color: "#afcae8" },
+                                displayName: "Dispatched"
+                            },
+                            {
+                                dataContext: { Label: "In Transit" },
+                                properties: { color: "#b4f4d1" },
+                                displayName: "In Transit"
+                            },
+                            {
+                                dataContext: { Label: "Delivered" },
+                                properties: { color: "#d2bcfa" },
+                                displayName: "Delivered"
+                            }
+                        ]
+                    }
+                },
+                valueAxis: {
+                    label: { formatString: formatPattern.SHORTFLOAT },
+                    title: { visible: false }
+                },
+                categoryAxis: { title: { visible: false } },
+                title: { visible: false },
+                legend: { visible: false }
             });
 
+            this._loadDispatchData();
+
+
+            // var oPopOver = this.byId("idPopOver");
+            // oPopOver.connect(oVizFrame.getVizUid());
+            // oPopOver.setFormatString(formatPattern.STANDARDFLOAT);
+        },
+
+        _loadDispatchData: function () {
+            var oAppModel = this.getOwnerComponent().getModel("mAppViewModel");
+            var sUrl = sap.ui.require.toUrl("com/itc/dealerportal/model/mockData/dispatchdata.json");
+
+            fetch(sUrl)
+                .then(function (oResponse) { return oResponse.json(); })
+                .then(function (oData) {
+                    // Only the /dispatch node is touched; everything else stays intact
+                    oAppModel.setProperty("/dispatch", oData.data);
+                })
+                .catch(function (oError) {
+                    console.error("Failed to load dispatch data", oError);
+                });
+        },
+
+        _initOrderStatusChart: function () {
+            var oVizFrame = this.byId("idOrderStatusVizFrame");
+
+            oVizFrame.setVizProperties({
+                general: {
+                    layout: {
+                        padding: 0          // default is larger, so the ring gets more room
+                    }
+                },
+                interaction: { selectability: { mode: "none" } },
+                plotArea: {
+                    drawingEffect: "normal",
+                    dataLabel: {
+                        visible: true,
+                        type: "percentage",
+                        formatString: "0%"
+                    },
+                    dataPointStyle: {
+                        rules: [
+                            { dataContext: { Status: "Open" }, properties: { color: "#BBD9FF" }, displayName: "Open" },
+                            { dataContext: { Status: "Acknowledged" }, properties: { color: "#5FBF8A" }, displayName: "Acknowledged" },
+                            { dataContext: { Status: "In Dispatch" }, properties: { color: "#D6BE85" }, displayName: "In Dispatch" },
+                            { dataContext: { Status: "Completed" }, properties: { color: "#A99BDD" }, displayName: "Completed" }
+                        ]
+                    }
+                },
+                title: { visible: false },
+                legend: { visible: false }
+            });
+
+            this._loadOrderStatusData();
+        },
+
+        _loadOrderStatusData: function () {
+            var oAppModel = this.getOwnerComponent().getModel("mAppViewModel");
+            var sUrl = sap.ui.require.toUrl("com/itc/dealerportal/model/mockData/orderStatus.json");
+
+            fetch(sUrl)
+                .then(function (oResponse) { return oResponse.json(); })
+                .then(function (oData) {
+                    var aStatus = oData.data;
+                    var iTotal = aStatus.reduce(function (iSum, oItem) {
+                        return iSum + Number(oItem.value);
+                    }, 0);
+
+                    // Only these two nodes are touched; other model data stays intact
+                    oAppModel.setProperty("/orderStatus", aStatus);
+                    oAppModel.setProperty("/orderStatusTotal", iTotal);
+                })
+                .catch(function (oError) {
+                    console.error("Failed to load order status data", oError);
+                });
+        },
+
+        _initStockLotChart: function () {
+            var oVizFrame = this.byId("idStockLotVizFrame");
+
+            oVizFrame.setVizProperties({
+                general: {
+                    layout: {
+                        padding: 0          // default is larger, so the ring gets more room
+                    }
+                },
+                interaction: { selectability: { mode: "none" } },
+                plotArea: {
+                    drawingEffect: "normal",
+                    dataLabel: {
+                        visible: true,
+                        type: "percentage",
+                        formatString: "0%"
+                    },
+                    dataPointStyle: {
+                        rules: [
+                            { dataContext: { Status: "Applications Recieved" }, properties: { color: "#BBD9FF" }, displayName: "Applications Recieved" },
+                            { dataContext: { Status: "Under Review" }, properties: { color: "#5FBF8A" }, displayName: "Acknowledged" },
+                            { dataContext: { Status: "Approved / Won" }, properties: { color: "#D6BE85" }, displayName: "Approved / Won" },
+                            { dataContext: { Status: "Not Approved" }, properties: { color: "#A99BDD" }, displayName: "Not Approved" }
+                        ]
+                    }
+                },
+                title: { visible: false },
+                legend: { visible: false }
+            });
+
+            this._loadStockLotData();
+        },
+
+        _loadStockLotData: function () {
+            var oAppModel = this.getOwnerComponent().getModel("mAppViewModel");
+            var sUrl = sap.ui.require.toUrl("com/itc/dealerportal/model/mockData/stockLot.json");
+
+            fetch(sUrl)
+                .then(function (oResponse) { return oResponse.json(); })
+                .then(function (oData) {
+                    var aStatus = oData.data;
+                    var iTotal = aStatus.reduce(function (iSum, oItem) {
+                        return iSum + Number(oItem.value);
+                    }, 0);
+
+                    // Only these two nodes are touched; other model data stays intact
+                    oAppModel.setProperty("/stockLot", aStatus);
+                    oAppModel.setProperty("/stockLotTotal", iTotal);
+                })
+                .catch(function (oError) {
+                    console.error("Failed to load order status data", oError);
+                });
+        },
+
+        _initPaymentStatusChart: function () {
+            var oVizFrame = this.byId("idPaymentStatusVizFrame");
+
+            oVizFrame.setVizProperties({
+                general: {
+                    layout: {
+                        padding: 0          // default is larger, so the ring gets more room
+                    }
+                },
+                interaction: { selectability: { mode: "none" } },
+                plotArea: {
+                    drawingEffect: "normal",
+                    dataLabel: {
+                        visible: true,
+                        type: "percentage",
+                        formatString: "0%"
+                    },
+                    dataPointStyle: {
+                        rules: [
+                            { dataContext: { Status: "Processed" }, properties: { color: "#BBD9FF" }, displayName: "Processed" },
+                            { dataContext: { Status: "In Process" }, properties: { color: "#5FBF8A" }, displayName: "In Process" },
+                            { dataContext: { Status: "Failed / Rejected" }, properties: { color: "#D6BE85" }, displayName: "Failed / Rejected" }
+                        ]
+                    }
+                },
+                title: { visible: false },
+                legend: { visible: false }
+            });
+
+            this._loadPaymentStatusData();
+        },
+
+        _loadPaymentStatusData: function () {
+            var oAppModel = this.getOwnerComponent().getModel("mAppViewModel");
+            var sUrl = sap.ui.require.toUrl("com/itc/dealerportal/model/mockData/paymentStatus.json");
+
+            fetch(sUrl)
+                .then(function (oResponse) { return oResponse.json(); })
+                .then(function (oData) {
+                    var aStatus = oData.data;
+                    var iTotal = aStatus.reduce(function (iSum, oItem) {
+                        return iSum + Number(oItem.value);
+                    }, 0);
+
+                    // Only these two nodes are touched; other model data stays intact
+                    oAppModel.setProperty("/paymentStatus", aStatus);
+                    oAppModel.setProperty("/paymentStatusTotal", iTotal);
+                })
+                .catch(function (oError) {
+                    console.error("Failed to load order status data", oError);
+                });
+        },
+
+        _initOpenItemsChart: function () {
+            var oVizFrame = this.byId("idOpenItemVizFrame");
+
+            oVizFrame.setVizProperties({
+                general: {
+                    layout: {
+                        padding: 0          // default is larger, so the ring gets more room
+                    }
+                },
+                interaction: { selectability: { mode: "none" } },
+                plotArea: {
+                    drawingEffect: "normal",
+                    dataLabel: {
+                        visible: true,
+                        type: "percentage",
+                        formatString: "0%"
+                    },
+                    dataPointStyle: {
+                        rules: [
+                            { dataContext: { Status: "Invoices" }, properties: { color: "#BBD9FF" }, displayName: "Invoices" },
+                            { dataContext: { Status: "Advances" }, properties: { color: "#5FBF8A" }, displayName: "Advances" },
+                            { dataContext: { Status: "Debit Notes" }, properties: { color: "#D6BE85" }, displayName: "Debit Notes" },
+                            { dataContext: { Status: "Credit Notes" }, properties: { color: "#A99BDD" }, displayName: "Credit Notes" },
+                            { dataContext: { Status: "Security Deposits" }, properties: { color: "#3cc8f2" }, displayName: "Security Deposits" },
+                        ]
+                    }
+                },
+                title: { visible: false },
+                legend: { visible: false }
+            });
+
+            this._loadOpenItemsData();
+        },
+
+        _loadOpenItemsData: function () {
+            var oAppModel = this.getOwnerComponent().getModel("mAppViewModel");
+            var sUrl = sap.ui.require.toUrl("com/itc/dealerportal/model/mockData/openItems.json");
+
+            fetch(sUrl)
+                .then(function (oResponse) { return oResponse.json(); })
+                .then(function (oData) {
+                    var aStatus = oData.data;
+                    var iTotal = aStatus.reduce(function (iSum, oItem) {
+                        return iSum + Number(oItem.value);
+                    }, 0);
+
+                    iTotal = formatter.formatIndianShort(iTotal);
+
+                    // Only these two nodes are touched; other model data stays intact
+                    oAppModel.setProperty("/openItems", aStatus);
+                    oAppModel.setProperty("/openItemsTotal", iTotal);
+                })
+                .catch(function (oError) {
+                    console.error("Failed to load order status data", oError);
+                });
         }
+
+
+
     });
 });
