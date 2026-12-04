@@ -1,0 +1,77 @@
+<mvc:View
+    controllerName="com.itc.dealerportal.controller.DeliveryConfirmation"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.f"
+    xmlns:grid="sap.ui.layout.cssgrid"
+    xmlns="sap.m"
+    core:require="{ DateType: 'sap/ui/model/type/Date' }">
+
+    <Page id="idDeliveryConfirmationPage" class="dpPayments" showHeader="false" backgroundDesign="Transparent">
+        <content>
+            <grid:CSSGrid class="dpBody" gridTemplateColumns="minmax(0, 1fr)" gridGap="0.5rem">
+                <Toolbar class="dpPageTitle">
+                    <Title text="{i18n>deliveryConfirmationTitle}" titleStyle="H3"/>
+                </Toolbar>
+
+                <f:Card class="dpFilterPanel">
+                    <f:content>
+                        <grid:CSSGrid class="dpFilterGrid" gridTemplateColumns="repeat(auto-fit, minmax(9rem, 1fr))" gridGap="0.75rem">
+                            <ComboBox placeholder="{i18n>customer}" selectedKey="{dcFilter>/customer}" items="{dc>/customers}">
+                                <core:Item key="{dc>key}" text="{dc>text}"/>
+                            </ComboBox>
+                            <DatePicker placeholder="{i18n>deliveryDateFrom}" value="{dcFilter>/dateFrom}" valueFormat="yyyy-MM-dd" displayFormat="dd/MM/yyyy"/>
+                            <DatePicker placeholder="{i18n>deliveryDateTo}" value="{dcFilter>/dateTo}" valueFormat="yyyy-MM-dd" displayFormat="dd/MM/yyyy"/>
+                            <HBox width="100%" alignItems="Center" justifyContent="End" wrap="Wrap">
+                                <Button width="5rem" text="{i18n>search}" type="Emphasized" press=".onSearch"/>
+                                <Button class="sapUiTinyMarginBegin" width="4rem" text="{i18n>reset}" press=".onResetFilters"/>
+                            </HBox>
+                        </grid:CSSGrid>
+                    </f:content>
+                </f:Card>
+
+                <f:Card class="dpTableCard">
+                    <f:content>
+                        <ScrollContainer class="dpScroll" width="100%" height="auto" horizontal="true" vertical="false">
+                        <Table id="idDeliveryConfirmationTable" width="100%" fixedLayout="false" items="{dc>/invoices}">
+                            <columns>
+                                <Column width="2.5rem" hAlign="Center"><CheckBox tooltip="{i18n>selectAll}" select=".onSelectAll" selected="{dc>/allSelected}"/></Column>
+                                <Column width="7.5rem"><Text text="{i18n>invoiceNumber}"/></Column>
+                                <Column width="5.25rem"><Text text="{i18n>deliveryConfirmDate}"/></Column>
+                                <Column width="4.5rem" hAlign="End"><Text text="{i18n>deliveryConfirmQuantity}"/></Column>
+                                <Column width="3.5rem"><Text text="{i18n>uom}"/></Column>
+                                <Column width="7.5rem"><Text text="{i18n>deliveryConfirmReceiptDate}"/></Column>
+                                <Column width="5.5rem"><Text text="{i18n>deliveryConfirmReceiptTime}"/></Column>
+                                <Column width="3.5rem" hAlign="End"><Text text="{i18n>deliveryConfirmDamage}"/></Column>
+                                <Column width="18rem"><Text text="{i18n>remarks}"/></Column>
+                            </columns>
+                            <items>
+                                <ColumnListItem vAlign="Middle">
+                                    <cells>
+                                        <CheckBox selected="{dc>selected}" select=".onSelectionChange"/>
+                                        <Link text="{dc>invoiceNumber}" emphasized="true"/>
+                                        <Text text="{path:'dc>date', type:'DateType', formatOptions:{source:{pattern:'yyyy-MM-dd'}, pattern:'M/d/yyyy'}}"/>
+                                        <Text text="{dc>quantity}"/>
+                                        <Text text="{dc>uom}"/>
+                                        <DatePicker value="{dc>receiptDate}" valueFormat="yyyy-MM-dd" displayFormat="dd/MM/yyyy" placeholder="{i18n>datePlaceholder}"/>
+                                        <Text text="{dc>receiptTime}"/>
+                                        <Text text="{dc>damage}"/>
+                                        <Input value="{dc>remarks}" placeholder="{i18n>deliveryConfirmCommentPlaceholder}"/>
+                                    </cells>
+                                </ColumnListItem>
+                            </items>
+                        </Table>
+                        </ScrollContainer>
+                    </f:content>
+                </f:Card>
+            </grid:CSSGrid>
+        </content>
+        <footer>
+            <OverflowToolbar>
+                <ToolbarSpacer/>
+                <Button text="{i18n>reset}" type="Transparent" press=".onResetEntries"/>
+                <Button text="{i18n>submit}" type="Emphasized" press=".onSubmit"/>
+            </OverflowToolbar>
+        </footer>
+    </Page>
+</mvc:View>

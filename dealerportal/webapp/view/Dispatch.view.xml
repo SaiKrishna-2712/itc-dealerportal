@@ -1,0 +1,131 @@
+<mvc:View
+    controllerName="com.itc.dealerportal.controller.Dispatch"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.f"
+    xmlns:grid="sap.ui.layout.cssgrid"
+    xmlns="sap.m">
+
+    <Page id="idDispatchPage" class="dpPayments" showHeader="false" backgroundDesign="Transparent">
+        <content>
+            <grid:CSSGrid class="dpBody" gridTemplateColumns="minmax(0, 1fr)" gridGap="0.5rem">
+                <Toolbar class="dpPageTitle">
+                    <Title text="{i18n>dispatchTitle}" titleStyle="H3"/>
+                </Toolbar>
+
+                <f:Card class="dpFilterPanel">
+                    <f:content>
+                        <grid:CSSGrid class="dpFilterGrid" gridTemplateColumns="repeat(auto-fit, minmax(8rem, 1fr))" gridGap="0.75rem">
+                            <ComboBox placeholder="{i18n>dispatchCustomerPlaceholder}" selectedKey="{dispatchFilter>/customer}" items="{dispatch>/customers}">
+                                <core:Item key="{dispatch>key}" text="{dispatch>text}"/>
+                            </ComboBox>
+                            <DatePicker placeholder="{i18n>dispatchInvoiceFromDate}" value="{dispatchFilter>/invoiceFrom}" valueFormat="yyyy-MM-dd" displayFormat="dd/MM/yyyy"/>
+                            <DatePicker placeholder="{i18n>dispatchInvoiceToDate}" value="{dispatchFilter>/invoiceTo}" valueFormat="yyyy-MM-dd" displayFormat="dd/MM/yyyy"/>
+                            <ComboBox placeholder="{i18n>dispatchPlantPlaceholder}" selectedKey="{dispatchFilter>/plant}" items="{dispatch>/plants}">
+                                <core:Item key="{dispatch>key}" text="{dispatch>text}"/>
+                            </ComboBox>
+                            <HBox width="100%" alignItems="Center" justifyContent="End" wrap="Wrap">
+                                <Button width="6rem" text="{i18n>search}" type="Emphasized" press=".onApplyFilter"/>
+                                <Button class="sapUiTinyMarginBegin" width="6rem" text="{i18n>reset}" press=".onResetFilter"/>
+                            </HBox>
+                        </grid:CSSGrid>
+                    </f:content>
+                </f:Card>
+
+                <f:Card class="dpTableCard" visible="{dispatch>/showResults}">
+                    <f:content>
+                        <VBox class="dpTableBox" renderType="Bare" width="100%">
+                            <OverflowToolbar class="dpTableToolbar">
+                                <ToolbarSpacer/>
+                                <Button icon="sap-icon://download" text="{i18n>export}" press=".onExport"/>
+                            </OverflowToolbar>
+                            <ScrollContainer class="dpScroll" horizontal="true" vertical="false" width="100%" height="auto">
+                                <Table id="idDispatchTable" class="dpPaymentsTable" width="293rem" fixedLayout="true" sticky="ColumnHeaders" items="{dispatch>/invoices}">
+                                    <noData>
+                                        <IllustratedMessage illustrationType="NoData" illustrationSize="Spot" title="{i18n>dispatchNoRecordsTitle}" description="{i18n>dispatchNoRecordsDescription}"/>
+                                    </noData>
+                                    <columns>
+                                        <Column width="3rem" hAlign="Center"><CheckBox/></Column>
+                                        <Column width="7rem"><Text text="{i18n>fgMachineId}"/></Column>
+                                        <Column width="7rem"><Text text="{i18n>fgStorageLoc}"/></Column>
+                                        <Column width="12rem"><Text text="{i18n>fgStorageLocDesc}"/></Column>
+                                        <Column width="7rem"><Text text="{i18n>fgFinishMill}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>fgCustPo}"/></Column>
+                                        <Column width="9rem"><Text text="{i18n>fgCustPoItem}"/></Column>
+                                        <Column width="12rem"><Text text="{i18n>fgCustReqstdDate}"/></Column>
+                                        <Column width="9rem"><Text text="{i18n>fgOrderNo}"/></Column>
+                                        <Column width="6rem"><Text text="{i18n>fgItem}"/></Column>
+                                        <Column width="10rem"><Text text="{i18n>fgMatlCode}"/></Column>
+                                        <Column width="16rem"><Text text="{i18n>fgMatlDesc}"/></Column>
+                                        <Column width="7rem"><Text text="{i18n>fgPutup}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>fgPkgType}"/></Column>
+                                        <Column width="6rem" hAlign="End"><Text text="{i18n>fgGsm}"/></Column>
+                                        <Column width="6rem" hAlign="End"><Text text="{i18n>fgWidth}"/></Column>
+                                        <Column width="7rem" hAlign="End"><Text text="{i18n>fgLength}"/></Column>
+                                        <Column width="6rem" hAlign="End"><Text text="{i18n>fgRmWeight}"/></Column>
+                                        <Column width="6rem" hAlign="End"><Text text="{i18n>fgOd}"/></Column>
+                                        <Column width="8rem" hAlign="End"><Text text="{i18n>fgRollsPack}"/></Column>
+                                        <Column width="12rem" hAlign="End"><Text text="{i18n>fgNumberUnits}"/></Column>
+                                        <Column width="8rem" hAlign="End"><Text text="{i18n>fgNettWeight}"/></Column>
+                                        <Column width="9rem" hAlign="End"><Text text="{i18n>fgShippedQty}"/></Column>
+                                        <Column width="9rem" hAlign="End"><Text text="{i18n>fgBalanceQty}"/></Column>
+                                        <Column width="10rem"><Text text="{i18n>fgConsigneeCo}"/></Column>
+                                        <Column width="12rem"><Text text="{i18n>fgConsigneeName}"/></Column>
+                                        <Column width="16rem"><Text text="{i18n>fgDeliveryNameDestination}"/></Column>
+                                        <Column width="5rem" hAlign="End"><Text text="{i18n>fgAge}"/></Column>
+                                        <Column width="10rem"><Text text="{i18n>fgReportGenerated}"/></Column>
+                                        <Column width="7rem" hAlign="End"><Text text="{i18n>fgCoreDia}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>fgCoreType}"/></Column>
+                                        <Column width="5rem" hAlign="End"><Text text="{i18n>fgPly}"/></Column>
+                                        <Column width="12rem"><Text text="{i18n>fgGrainDirection}"/></Column>
+                                        <Column width="10rem" hAlign="End"><Text text="{i18n>fgGrossWeight}"/></Column>
+                                    </columns>
+                                    <items>
+                                        <ColumnListItem vAlign="Middle">
+                                            <cells>
+                                                <CheckBox/>
+                                                <Text text="{dispatch>machineId}"/>
+                                                <Text text="{dispatch>storageLoc}"/>
+                                                <Text text="{dispatch>storageLocDesc}"/>
+                                                <Text text="{dispatch>finishMill}"/>
+                                                <Text text="{dispatch>custPo}"/>
+                                                <Text text="{dispatch>custPoItem}"/>
+                                                <Text text="{dispatch>custReqstdDate}"/>
+                                                <Text text="{dispatch>orderNo}"/>
+                                                <Text text="{dispatch>item}"/>
+                                                <Text text="{dispatch>matlCode}"/>
+                                                <Text text="{dispatch>matlDesc}"/>
+                                                <Text text="{dispatch>putup}"/>
+                                                <Text text="{dispatch>pkgType}"/>
+                                                <Text text="{dispatch>gsm}"/>
+                                                <Text text="{dispatch>width}"/>
+                                                <Text text="{dispatch>length}"/>
+                                                <Text text="{dispatch>rmWeight}"/>
+                                                <Text text="{dispatch>od}"/>
+                                                <Text text="{dispatch>rollsPack}"/>
+                                                <Text text="{dispatch>numberUnits}"/>
+                                                <Text text="{dispatch>nettWeight}"/>
+                                                <Text text="{dispatch>shippedQty}"/>
+                                                <Text text="{dispatch>balanceQty}"/>
+                                                <Text text="{dispatch>consigneeCo}"/>
+                                                <Text text="{dispatch>consigneeName}"/>
+                                                <Text text="{dispatch>deliveryNameDestination}"/>
+                                                <Text text="{dispatch>age}"/>
+                                                <Text text="{dispatch>reportGenerated}"/>
+                                                <Text text="{dispatch>coreDia}"/>
+                                                <Text text="{dispatch>coreType}"/>
+                                                <Text text="{dispatch>ply}"/>
+                                                <Text text="{dispatch>grainDirection}"/>
+                                                <Text text="{dispatch>grossWeight}"/>
+                                            </cells>
+                                        </ColumnListItem>
+                                    </items>
+                                </Table>
+                            </ScrollContainer>
+                        </VBox>
+                    </f:content>
+                </f:Card>
+            </grid:CSSGrid>
+        </content>
+    </Page>
+</mvc:View>

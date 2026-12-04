@@ -165,11 +165,11 @@
                             text="Create Sales Order"/>
 
                         <tnt:NavigationListItem
-                            key="dispatch"
+                            key="RouteDispatch"
                             text="Dispatch"/>
 
                         <tnt:NavigationListItem
-                            key="deliveryConfirmation"
+                            key="RouteDeliveryConfirmation"
                             text="Delivery Confirmation"/>
 
                         <tnt:NavigationListItem
@@ -188,19 +188,19 @@
                         selectable="false">
 
                         <tnt:NavigationListItem
-                            key="dealerFGStock"
+                            key="RouteDealerFGStock"
                             text="Dealer FG Stock"/>
 
                         <tnt:NavigationListItem
-                            key="invoiceDnCn"
+                            key="RouteInvoiceDnCn"
                             text="Invoice / DN / CN"/>
 
                         <tnt:NavigationListItem
-                            key="testCertificate"
+                            key="RouteTestCertificate"
                             text="Test Certificate"/>
 
                         <tnt:NavigationListItem
-                            key="complaintStatus"
+                            key="RouteComplaintStatus"
                             text="Complaint Status"/>
 
                     </tnt:NavigationListItem>
