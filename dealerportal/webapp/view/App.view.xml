@@ -8,6 +8,7 @@
 
     <tnt:ToolPage
         id="toolPage"
+        sideExpanded="{mAppViewModel>/isMenuExpanded}"
         class="sapUiDemoToolPage">
 
         <!-- ================= HEADER ================= -->
@@ -127,19 +128,19 @@
                             text="Payment Overview"/>
 
                         <tnt:NavigationListItem
-                            key="payments"
+                            key="RoutePayments"
                             text="Payments"/>
 
                         <tnt:NavigationListItem
-                            key="invoiceStatus"
-                            text="Invoice Status"/>
+                            key="RouteInvoiceStatus"
+                            text="Customer Ledger"/>
 
                         <tnt:NavigationListItem
-                            key="claims"
+                            key="RouteClaims"
                             text="Claims"/>
 
                         <tnt:NavigationListItem
-                            key="claimsOverview"
+                            key="RouteClaimsOverview"
                             text="Claims Overview"/>
 
                     </tnt:NavigationListItem>

@@ -1,0 +1,523 @@
+<mvc:View
+    controllerName="com.itc.dealerportal.controller.PaymentCreate"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.f"
+    xmlns:card="sap.f.cards"
+    xmlns:grid="sap.ui.layout.cssgrid"
+    xmlns:u="sap.ui.unified"
+    xmlns="sap.m"
+    core:require="{ formatter: 'com/itc/dealerportal/model/formatter', DateType: 'sap/ui/model/type/Date' }">
+
+    <Page
+        id="idPaymentCreatePage"
+        class="dpPayments dpPaymentCreate"
+        showHeader="false"
+        backgroundDesign="Transparent">
+
+        <content>
+            <grid:CSSGrid class="dpBody" gridTemplateColumns="minmax(0, 1fr)" gridGap="1rem">
+
+                <Toolbar class="dpPageTitle"> 
+                    <Button icon="sap-icon://nav-back" type="Transparent" press=".onNavBack"/>
+                    <Title text="{i18n>paymentCreateTitle}" titleStyle="H3"/>
+                </Toolbar>
+
+                <HBox class="dpStepper" justifyContent="Center" alignItems="Center" renderType="Bare">
+                    <HBox class="dpStep" alignItems="Center" renderType="Bare">
+                        <customData>
+                            <core:CustomData key="active" value="{= ${ui>/step} === 1 ? 'true' : 'false' }" writeToDom="true"/>
+                            <core:CustomData key="done" value="{= ${ui>/step} &gt; 1 ? 'true' : 'false' }" writeToDom="true"/>
+                        </customData>
+                        <Text class="dpStepNumber" text="1" visible="{= ${ui>/step} === 1 }"/>
+                        <core:Icon class="dpStepNumber" src="sap-icon://accept" visible="{= ${ui>/step} &gt; 1 }"/>
+                        <Text class="dpStepLabel" text="{i18n>stepCustomerPayment}"/>
+                    </HBox>
+                    <HBox class="dpStepLine" renderType="Bare"/>
+                    <HBox class="dpStep" alignItems="Center" renderType="Bare">
+                        <customData>
+                            <core:CustomData key="active" value="{= ${ui>/step} === 2 ? 'true' : 'false' }" writeToDom="true"/>
+                        </customData>
+                        <Text class="dpStepNumber" text="2"/>
+                        <Text class="dpStepLabel" text="{i18n>stepMakePayment}"/>
+                    </HBox>
+                </HBox>
+
+                <f:Card visible="{= ${ui>/step} === 1 }">
+                    <f:header>
+                        <card:Header title="{i18n>searchCriteria}"/>
+                    </f:header>
+                    <f:content>
+                        <VBox renderType="Bare" width="100%">
+
+                            <grid:CSSGrid
+                                class="dpCreateGrid"
+                                gridTemplateColumns="repeat(4, minmax(0, 1fr))"
+                                gridGap="1rem 1.5rem">
+
+                                <VBox>
+                                    <Label text="{i18n>customer}" required="true" labelFor="idCustomer"/>
+                                    <ComboBox
+                                        id="idCustomer"
+                                        width="100%"
+                                        placeholder="{i18n>select}"
+                                        selectedKey="{form>/customer}"
+                                        items="{options>/customers}">
+                                        <core:Item key="{options>key}" text="{options>name}"/>
+                                    </ComboBox>
+                                </VBox>
+
+                                <VBox>
+                                    <Label text="{i18n>paymentType}" required="true" labelFor="idPaymentType"/>
+                                    <ComboBox
+                                        id="idPaymentType"
+                                        width="100%"
+                                        placeholder="{i18n>select}"
+                                        selectedKey="{form>/paymentType}"
+                                        selectionChange=".onPaymentTypeChange"
+                                        items="{options>/paymentTypes}">
+                                        <core:Item key="{options>key}" text="{options>name}"/>
+                                    </ComboBox>
+                                </VBox>
+
+                                <VBox>
+                                    <Label text="{i18n>documentDate}" labelFor="idDocDate"/>
+                                    <DateRangeSelection
+                                        id="idDocDate"
+                                        width="100%"
+                                        placeholder="{i18n>dateRangePlaceholder}"
+                                        displayFormat="dd/MM/yyyy"
+                                        dateValue="{form>/docDateFrom}"
+                                        secondDateValue="{form>/docDateTo}"/>
+                                </VBox>
+
+                                <VBox>
+                                    <Label text="{i18n>documentDueDate}" labelFor="idDueDate"/>
+                                    <DateRangeSelection
+                                        id="idDueDate"
+                                        width="100%"
+                                        placeholder="{i18n>dateRangePlaceholder}"
+                                        displayFormat="dd/MM/yyyy"
+                                        dateValue="{form>/dueDateFrom}"
+                                        secondDateValue="{form>/dueDateTo}"/>
+                                </VBox>
+
+                                <VBox>
+                                    <Label text="{i18n>documentNumber}" labelFor="idDocNo"/>
+                                    <Input
+                                        id="idDocNo"
+                                        width="100%"
+                                        placeholder="{i18n>enterDocumentNumber}"
+                                        value="{form>/documentNo}"/>
+                                </VBox>
+
+                                <VBox>
+                                    <Label text="{i18n>overDueDays}" labelFor="idOverDue"/>
+                                    <Input
+                                        id="idOverDue"
+                                        width="100%"
+                                        type="Number"
+                                        placeholder="{i18n>enterDays}"
+                                        value="{form>/overDueDays}"/>
+                                </VBox>
+
+                                <VBox>
+                                    <Label text="{i18n>referenceNumber}" labelFor="idRefNo"/>
+                                    <Input
+                                        id="idRefNo"
+                                        width="100%"
+                                        placeholder="{i18n>enterReferenceNumber}"
+                                        value="{form>/referenceNo}"/>
+                                </VBox>
+
+                                <VBox>
+                                    <Label text="{i18n>documentType}" labelFor="idDocType"/>
+                                    <MultiComboBox
+                                        id="idDocType"
+                                        width="100%"
+                                        placeholder="{i18n>select}"
+                                        selectedKeys="{form>/documentTypes}"
+                                        items="{options>/documentTypes}">
+                                        <core:Item key="{options>key}" text="{options>name}"/>
+                                    </MultiComboBox>
+                                </VBox>
+
+                            </grid:CSSGrid>
+
+                            <OverflowToolbar class="dpTableToolbar" design="Transparent">
+                                <ToolbarSpacer/>
+                                <Button text="{i18n>reset}" type="Transparent" press=".onResetForm"/>
+                                <Button
+                                    text="{i18n>search}"
+                                    type="Emphasized"
+                                    enabled="{= !!${form>/customer} &amp;&amp; !!${form>/paymentType} }"
+                                    press=".onSearch"/>
+                            </OverflowToolbar>
+
+                        </VBox>
+                    </f:content>
+                </f:Card>
+
+                <f:Card class="dpTableCard" visible="{= ${ui>/step} === 1 &amp;&amp; ${ui>/searched} }">
+                    <f:content>
+                        <VBox class="dpTableBox" renderType="Bare" width="100%">
+
+                            <OverflowToolbar class="dpTableToolbar">
+                                <Title text="{i18n>openItemsTitle}" titleStyle="H5"/>
+                                <ToolbarSpacer/>
+                                <Button icon="sap-icon://download" text="{i18n>export}"/>
+                            </OverflowToolbar>
+
+                            <ScrollContainer class="dpScroll" horizontal="true" vertical="false" width="100%" height="auto">
+                                <Table
+                                    id="idOpenItemsTable"
+                                    class="dpPaymentsTable dpWideTable"
+                                    width="100%"
+                                    mode="MultiSelect"
+                                    growing="true"
+                                    growingThreshold="10"
+                                    growingTriggerText="{i18n>showMore}"
+                                    selectionChange=".onSelectionChange"
+                                    items="{ui>/results}">
+
+                                    <columns>
+                                        <Column width="6rem" hAlign="Center"><Text text="{i18n>colOverdueFlag}"/></Column>
+                                        <Column width="6rem"><Text text="{i18n>colBusArea}"/></Column>
+                                        <Column width="7rem"><Text text="{i18n>colSapDocType}"/></Column>
+                                        <Column width="7rem"><Text text="{i18n>colDocType}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>colDocNo}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>colInvoiceNo}"/></Column>
+                                        <Column width="6rem"><Text text="{i18n>colDocDate}"/></Column>
+                                        <Column width="6rem"><Text text="{i18n>colDueDate}"/></Column>
+                                        <Column width="6rem"><Text text="{i18n>colPymtTerm}"/></Column>
+                                        <Column width="7rem" hAlign="End"><Text text="{i18n>colDocAmount}"/></Column>
+                                        <Column width="8rem" hAlign="End"><Text text="{i18n>colBalanceAmount}"/></Column>
+                                        <Column width="11rem"><Text text="{i18n>colReferenceNo}"/></Column>
+                                        <Column width="7rem" hAlign="End"><Text text="{i18n>colClaimAmount}"/></Column>
+                                    </columns>
+
+                                    <items>
+                                        <ColumnListItem vAlign="Middle">
+                                            <cells>
+                                                <CheckBox editable="false" selected="{ui>overdueFlag}"/>
+                                                <Text text="{ui>busArea}"/>
+                                                <Text text="{ui>docType}"/>
+                                                <Text text="{ui>docTypeName}"/>
+                                                <Text text="{ui>docNo}"/>
+                                                <Link text="{ui>invoiceNo}"/>
+                                                <Text text="{path:'ui>docDate', type:'DateType', formatOptions:{source:{pattern:'yyyy-MM-dd'}, pattern:'M/d/yyyy'}}"/>
+                                                <Text text="{path:'ui>dueDate', type:'DateType', formatOptions:{source:{pattern:'yyyy-MM-dd'}, pattern:'M/d/yyyy'}}"/>
+                                                <Text text="{ui>paymentTerm}"/>
+                                                <Text text="{path:'ui>docAmount', formatter:'formatter.amount'}"/>
+                                                <Text text="{path:'ui>balanceAmount', formatter:'formatter.amount'}"/>
+                                                <Text text="{ui>referenceNo}"/>
+                                                <Link text="{path:'ui>claimAmount', formatter:'formatter.amount'}"/>
+                                            </cells>
+                                        </ColumnListItem>
+                                    </items>
+                                </Table>
+                            </ScrollContainer>
+
+                            <Text class="dpItemCount" text="{ui>/resultCount} {i18n>items}"/>
+
+                        </VBox>
+                    </f:content>
+                </f:Card>
+
+                <f:Card class="dpTableCard" visible="{= ${ui>/step} === 2 &amp;&amp; ${form>/paymentType} !== 'ADVANCE' &amp;&amp; ${form>/paymentType} !== 'RESIDUAL_ADVANCE' }">
+                    <f:header>
+                        <card:Header title="{i18n>selectedItemTitle}"/>
+                    </f:header>
+                    <f:content>
+                        <VBox class="dpTableBox" renderType="Bare" width="100%">
+                            <ScrollContainer class="dpScroll" horizontal="true" vertical="false" width="100%" height="auto">
+                                <Table
+                                    id="idSelectedTable"
+                                    class="dpPaymentsTable dpWideTable dpSelectedItemsTable"
+                                    width="100%"
+                                    sticky="ColumnHeaders"
+                                    updateFinished=".onSelectedUpdate"
+                                    items="{ui>/selectedRows}">
+
+                                    <columns>
+                                        <Column width="3rem"><Text text=""/></Column>
+                                        <Column width="8rem"><Text text="{i18n>colDocTypeName}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>colDocNo}"/></Column>
+                                        <Column width="6rem"><Text text="{i18n>colDocType}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>colInvoiceNo}"/></Column>
+                                        <Column width="6rem"><Text text="{i18n>colDocDate}"/></Column>
+                                        <Column width="6rem"><Text text="{i18n>colDueDate}"/></Column>
+                                        <Column width="6rem" hAlign="End"><Text text="{i18n>colPymtTerm}"/></Column>
+                                        <Column width="7rem" hAlign="End"><Text text="{i18n>colDocAmount}"/></Column>
+                                        <Column width="8rem" hAlign="End"><Text text="{i18n>colBalanceAmount}"/></Column>
+                                        <Column width="6rem" hAlign="Center"><Text text="{i18n>colOverdueFlag}"/></Column>
+                                        <Column width="11rem"><Text text="{i18n>colReferenceNo}"/></Column>
+                                        <Column width="11rem"><Text text="{i18n>colRemarks}"/></Column>
+                                        <Column width="5rem" hAlign="End"><Text text="{i18n>colTds}"/></Column>
+                                        <Column width="8rem" hAlign="End"><Text text="{i18n>colBaseForTds}"/></Column>
+                                        <Column width="8rem" hAlign="End"><Text text="{i18n>colTdsAmount}"/></Column>
+                                        <Column width="9rem" hAlign="End"><Text text="{i18n>colBalancePayable}"/></Column>
+                                    </columns>
+
+                                    <items>
+                                        <ColumnListItem vAlign="Middle">
+                                            <cells>
+                                                <Button
+                                                    icon="sap-icon://delete"
+                                                    type="Transparent"
+                                                    visible="{= !${ui>isTotal} }"
+                                                    press=".onDeleteItem"/>
+                                                <Text text="{ui>docTypeName}"/>
+                                                <Text text="{ui>docNo}"/>
+                                                <Text text="{ui>docType}"/>
+                                                <Text text="{ui>invoiceNo}"/>
+                                                <Text text="{path:'ui>docDate', type:'DateType', formatOptions:{source:{pattern:'yyyy-MM-dd'}, pattern:'M/d/yyyy'}}"/>
+                                                <Text text="{path:'ui>dueDate', type:'DateType', formatOptions:{source:{pattern:'yyyy-MM-dd'}, pattern:'M/d/yyyy'}}"/>
+                                                <Text text="{= ${ui>isTotal} ? ${i18n>totalLabel} : ${ui>paymentTerm} }"/>
+                                                <Text text="{path:'ui>docAmount', formatter:'formatter.amount'}"/>
+                                                <Text text="{path:'ui>balanceAmount', formatter:'formatter.amount'}"/>
+                                                <CheckBox
+                                                    editable="false"
+                                                    selected="{ui>overdueFlag}"
+                                                    visible="{= !${ui>isTotal} }"/>
+                                                <Text text="{ui>referenceNo}"/>
+                                                <Input
+                                                    placeholder="{i18n>remarksPlaceholder}"
+                                                    value="{ui>remarks}"
+                                                    visible="{= !${ui>isTotal} }"/>
+                                                <Text text="{ui>tds}"/>
+                                                <Text text="{path:'ui>baseForTds', formatter:'formatter.amount'}"/>
+                                                <Text text="{path:'ui>tdsAmount', formatter:'formatter.amount'}"/>
+                                                <Text text="{path:'ui>balancePayable', formatter:'formatter.amount'}"/>
+                                            </cells>
+                                        </ColumnListItem>
+                                    </items>
+                                </Table>
+                            </ScrollContainer>
+                        </VBox>
+                    </f:content>
+                </f:Card>
+
+                <f:Card visible="{= ${ui>/step} === 2 }">
+                    <f:header>
+                        <card:Header title="{= ${form>/paymentType} === 'ADVANCE' || ${form>/paymentType} === 'RESIDUAL_ADVANCE' ? ${i18n>advancesTitle} : ${i18n>stepMakePayment} }"/>
+                    </f:header>
+                    <f:content>
+                        <grid:CSSGrid
+                            class="dpMakeGrid"
+                            visible="{= ${form>/paymentType} !== 'ADVANCE' &amp;&amp; ${form>/paymentType} !== 'RESIDUAL_ADVANCE' }"
+                            gridTemplateColumns="repeat(5, minmax(0, 1fr))"
+                            gridGap="1rem 1.5rem">
+
+                            <VBox visible="{= ${form>/paymentType} !== 'ADVANCE' &amp;&amp; ${form>/paymentType} !== 'RESIDUAL_ADVANCE' }">
+                                <Label text="{i18n>totalAmount}" labelFor="idTotalAmount"/>
+                                <Input
+                                    id="idTotalAmount"
+                                    width="100%"
+                                    editable="false"
+                                    value="{path:'ui>/totalAmount', formatter:'formatter.amount'}"/>
+                            </VBox>
+
+                            <VBox>
+                                <Label text="{i18n>instrumentType}" required="true" labelFor="idInstrumentType"/>
+                                <ComboBox
+                                    id="idInstrumentType"
+                                    width="100%"
+                                    placeholder="{i18n>select}"
+                                    selectedKey="{form>/instrumentType}"
+                                    items="{options>/instrumentTypes}">
+                                    <core:Item key="{options>key}" text="{options>name}"/>
+                                </ComboBox>
+                            </VBox>
+
+                            <VBox>
+                                <Label text="{i18n>draweeBank}" required="true" labelFor="idDraweeBank"/>
+                                <Input
+                                    id="idDraweeBank"
+                                    width="100%"
+                                    placeholder="{i18n>enterDraweeBank}"
+                                    value="{form>/draweeBank}"/>
+                            </VBox>
+
+                            <VBox visible="{= ${form>/paymentType} !== 'ADVANCE' &amp;&amp; ${form>/paymentType} !== 'RESIDUAL_ADVANCE' }">
+                                <Label text="{i18n>tds194Q}" labelFor="idTds194Q"/>
+                                <Input id="idTds194Q" width="100%" editable="false" value="{form>/tds194Q}"/>
+                            </VBox>
+
+                            <VBox visible="{= ${form>/paymentType} !== 'ADVANCE' &amp;&amp; ${form>/paymentType} !== 'RESIDUAL_ADVANCE' }">
+                                <Label text="{i18n>tds194A}" labelFor="idTds194A"/>
+                                <Input id="idTds194A" width="100%" editable="false" value="{form>/tds194A}"/>
+                            </VBox>
+
+                            <VBox>
+                                <Label text="{i18n>instrumentNumber}" required="true" labelFor="idInstrumentNo"/>
+                                <Input
+                                    id="idInstrumentNo"
+                                    width="100%"
+                                    placeholder="{i18n>enterInstrumentNumber}"
+                                    value="{form>/instrumentNo}"/>
+                            </VBox>
+
+                            <VBox>
+                                <Label text="{i18n>instrumentAmount}" required="true" labelFor="idInstrumentAmount"/>
+                                <Input
+                                    id="idInstrumentAmount"
+                                    width="100%"
+                                    type="Number"
+                                    value="{form>/instrumentAmount}"/>
+                            </VBox>
+
+                            <VBox>
+                                <Label text="{i18n>depositingBank}" labelFor="idDepositingBank"/>
+                                <ComboBox
+                                    id="idDepositingBank"
+                                    width="100%"
+                                    placeholder="{i18n>selectBank}"
+                                    selectedKey="{form>/depositingBank}"
+                                    items="{options>/banks}">
+                                    <core:Item key="{options>key}" text="{options>name}"/>
+                                </ComboBox>
+                            </VBox>
+
+                            <VBox>
+                                <Label text="{i18n>paymentDateLabel}" required="true" labelFor="idPaymentDate"/>
+                                <DatePicker
+                                    id="idPaymentDate"
+                                    width="100%"
+                                    placeholder="{i18n>datePlaceholder}"
+                                    displayFormat="dd/MM/yyyy"
+                                    dateValue="{form>/paymentDate}"/>
+                            </VBox>
+
+                            <VBox visible="{= ${form>/paymentType} === 'ADVANCE' || ${form>/paymentType} === 'RESIDUAL_ADVANCE' }">
+                                <Label text="{i18n>businessArea}" labelFor="idBusinessArea"/>
+                                <ComboBox
+                                    id="idBusinessArea"
+                                    width="100%"
+                                    placeholder="{i18n>select}"
+                                    selectedKey="{form>/businessArea}"
+                                    items="{options>/businessAreas}">
+                                    <core:Item key="{options>key}" text="{options>name}"/>
+                                </ComboBox>
+                            </VBox>
+
+                            <VBox visible="{= ${form>/paymentType} !== 'ADVANCE' &amp;&amp; ${form>/paymentType} !== 'RESIDUAL_ADVANCE' }">
+                                <Label text="{i18n>reasonLabel}" labelFor="idReason"/>
+                                <Input
+                                    id="idReason"
+                                    width="100%"
+                                    placeholder="{i18n>enterReason}"
+                                    value="{form>/reason}"/>
+                            </VBox>
+
+                            <VBox>
+                                <Label text="{i18n>attachment}" labelFor="idAttachment"/>
+                                <u:FileUploader
+                                    id="idAttachment"
+                                    width="100%"
+                                    placeholder="{i18n>noFileChosen}"
+                                    buttonText="{i18n>upload}"
+                                    icon="sap-icon://upload"
+                                    uploadOnChange="false"/>
+                            </VBox>
+
+                        </grid:CSSGrid>
+
+                        <grid:CSSGrid
+                            class="dpAdvancePaymentGrid"
+                            visible="{= ${form>/paymentType} === 'ADVANCE' || ${form>/paymentType} === 'RESIDUAL_ADVANCE' }"
+                            gridTemplateColumns="repeat(2, minmax(0, 1fr))"
+                            gridGap="1.5rem 3rem">
+                            <VBox class="dpAdvancePaymentColumn" renderType="Bare">
+                                <VBox>
+                                    <Label text="{i18n>instrumentType}" required="true" labelFor="idAdvanceInstrumentType"/>
+                                    <ComboBox
+                                        id="idAdvanceInstrumentType"
+                                        width="100%"
+                                        placeholder="{i18n>select}"
+                                        selectedKey="{form>/instrumentType}"
+                                        items="{options>/instrumentTypes}">
+                                        <core:Item key="{options>key}" text="{options>name}"/>
+                                    </ComboBox>
+                                </VBox>
+                                <VBox class="dpAdvanceDraweeField">
+                                    <Label text="{i18n>draweeBank}" required="true" labelFor="idAdvanceDraweeBank"/>
+                                    <Input id="idAdvanceDraweeBank" width="100%" placeholder="{i18n>enterDraweeBank}" value="{form>/draweeBank}"/>
+                                </VBox>
+                                <VBox class="dpAdvanceAttachmentField">
+                                    <Label text="{i18n>attachment}" labelFor="idAdvanceAttachment"/>
+                                    <u:FileUploader
+                                        id="idAdvanceAttachment"
+                                        width="100%"
+                                        placeholder="{i18n>noFileChosen}"
+                                        buttonText="{i18n>chooseFile}"
+                                        uploadOnChange="false"/>
+                                </VBox>
+                            </VBox>
+                            <VBox class="dpAdvancePaymentColumn" renderType="Bare">
+                                <VBox>
+                                    <Label text="{i18n>instrumentNumber}" required="true" labelFor="idAdvanceInstrumentNo"/>
+                                    <Input id="idAdvanceInstrumentNo" width="100%" placeholder="{i18n>enterInstrumentNumber}" value="{form>/instrumentNo}"/>
+                                </VBox>
+                                <VBox>
+                                    <Label text="{i18n>instrumentAmount}" required="true" labelFor="idAdvanceInstrumentAmount"/>
+                                    <Input id="idAdvanceInstrumentAmount" width="100%" type="Number" value="{form>/instrumentAmount}"/>
+                                </VBox>
+                                <VBox>
+                                    <Label text="{i18n>depositingBank}" labelFor="idAdvanceDepositingBank"/>
+                                    <ComboBox
+                                        id="idAdvanceDepositingBank"
+                                        width="100%"
+                                        placeholder="{i18n>selectBank}"
+                                        selectedKey="{form>/depositingBank}"
+                                        items="{options>/banks}">
+                                        <core:Item key="{options>key}" text="{options>name}"/>
+                                    </ComboBox>
+                                </VBox>
+                                <VBox>
+                                    <Label text="{i18n>paymentDateLabel}" required="true" labelFor="idAdvancePaymentDate"/>
+                                    <DatePicker id="idAdvancePaymentDate" width="100%" placeholder="{i18n>datePlaceholder}" displayFormat="dd/MM/yyyy" dateValue="{form>/paymentDate}"/>
+                                </VBox>
+                                <VBox>
+                                    <Label text="{i18n>businessArea}" labelFor="idAdvanceBusinessArea"/>
+                                    <ComboBox
+                                        id="idAdvanceBusinessArea"
+                                        width="100%"
+                                        placeholder="{i18n>select}"
+                                        selectedKey="{form>/businessArea}"
+                                        items="{options>/businessAreas}">
+                                        <core:Item key="{options>key}" text="{options>name}"/>
+                                    </ComboBox>
+                                </VBox>
+                                <Button text="{i18n>upload}" class="dpAdvanceUploadButton"/>
+                            </VBox>
+                        </grid:CSSGrid>
+                    </f:content>
+                </f:Card>
+
+            </grid:CSSGrid>
+        </content>
+
+        <footer>
+            <OverflowToolbar>
+                <ToolbarSpacer/>
+                <Button text="{i18n>cancel}" type="Transparent" press=".onCancel"/>
+                <Button
+                    text="{i18n>Back}"
+                    visible="{= ${ui>/step} === 2 }"
+                    press=".onBack"/>
+                <Button
+                    icon="sap-icon://navigation-right-arrow"
+                    text="{i18n>next}"
+                    visible="{= ${ui>/step} === 1 }"
+                    enabled="{= ${ui>/selectedCount} &gt; 0 || ${form>/paymentType} === 'ADVANCE' || ${form>/paymentType} === 'RESIDUAL_ADVANCE' }"
+                    press=".onNext"/>
+                <Button
+                    text="{i18n>submit}"
+                    type="Emphasized"
+                    enabled="{= ${ui>/step} === 2 &amp;&amp; !!${form>/instrumentType} &amp;&amp; !!${form>/draweeBank} &amp;&amp; !!${form>/instrumentNo} &amp;&amp; !!${form>/instrumentAmount} &amp;&amp; !!${form>/paymentDate} }"/>
+            </OverflowToolbar>
+        </footer>
+
+    </Page>
+</mvc:View>

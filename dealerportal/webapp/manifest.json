@@ -14,6 +14,12 @@
       "id": "@sap/generator-fiori:basic",
       "version": "1.34.0",
       "toolsId": "a5fa6253-307c-49bf-9ac9-e78c35120f05"
+    },
+    "dataSources": {
+      "dealerApi": {
+        "uri": "/finance",
+        "type": "JSON"
+      }
     }
   },
   "sap.ui": {
@@ -39,7 +45,11 @@
       "libs": {
         "sap.m": {},
         "sap.ui.core": {},
-        "sap.tnt": {}
+        "sap.tnt": {},
+        "sap.f": {},
+        "sap.ui.layout": {},
+        "sap.ui.comp": {},
+        "sap.ui.table": {}
       }
     },
     "contentDensities": {
@@ -55,6 +65,10 @@
       },
       "mAppViewModel": {
         "type": "sap.ui.model.json.JSONModel"
+      },
+      "claims": {
+        "type": "sap.ui.model.json.JSONModel",
+        "uri": "model/mockData/claims.json"
       }
     },
     "resources": {
@@ -90,6 +104,41 @@
           "target": [
             "TargetPaymentOverView"
           ]
+        },
+        {
+          "name": "RoutePayments",
+          "pattern": "payments",
+          "target": [
+            "TargetPayments"
+          ]
+        },
+        {
+          "name": "RouteInvoiceStatus",
+          "pattern": "invoicestatus",
+          "target": [
+            "TargetInvoiceStatus"
+          ]
+        },
+        {
+          "name": "RouteClaims",
+          "pattern": "claims",
+          "target": [
+            "TargetClaims"
+          ]
+        },
+        {
+          "name": "RouteClaimsOverview",
+          "pattern": "claimsoverview",
+          "target": [
+            "TargetClaimsOverview"
+          ]
+        },
+        {
+          "name": "RoutePaymentCreate",
+          "pattern": "payments/create",
+          "target": [
+            "TargetPaymentCreate"
+          ]
         }
       ],
       "targets": {
@@ -100,6 +149,26 @@
         "TargetPaymentOverView": {
           "id": "idPymntOVPage",
           "name": "PaymentOverview"
+        },
+        "TargetPayments": {
+          "id": "idPaymentsPage",
+          "name": "Payments"
+        },
+        "TargetInvoiceStatus": {
+          "id": "idInvoiceStatusPage",
+          "name": "InvoiceStatus"
+        },
+        "TargetClaims": {
+          "id": "idClaimsPage",
+          "name": "Claims"
+        },
+        "TargetClaimsOverview": {
+          "id": "idClaimsOverviewPage",
+          "name": "ClaimsOverview"
+        },
+        "TargetPaymentCreate": {
+          "id": "idPaymentCreatePage",
+          "name": "PaymentCreate"
         }
       }
     },

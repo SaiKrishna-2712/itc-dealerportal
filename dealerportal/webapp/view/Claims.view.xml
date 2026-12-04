@@ -1,0 +1,156 @@
+<mvc:View
+    controllerName="com.itc.dealerportal.controller.Claims"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.f"
+    xmlns:grid="sap.ui.layout.cssgrid"
+    xmlns="sap.m"
+    core:require="{ formatter: 'com/itc/dealerportal/model/formatter', DateType: 'sap/ui/model/type/Date' }">
+
+    <Page id="idClaimsPage" class="dpPayments dpClaimCreate" showHeader="false" backgroundDesign="Transparent">
+        <content>
+            <grid:CSSGrid class="dpBody" gridTemplateColumns="minmax(0, 1fr)" gridGap="0.5rem">
+
+                <Toolbar class="dpPageTitle">
+                    <Title text="{i18n>claimTitle}" titleStyle="H3"/>
+                </Toolbar>
+
+                <HBox class="dpClaimStepper" justifyContent="Center" alignItems="Center" renderType="Bare">
+                    <HBox class="dpClaimStep" alignItems="Center" renderType="Bare">
+                        <customData>
+                            <core:CustomData key="active" value="{= ${ui>/step} === 1 ? 'true' : 'false' }" writeToDom="true"/>
+                        </customData>
+                        <Text class="dpClaimStepNumber" text="1"/>
+                        <Text class="dpClaimStepLabel" text="{i18n>claimStepOne}"/>
+                    </HBox>
+                    <HBox class="dpClaimStepLine" renderType="Bare"/>
+                    <HBox class="dpClaimStep" alignItems="Center" renderType="Bare">
+                        <customData>
+                            <core:CustomData key="active" value="{= ${ui>/step} === 2 ? 'true' : 'false' }" writeToDom="true"/>
+                        </customData>
+                        <Text class="dpClaimStepNumber" text="2"/>
+                        <Text class="dpClaimStepLabel" text="{i18n>claimStepTwo}"/>
+                    </HBox>
+                </HBox>
+
+                <f:Card class="dpFilterPanel" visible="{= ${ui>/step} === 1 }">
+                    <f:content>
+                        <VBox class="dpClaimFilterShell" renderType="Bare" width="100%">
+                        <VBox class="dpClaimFilterContent" renderType="Bare" width="100%" visible="{= ${ui>/filtersVisible} }">
+                            <HBox class="dpClaimFilterHeader" alignItems="Center" justifyContent="SpaceBetween">
+                                <Title text="{i18n>searchCriteria}" titleStyle="H6"/>
+                                <Button text="{i18n>hideFilters}" type="Transparent" press=".onToggleFilters"/>
+                            </HBox>
+                            <grid:CSSGrid class="dpClaimFilterGrid" gridTemplateColumns="repeat(4, minmax(0, 1fr))" gridGap="0.75rem 1rem">
+                                <VBox><Label text="{i18n>customer}" required="true"/><ComboBox width="100%" placeholder="{i18n>select}" selectedKey="{filter>/customer}" items="{filter>/customers}"><core:Item key="{filter>key}" text="{filter>name}"/></ComboBox></VBox>
+                                <VBox><Label text="{i18n>claimType}" required="true"/><ComboBox width="100%" placeholder="{i18n>select}" selectedKey="{filter>/claimType}" items="{filter>/claimTypes}"><core:Item key="{filter>key}" text="{filter>name}"/></ComboBox></VBox>
+                                <VBox visible="{= ${filter>/claimType} !== 'Offline Cash Discount' }"><Label text="{i18n>subClaimType}" required="true"/><ComboBox width="100%" placeholder="{i18n>select}" selectedKey="{filter>/subClaimType}" items="{filter>/subClaimTypes}"><core:Item key="{filter>key}" text="{filter>name}"/></ComboBox></VBox>
+                                <VBox><Label text="{i18n>businessArea}" required="true"/><ComboBox width="100%" placeholder="{i18n>select}" selectedKey="{filter>/businessArea}" items="{filter>/businessAreas}"><core:Item key="{filter>key}" text="{filter>name}"/></ComboBox></VBox>
+                                <VBox><Label text="{i18n>consignee}"/><Input width="100%" placeholder="{i18n>consigneePlaceholder}" value="{filter>/consignee}"/></VBox>
+                                <VBox><Label text="{i18n>docDateFrom}"/><DatePicker width="100%" displayFormat="dd/MM/yyyy" valueFormat="yyyy-MM-dd" value="{filter>/docDateFrom}"/></VBox>
+                                <VBox><Label text="{i18n>docDateTo}"/><DatePicker width="100%" displayFormat="dd/MM/yyyy" valueFormat="yyyy-MM-dd" value="{filter>/docDateTo}"/></VBox>
+                                <VBox><Label text="{i18n>invoiceNumber}" required="true"/><Input width="100%" placeholder="{i18n>invoiceNumberPlaceholder}" value="{filter>/invoiceNumber}"/></VBox>
+                                <VBox><Label text="{i18n>gstInvoiceNumber}" required="true"/><Input width="100%" placeholder="{i18n>gstInvoiceNumber}" value="{filter>/gstInvoiceNumber}"/></VBox>
+                                <VBox><Label text="{i18n>invoicingLocation}"/><ComboBox width="100%" placeholder="{i18n>invoicingLocation}" selectedKey="{filter>/invoicingLocation}" items="{filter>/invoicingLocations}"><core:Item key="{filter>key}" text="{filter>name}"/></ComboBox></VBox>
+                                <VBox><Label text="{i18n>product}"/><Input width="100%" placeholder="{i18n>product}" value="{filter>/product}"/></VBox>
+                                <HBox class="dpClaimInProcess" alignItems="Center"><CheckBox selected="{filter>/inProcess}"/><Text text="{i18n>inProcessClaims}" class="sapUiTinyMarginBegin"/></HBox>
+                            </grid:CSSGrid>
+                            <HBox class="dpClaimSearchActions" justifyContent="End"><Button text="{i18n>search}" type="Emphasized" press=".onSearch"/></HBox>
+                        </VBox>
+                        <HBox class="dpClaimShowFilters" justifyContent="End" visible="{= !${ui>/filtersVisible} }">
+                            <Button text="{i18n>showFilters}" type="Transparent" press=".onToggleFilters"/>
+                        </HBox>
+                        </VBox>
+                    </f:content>
+                </f:Card>
+
+                <f:Card class="dpTableCard" visible="{= ${ui>/step} === 1 &amp;&amp; ${ui>/searched} }">
+                    <f:content>
+                        <VBox class="dpClaimsResultsBox" renderType="Bare" width="100%">
+                            <Table
+                                id="idClaimsTable"
+                                class="dpPaymentsTable dpClaimsResultTable"
+                                fixedLayout="true"
+                                items="{claims>/claims}">
+                                <headerToolbar>
+                                    <OverflowToolbar class="dpTableToolbar">
+                                        <Title text="{i18n>searchResults}" titleStyle="H6"/>
+                                        <ToolbarSpacer/>
+                                        <Button text="{i18n>selectAll}" press=".onSelectAll"/>
+                                        <Button text="{i18n>deselectAll}" press=".onDeselectAll"/>
+                                        <Button text="{i18n>moveToClaims}" type="Emphasized" press=".onMoveToClaims"/>
+                                    </OverflowToolbar>
+                                </headerToolbar>
+                                <columns>
+                                    <Column width="4%"><Text text="{i18n>select}"/></Column>
+                                    <Column width="7%"><Text text="{i18n>colBusinessArea}"/></Column>
+                                    <Column width="11%"><Text text="{i18n>invoicingLocation}"/></Column>
+                                    <Column width="8%"><Text text="{i18n>colDocNo}"/></Column>
+                                    <Column width="6%"><Text text="{i18n>colDeliveryOrder}"/></Column>
+                                    <Column width="4%"><Text text="{i18n>colItem}"/></Column>
+                                    <Column width="8%"><Text text="{i18n>colComplaintRef}"/></Column>
+                                    <Column width="7%"><Text text="{i18n>colDocDate}"/></Column>
+                                    <Column width="6%"><Text text="{i18n>colPaymentStatus}"/></Column>
+                                    <Column width="5%"><Text text="{i18n>colConsignee}"/></Column>
+                                    <Column width="7%"><Text text="{i18n>product}"/></Column>
+                                    <Column width="5%"><Text text="{i18n>colSTaxType}"/></Column>
+                                    <Column width="9%"><Text text="{i18n>colClaimStatus}"/></Column>
+                                    <Column width="5%"><Text text="{i18n>reLaunch}"/></Column>
+                                    <Column width="8%"><Text text="{i18n>recentRejectedClaim}"/></Column>
+                                </columns>
+                                <items>
+                                    <ColumnListItem vAlign="Middle">
+                                        <cells>
+                                            <CheckBox selected="{claims>selected}"/>
+                                            <Text text="{claims>businessArea}"/>
+                                            <Text text="{claims>invoicingLocation}"/>
+                                            <Link text="{claims>docNo}"/>
+                                            <Text text="{claims>deliveryOrder}"/>
+                                            <Text text="{claims>item}"/>
+                                            <Text text="{claims>complaintRef}"/>
+                                            <Text text="{path:'claims>docDate', type:'DateType', formatOptions:{source:{pattern:'yyyy-MM-dd'}, pattern:'M/d/yyyy'}}"/>
+                                            <ObjectStatus text="{claims>paymentStatus}" state="Information" inverted="true"/>
+                                            <Text text="{claims>consignee}"/>
+                                            <Text text="{claims>product}"/>
+                                            <Text text="{claims>sTaxType}"/>
+                                            <ObjectStatus text="{claims>claimStatus}" state="Information" inverted="true"/>
+                                            <CheckBox selected="{claims>reLaunch}"/>
+                                            <Text text="{claims>recentRejectedClaim}"/>
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+                            <HBox class="dpClaimsTableFooter" alignItems="Center" justifyContent="SpaceBetween">
+                                <Text text="{= ${ui>/resultCount} + ' ' + ${i18n>items} }"/>
+                                <HBox alignItems="Center">
+                                    <Button icon="sap-icon://slim-arrow-left" type="Transparent" enabled="false"/>
+                                    <Button text="1" type="Transparent" class="dpCurrentPage"/>
+                                    <Button icon="sap-icon://slim-arrow-right" type="Transparent" enabled="false"/>
+                                </HBox>
+                            </HBox>
+                        </VBox>
+                    </f:content>
+                </f:Card>
+
+                <f:Card class="dpClaimStepTwoCard" visible="{= ${ui>/step} === 2 }">
+                    <f:content>
+                        <VBox class="dpClaimStepTwoContent" renderType="Bare">
+                            <Title text="{i18n>claimStepTwo}" titleStyle="H5"/>
+                            <Text text="{i18n>claimStepTwoPlaceholder}"/>
+                        </VBox>
+                    </f:content>
+                </f:Card>
+
+            </grid:CSSGrid>
+        </content>
+        <footer>
+            <OverflowToolbar>
+                <ToolbarSpacer/>
+                <Button text="{i18n>cancel}" type="Transparent" press=".onCancel"/>
+                <Button icon="sap-icon://navigation-right-arrow" text="{i18n>next}" press=".onNext" visible="{= ${ui>/step} === 1 }"/>
+                <Button text="{i18n>back}" type="Transparent" press=".onBack" visible="{= ${ui>/step} === 2 }"/>
+                <Button text="{i18n>submit}" type="Emphasized" enabled="{= ${ui>/step} === 2 }" press=".onSubmit"/>
+            </OverflowToolbar>
+        </footer>
+    </Page>
+</mvc:View>
