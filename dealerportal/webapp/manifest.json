@@ -67,12 +67,12 @@
       "mAppViewModel": {
         "type": "sap.ui.model.json.JSONModel"
       },
-      "userModel":{
-        "type": "sap.ui.model.json.JSONModel"
-      },
       "claims": {
         "type": "sap.ui.model.json.JSONModel",
         "uri": "model/mockData/claims.json"
+      },
+      "userModel": {
+        "type": "sap.ui.model.json.JSONModel"
       }
     },
     "resources": {
@@ -143,6 +143,69 @@
           "target": [
             "TargetPaymentCreate"
           ]
+        },
+        {
+          "name": "RouteSalesOrderManagement",
+          "pattern": "sales/orders",
+          "target": [
+            "TargetSalesOrderManagement"
+          ]
+        },
+        {
+          "name": "RouteOrderEnquiry",
+          "pattern": "order-enquiry",
+          "target": [
+            "TargetOrderEnquiry"
+          ]
+        },
+        {
+          "name": "RouteCreateSalesOrder",
+          "pattern": "sales-order/create",
+          "target": [
+            "TargetCreateSalesOrder"
+          ]
+        },
+        {
+          "name": "RouteDispatch",
+          "pattern": "dispatch",
+          "target": [
+            "TargetDispatch"
+          ]
+        },
+        {
+          "name": "RouteDeliveryConfirmation",
+          "pattern": "delivery-confirmation",
+          "target": [
+            "TargetDeliveryConfirmation"
+          ]
+        },
+        {
+          "name": "RouteDealerFGStock",
+          "pattern": "dealer-fg-stock",
+          "target": [
+            "TargetDealerFGStock"
+          ]
+        },
+        {
+          "name": "RouteInvoiceDnCn",
+          "pattern": "invoice-dn-cn",
+          "target": [
+            "TargetInvoiceDnCn"
+          ]
+        },
+        {
+          "name": "RouteTestCertificate",
+          "pattern": "test-certificate",
+          "target": [
+            "TargetTestCertificate"
+          ]
+        },
+        {
+          "name": "RouteComplaintStatus",
+          "pattern": "complaint-status",
+          "target": [
+            "TargetComplaintStatus"
+          ]
         }
       ],
       "targets": {
@@ -173,6 +236,42 @@
         "TargetPaymentCreate": {
           "id": "idPaymentCreatePage",
           "name": "PaymentCreate"
+        },
+        "TargetSalesOrderManagement": {
+          "id": "idSalesOrderManagementPage",
+          "name": "SalesOrderManagement"
+        },
+        "TargetOrderEnquiry": {
+          "id": "idOrderEnquiryPage",
+          "name": "OrderEnquiry"
+        },
+        "TargetCreateSalesOrder": {
+          "id": "idCreateSalesOrderPage",
+          "name": "CreateSalesOrder"
+        },
+        "TargetDispatch": {
+          "id": "idDispatchPage",
+          "name": "Dispatch"
+        },
+        "TargetDeliveryConfirmation": {
+          "id": "idDeliveryConfirmationPage",
+          "name": "DeliveryConfirmation"
+        },
+        "TargetDealerFGStock": {
+          "id": "idDealerFGStockPage",
+          "name": "DealerFGStock"
+        },
+        "TargetInvoiceDnCn": {
+          "id": "idInvoiceDnCnPage",
+          "name": "InvoiceDnCn"
+        },
+        "TargetTestCertificate": {
+          "id": "idTestCertificatePage",
+          "name": "TestCertificate"
+        },
+        "TargetComplaintStatus": {
+          "id": "idComplaintStatusPage",
+          "name": "ComplaintStatus"
         }
       }
     },

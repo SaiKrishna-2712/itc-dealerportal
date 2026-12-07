@@ -15,16 +15,14 @@
 
         <tnt:header>
 
-            <tnt:ToolHeader
-                id="shellLikeToolHeader"
-                class="toolHeaderCss">
+            <tnt:ToolHeader id="shellLikeToolHeader" class="toolHeaderCss">
 
                 <Button
                     id="sideNavigationToggleButton"
                     icon="sap-icon://menu2"
                     type="Transparent"
                     press=".onMenuButtonPress"
-                    tooltip="Menu">
+                    tooltip="{i18n>menu}">
 
                     <layoutData>
                         <OverflowToolbarLayoutData
@@ -36,7 +34,7 @@
                 <Image
                     src="./images/Group.svg"
                     decorative="true"
-                    tooltip="Dealer Portal"
+                    tooltip="{i18n>appTitle}"
                     width="60px"
                     height="30px">
 
@@ -49,7 +47,7 @@
 
                 <Title
                     id="productName"
-                    text="Dealer Portal"
+                    text="{i18n>appTitle}"
                     wrapping="false"
                     class="mainTitleCss">
 
@@ -66,7 +64,8 @@
                     id="notificationButton"
                     icon="sap-icon://bell"
                     type="Transparent"
-                    tooltip="Notifications">
+                    tooltip="{i18n>notifications}"
+                    press=".onNotificationsPress">
 
                     <layoutData>
                         <OverflowToolbarLayoutData
@@ -80,7 +79,7 @@
                 <Avatar
                     id="profileAvatar"
                     displaySize="XS"
-                    tooltip="Profile"
+                    tooltip="{i18n>profile}"
                     press=".onAvatarPressed">
 
                     <layoutData>
@@ -111,7 +110,7 @@
 
                     <tnt:NavigationListItem
                         key="RouteHome"
-                        text="Home"
+                        text="{i18n>home}"
                         icon="sap-icon://home"/>
 
 
@@ -119,29 +118,29 @@
 
                     <tnt:NavigationListItem
                         key="finance"
-                        text="Finance"
+                        text="{i18n>finance}"
                         icon="sap-icon://expense-report"
                         selectable="false">
 
                         <tnt:NavigationListItem
                             key="RoutePaymentOverview"
-                            text="Payment Overview"/>
+                            text="{i18n>paymentOverviewTitle}"/>
 
                         <tnt:NavigationListItem
                             key="RoutePayments"
-                            text="Payments"/>
+                            text="{i18n>paymentsTitle}"/>
 
                         <tnt:NavigationListItem
                             key="RouteInvoiceStatus"
-                            text="Customer Ledger"/>
+                            text="{i18n>customerLedgerTitle}"/>
 
                         <tnt:NavigationListItem
                             key="RouteClaims"
-                            text="Claims"/>
+                            text="{i18n>claimsTitle}"/>
 
                         <tnt:NavigationListItem
                             key="RouteClaimsOverview"
-                            text="Claims Overview"/>
+                            text="{i18n>claimsOverviewTitle}"/>
 
                     </tnt:NavigationListItem>
 
@@ -150,33 +149,33 @@
 
                     <tnt:NavigationListItem
                         key="salesOrder"
-                        text="Sales Order"
+                        text="{i18n>salesOrder}"
                         icon="sap-icon://bar-chart"
                         selectable="false">
 
                         <tnt:NavigationListItem
-                            key="salesOrderManagement"
-                            text="Sales Order Management"/>
+                            key="RouteSalesOrderManagement"
+                            text="{i18n>salesOrderManagementTitle}"/>
 
                         <tnt:NavigationListItem
-                            key="orderEnquiry"
-                            text="Create Order Enquiry"/>
+                            key="RouteOrderEnquiry"
+                            text="{i18n>createOrderEnquiry}"/>
 
                         <tnt:NavigationListItem
-                            key="createSalesOrder"
-                            text="Create Sales Order"/>
+                            key="RouteCreateSalesOrder"
+                            text="{i18n>createSalesOrder}"/>
 
                         <tnt:NavigationListItem
-                            key="dispatch"
-                            text="Dispatch"/>
+                            key="RouteDispatch"
+                            text="{i18n>dispatchTitle}"/>
 
                         <tnt:NavigationListItem
-                            key="deliveryConfirmation"
-                            text="Delivery Confirmation"/>
+                            key="RouteDeliveryConfirmation"
+                            text="{i18n>deliveryConfirmationTitle}"/>
 
                         <tnt:NavigationListItem
                             key="stockLotApplication"
-                            text="Stock Lot Application"/>
+                            text="{i18n>stockLotApplication}"/>
 
                     </tnt:NavigationListItem>
 
@@ -185,25 +184,25 @@
 
                     <tnt:NavigationListItem
                         key="report"
-                        text="Report"
+                        text="{i18n>report}"
                         icon="sap-icon://calendar"
                         selectable="false">
 
                         <tnt:NavigationListItem
-                            key="dealerFGStock"
-                            text="Dealer FG Stock"/>
+                            key="RouteDealerFGStock"
+                            text="{i18n>dealerFGStockTitle}"/>
 
                         <tnt:NavigationListItem
-                            key="invoiceDnCn"
-                            text="Invoice / DN / CN"/>
+                            key="RouteInvoiceDnCn"
+                            text="{i18n>invoiceDnCnTitle}"/>
 
                         <tnt:NavigationListItem
-                            key="testCertificate"
-                            text="Test Certificate"/>
+                            key="RouteTestCertificate"
+                            text="{i18n>testCertificateTitle}"/>
 
                         <tnt:NavigationListItem
-                            key="complaintStatus"
-                            text="Complaint Status"/>
+                            key="RouteComplaintStatus"
+                            text="{i18n>complaintStatusTitle}"/>
 
                     </tnt:NavigationListItem>
 
@@ -218,7 +217,7 @@
 
                         <tnt:NavigationListItem
                             key="support"
-                            text="Support"
+                            text="{i18n>support}"
                             icon="sap-icon://headset"/>
 
                     </tnt:NavigationList>

@@ -72,7 +72,7 @@
                     </f:content>
                 </f:Card>
 
-                <grid:CSSGrid class="dpClaimsKpiGrid" gridTemplateColumns="repeat(4, minmax(0, 15rem))" gridGap="1rem">
+                <grid:CSSGrid class="dpClaimsKpiGrid" gridTemplateColumns="repeat(4, minmax(0, 1fr))" gridGap="1rem">
                     <f:Card class="dpKpi dpTintInfo">
                         <f:header>
                             <card:NumericHeader

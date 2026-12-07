@@ -1516,3 +1516,750 @@
     padding-left: 0;
   }
 }
+
+/* Sales, report, and responsive page styles */
+/* Enter your custom styles here */
+:root {
+    --sapShellColor: #000080;
+    --sapShell_SubBrand_TextColor: #F0F2FA;
+    --sapShell_InteractiveTextColor:#F0F2FA;
+}
+
+.mainTitleCss {
+    color: #F0F2FA !important;
+    font-size:16px !important;
+    font-style: normal !important;
+    font-weight: 600 !important;
+    line-height: normal !important;
+}
+
+.dpPaymentOverview { background: #eef1f6; }
+
+.dpPaymentOverview .dpHeader {
+  background: #fff;
+  padding: 1rem 1.5rem 0.75rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.dpPaymentOverview .dpTitleBar.sapMTB {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+.dpPaymentOverview .dpTitleBar.sapMTB { margin-bottom: 0.75rem; }
+
+.dpPaymentOverview .dpLastUpdated .sapMText {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  color: #556b82;
+  text-align: right;
+}
+
+.dpPaymentOverview .dpTitleBar .sapMBtn .sapMBtnInner {
+  border: 1px solid var(--sapButton_BorderColor);
+}
+
+.dpPaymentOverview .dpBody {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 1rem 1.5rem 1.5rem;
+}
+
+.dpPaymentOverview .sapFCard {
+  height: 100%;
+  border-radius: 0.5rem;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.dpPaymentOverview .dpKpiBlue,
+.dpPaymentOverview .dpKpiBlue .sapFCardHeader { --sapTile_Background: #e3f0fb; background: #e3f0fb; }
+.dpPaymentOverview .dpKpiRed,
+.dpPaymentOverview .dpKpiRed .sapFCardHeader { --sapTile_Background: #fdecec; background: #fdecec; }
+.dpPaymentOverview .dpKpiOrange,
+.dpPaymentOverview .dpKpiOrange .sapFCardHeader { --sapTile_Background: #fff3e2; background: #fff3e2; }
+.dpPaymentOverview .dpKpiGreen,
+.dpPaymentOverview .dpKpiGreen .sapFCardHeader { --sapTile_Background: #e6f5ea; background: #e6f5ea; }
+.dpPaymentOverview .dpKpiBlue,
+.dpPaymentOverview .dpKpiRed,
+.dpPaymentOverview .dpKpiOrange,
+.dpPaymentOverview .dpKpiGreen {
+  border: 1px solid transparent;
+  transition: border-color 0.2s ease;
+}
+
+.dpPaymentOverview .dpKpiBlue:hover   { border-color: var(--sapInformativeColor); }
+.dpPaymentOverview .dpKpiRed:hover    { border-color: var(--sapNegativeColor); }
+.dpPaymentOverview .dpKpiOrange:hover { border-color: var(--sapCriticalColor); }
+.dpPaymentOverview .dpKpiGreen:hover  { border-color: var(--sapPositiveColor); }
+
+.dpPaymentOverview .dpKpiGrid .sapMNCValueScr,
+.dpPaymentOverview .dpKpiGrid .sapMNCValue {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.dpPaymentOverview .dpCard .sapFCardHeader {
+  min-height: 0;
+  border-bottom: 1px solid #d9d9d9;
+}
+.dpPaymentOverview .dpCard .sapFCardHeaderContent {
+  min-height: 0;
+  padding: 0.5rem 0.25rem;
+}
+
+.dpPaymentOverview .dpDocTable.sapMList { padding: 0 1rem 1.5rem; }
+.dpPaymentOverview .dpOverviewTableScroll {
+  width: 100%;
+  max-width: 100%;
+}
+.dpPaymentOverview .dpDocTable { min-width: 46rem; }
+.dpPaymentOverview .dpDocTable thead th { height: 2.5rem; padding: 0.5rem 0.75rem; }
+.dpPaymentOverview .dpDocTable tr.sapMListTblRow { height: 2.5rem; }
+.dpPaymentOverview .dpDocTable .sapMListTblCell { padding: 0.5rem 0.75rem; }
+.dpPaymentOverview .dpDocTable .dpTotalRow { border-top: 1px solid #89919a; }
+.dpPaymentOverview .dpDocTable .dpTotalRow .sapMText,
+.dpPaymentOverview .dpDocTable .dpTotalRow .sapMObjStatus,
+.dpPaymentOverview .dpDocTable .dpTotalRow .sapMObjStatusText { font-weight: 700; }
+
+.dpPaymentOverview .dpAgingList { padding-top: 0.5rem; }
+.dpPaymentOverview .dpAgingRow { padding: 0.875rem 1rem; }
+.dpPaymentOverview .dpAgingLabel { font-size: 0.75rem; font-weight: 600; }
+.dpPaymentOverview .dpAgingAmount { justify-self: end; font-size: 0.75rem; }
+.dpPaymentOverview .dpAgingBar { background: transparent; border: none; }
+.dpPaymentOverview .dpAgingBar .sapMPIBarRemaining,
+.dpPaymentOverview .dpAgingBar .sapMPIBar::after,
+.dpPaymentOverview .dpAgingBar .sapMPIBar::before { display: none; }
+.dpPaymentOverview .dpAgingBar .sapMPIBar { background: #2e7d32; border-radius: 0.25rem; }
+.dpPaymentOverview .dpAgingBar[data-state="Warning"] .sapMPIBar { background: #e9730c; }
+.dpPaymentOverview .dpAgingBar[data-state="Error"] .sapMPIBar { background: #b00000; }
+
+
+@media (max-width: 1200px) {
+  .dpPaymentOverview .dpKpiGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .dpPaymentOverview .dpMainGrid { grid-template-columns: minmax(0, 1fr) !important; }
+}
+
+@media (max-width: 600px) {
+  .dpPaymentOverview .dpKpiGrid { grid-template-columns: minmax(0, 1fr) !important; }
+  .dpPaymentOverview .dpTitleBar { padding-left: 1rem; padding-right: 1rem; }
+  .dpPaymentOverview .dpBody { padding: 0.75rem 1rem 1rem; }
+  .dpPaymentOverview .dpOverviewTableScroll { height: 14rem !important; }
+  .dpPaymentOverview .dpDocTable.sapMList { padding: 0 0.5rem 0.75rem; }
+  .dpPaymentOverview .dpDocTable .sapMListTblHeaderCell,
+  .dpPaymentOverview .dpDocTable .sapMListTblCell { padding: 0.375rem 0.5rem; }
+  .dpPaymentOverview .dpDocTable tr.sapMListTblRow { height: auto; }
+}
+
+
+/* Payments css */
+
+.dpPayments { background: var(--sapBackgroundColor); }
+
+.dpPayments .dpBody {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 1rem 1.5rem 1.5rem;
+}
+
+.dpPayments .dpPageTitle.sapMTB {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.dpPayments .sapFCard {
+  height: auto;
+  border-radius: 0.5rem;
+  box-shadow: var(--sapContent_Shadow0);
+}
+.dpPayments .dpFilterPanel .sapFCardContent,
+.dpPayments .dpFilterPanel .sapFCardContent > * {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.dpPayments .dpPaymentTabs .sapMITH { padding: 0 1rem; }
+.dpPayments .dpPaymentsMobileTab { display: none; }
+.dpPayments .dpPaymentsFilterGrid { padding: 0.5rem 1rem 1rem; }
+.dpPayments .dpFilterGrid { padding: 0.5rem 1rem 1rem; }
+.dpPayments .dpDispatchFilterActions {
+  grid-column: span 2;
+  justify-self: end;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+}
+.dpPayments .dpPaymentsFilterActions {
+  justify-self: end;
+  gap: 0.5rem;
+}
+.dpPayments .dpPaymentsFilterActions .sapMBtn { flex: 0 0 auto; }
+
+.dpPayments .dpTableToolbar.sapMTB {
+  height: auto;
+  padding: 0.75rem 1rem;
+  background: transparent;
+}
+.dpPayments .dpPaymentsTable tr.sapMListTblRow { height: 3rem; }
+
+@media (max-width: 900px) {
+  .dpPayments .dpFilterGrid,
+  .dpPayments .dpPaymentsFilterGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .dpPayments .dpPaymentsFilterActions {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+}
+
+@media (max-width: 600px) {
+  .dpPayments .dpPaymentTabs { display: none !important; }
+  .dpPayments .dpPaymentsMobileTab {
+    display: block !important;
+    width: calc(100% - 1.5rem) !important;
+    margin: 0.5rem 0.75rem;
+  }
+  .dpPayments .dpFilterGrid,
+  .dpPayments .dpPaymentsFilterGrid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-gap: 0.5rem !important;
+    padding: 0.5rem 0.75rem 0.75rem;
+  }
+  .dpPayments .dpFilterGrid > .sapMBtn { width: 100%; }
+  .dpPayments .dpPaymentsFilterActions {
+    grid-column: 1;
+    align-items: stretch;
+    flex-direction: column;
+    justify-self: stretch;
+  }
+  .dpPayments .dpPaymentsFilterActions .sapMBtn,
+  .dpPayments .dpPaymentsFilterActions .sapMBtnInner { width: 100%; }
+  .dpPayments .dpPaymentsFilterActions .sapUiTinyMarginBegin {
+    margin-top: 0.25rem;
+    margin-left: 0 !important;
+  }
+  .dpPayments .dpPaymentsFilterActions .dpPaymentResetButton .sapMBtnInner {
+    border-color: transparent;
+    background: transparent;
+  }
+}
+
+
+.dpClaimsOverview .dpLastUpdated .sapMText {
+  font-size: 0.6875rem;
+  color: var(--sapContent_LabelColor);
+  text-align: right;
+}
+.dpClaimsOverview .dpLastUpdated .sapMText:last-child {
+  font-weight: 700;
+  color: var(--sapTextColor);
+}
+
+.dpClaimsOverview .dpPageTitle .sapMBtn:not(.sapMBtnEmphasized) .sapMBtnInner {
+  border: 1px solid var(--sapButton_BorderColor);
+}
+
+.dpClaimsOverview .dpFilterGrid > .sapMBtn:nth-last-child(2) {
+  grid-column: 5;
+  justify-self: end;
+  width: 8rem;
+}
+.dpClaimsOverview .dpFilterGrid > .sapMBtn:last-child {
+  grid-column: 6;
+  justify-self: end;
+  width: 6rem;
+}
+
+.dpClaimsOverview .dpTintInfo     { --dpTint: var(--sapInformativeColor); }
+.dpClaimsOverview .dpTintPositive { --dpTint: var(--sapPositiveColor); }
+.dpClaimsOverview .dpTintNegative { --dpTint: var(--sapNegativeColor); }
+.dpClaimsOverview .dpTintCritical { --dpTint: var(--sapCriticalColor); }
+
+.dpClaimsOverview .dpKpi {
+  border: 1px solid transparent;
+  transition: border-color 0.2s ease;
+}
+.dpClaimsOverview .dpTintNegative:hover { border-color: var(--sapNegativeColor); }
+
+.dpClaimsOverview .dpKpi,
+.dpClaimsOverview .dpKpi .sapFCardHeader {
+  --sapTile_Background: color-mix(in srgb, var(--dpTint) 12%, var(--sapBaseColor));
+  background: var(--sapTile_Background);
+}
+
+.dpClaimsOverview .dpKpi .sapMNCValueScr,
+.dpClaimsOverview .dpKpi .sapMNCValue {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.dpClaimsOverview .dpPaymentsTable tr.sapMListTblRow { height: 3rem; }
+
+@media (max-width: 900px) {
+  .dpClaimsOverview .dpFilterGrid > .sapMBtn {
+    grid-column: auto;
+    justify-self: stretch;
+    width: 100%;
+  }
+}
+
+@media (max-width: 1200px) {
+  .dpClaimsOverview .dpClaimsKpiGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
+@media (max-width: 600px) {
+  .dpClaimsOverview .dpClaimsKpiGrid { grid-template-columns: minmax(0, 1fr) !important; }
+  .dpClaimsOverview .dpFilterGrid > .sapMBtn:nth-last-child(2) {
+    grid-column: 1;
+    grid-row: 4;
+    justify-self: stretch;
+    width: 100%;
+  }
+  .dpClaimsOverview .dpFilterGrid > .sapMBtn:last-child {
+    grid-column: 1;
+    grid-row: 5;
+    justify-self: stretch;
+    width: 100%;
+  }
+}
+
+.dpPaymentCreate .dpStepper { margin: 0.5rem 0; }
+
+.dpPaymentCreate .dpStep {
+  gap: 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid transparent;
+}
+.dpPaymentCreate .dpStep[data-active="true"] { border-bottom-color: var(--sapSelectedColor); }
+
+.dpPaymentCreate .dpStepNumber {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  border: 1px solid var(--sapContent_ForegroundBorderColor);
+  color: var(--sapTextColor);
+}
+.dpPaymentCreate .dpStep[data-active="true"] .dpStepNumber {
+  background: var(--sapSelectedColor);
+  border-color: var(--sapSelectedColor);
+  color: var(--sapContent_ContrastTextColor);
+}
+.dpPaymentCreate .dpStep[data-active="true"] .dpStepLabel { color: var(--sapSelectedColor); }
+
+.dpPaymentCreate .dpStepLine {
+  width: 3rem;
+  height: 1px;
+  margin: 0 0.75rem;
+  background: var(--sapSelectedColor);
+}
+
+.dpPaymentCreate .dpCreateGrid { padding: 0.5rem 1rem 0; }
+
+@media (max-width: 1200px) {
+  .dpPaymentCreate .dpCreateGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
+@media (max-width: 600px) {
+  .dpPaymentCreate .dpCreateGrid { grid-template-columns: minmax(0, 1fr) !important; }
+}
+
+.dpPayments .dpTableCard {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.dpPayments .dpTableCard .sapFCardContent,
+.dpPayments .dpTableCard .sapFCardContent > * {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.dpPayments .dpTableBox {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.dpPayments .dpScroll {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  container-type: inline-size;
+}
+
+.dpPaymentCreate .dpStep[data-done="true"] { border-bottom-color: transparent; }
+.dpPaymentCreate .dpStep[data-done="true"] .dpStepNumber {
+  background: transparent;
+  border-color: var(--sapPositiveColor);
+  color: var(--sapPositiveColor);
+}
+.dpPaymentCreate .dpStep[data-done="true"] .dpStepLabel { color: var(--sapPositiveColor); }
+
+.dpPaymentCreate .dpMakeGrid { padding: 0.5rem 1rem 1rem; }
+.dpPaymentCreate .dpAdvancePaymentGrid { padding: 0.5rem 1rem 1rem; }
+.dpPaymentCreate .dpItemCount {
+  display: block;
+  padding: 0.75rem 1rem;
+  color: var(--sapContent_LabelColor);
+}
+.dpPaymentCreate .dpTotalRow .sapMText { font-weight: 700; }
+
+@media (max-width: 1200px) {
+  .dpPaymentCreate .dpMakeGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
+@media (max-width: 900px) {
+  .dpPaymentCreate .dpAdvancePaymentGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
+@media (max-width: 600px) {
+  .dpPaymentCreate .dpMakeGrid { grid-template-columns: minmax(0, 1fr) !important; }
+  .dpPaymentCreate .dpAdvancePaymentGrid { grid-template-columns: minmax(0, 1fr) !important; }
+}
+
+.dpPaymentCreate .sapFCardContent,
+.dpPaymentCreate .sapFCardContent > * {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.dpPaymentCreate .dpWideTable { min-width: 96rem; }
+.dpPaymentCreate .dpSelectedItemsTable { min-width: 124rem; }
+
+.dpClaimCreate .dpBody {
+  gap: 0.5rem;
+  padding: 0.5rem 0.875rem 1rem;
+}
+.dpClaimCreate .dpPageTitle.sapMTB {
+  min-height: 2rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.dpClaimCreate .dpClaimStepper { min-height: 2.5rem; }
+.dpClaimCreate .dpClaimStep {
+  position: relative;
+  gap: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+.dpClaimCreate .dpClaimStep[data-active="true"]::after {
+  position: absolute;
+  bottom: -0.25rem;
+  left: 0;
+  width: 1.75rem;
+  height: 2px;
+  background: var(--sapSelectedColor);
+  content: "";
+}
+.dpClaimCreate .dpClaimStepNumber {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--sapContent_ForegroundBorderColor);
+  border-radius: 50%;
+  color: var(--sapTextColor);
+}
+.dpClaimCreate .dpClaimStep[data-active="true"] .dpClaimStepNumber {
+  border-color: var(--sapSelectedColor);
+  background: var(--sapSelectedColor);
+  color: var(--sapContent_ContrastTextColor);
+}
+.dpClaimCreate .dpClaimStep[data-active="true"] .dpClaimStepLabel { color: var(--sapSelectedColor); }
+.dpClaimCreate .dpClaimStep[data-done="true"] .dpClaimStepNumber {
+  border-color: var(--sapPositiveColor);
+  color: var(--sapPositiveColor);
+}
+.dpClaimCreate .dpClaimStep[data-done="true"] .dpClaimStepLabel { color: var(--sapPositiveColor); }
+.dpClaimCreate .dpClaimStepLine {
+  width: 3rem;
+  height: 1px;
+  margin: 0 0.75rem;
+  background: var(--sapSelectedColor);
+}
+.dpClaimCreate .dpClaimFilterContent { padding: 0.75rem 0.875rem 1rem; }
+.dpClaimCreate .dpClaimFilterHeader { margin-bottom: 0.5rem; }
+.dpClaimCreate .dpClaimFilterGrid { align-items: end; }
+.dpClaimCreate .dpClaimSearchActions { margin-top: 0.75rem; }
+.dpClaimCreate .dpClaimShowFilters { padding: 0.75rem 1rem; }
+.dpClaimCreate .dpClaimInProcess { min-height: 3.5rem; }
+.dpClaimCreate .dpClaimsResultsBox { width: 100%; min-width: 0; }
+.dpClaimCreate .dpItemCount {
+  display: block;
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  padding: 0.75rem 1rem 1rem;
+}
+.dpClaimCreate .dpClaimTotalAmount { padding: 0.75rem 1rem; }
+.dpClaimCreate .dpClaimDebitNote { padding: 1rem; }
+.dpClaimCreate .dpClaimDebitNoteGrid { margin-top: 0.75rem; }
+.dpClaimCreate .dpClaimAttachments { gap: 0.5rem; }
+
+@media (max-width: 760px) {
+  .dpClaimCreate .dpClaimFilterGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .dpClaimCreate .dpClaimDebitNoteGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
+@media (max-width: 520px) {
+  .dpClaimCreate .dpClaimFilterGrid { grid-template-columns: minmax(0, 1fr) !important; }
+  .dpClaimCreate .dpClaimDebitNoteGrid { grid-template-columns: minmax(0, 1fr) !important; }
+  .dpClaimCreate .dpClaimStepper { justify-content: flex-start; }
+}
+
+/* Sales Order Management */
+.dpSalesOrderManagement { background: var(--sapBackgroundColor); }
+
+.dpSalesOrderManagement .dpSalesRoot {
+  box-sizing: border-box;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem 1rem;
+}
+
+.dpSalesOrderManagement .dpSalesTitle.sapMTB {
+  min-height: 2rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.dpSalesOrderManagement .dpSalesTitle .sapMTitle {
+  color: var(--sapTextColor);
+  font-weight: 700;
+}
+
+.dpSalesOrderManagement .sapFCard {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--sapGroup_ContentBorderColor);
+  border-radius: 0.25rem;
+  box-shadow: var(--sapContent_Shadow0);
+}
+.dpSalesOrderManagement .sapFCardContent,
+.dpSalesOrderManagement .sapFCardContent > * {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+.dpSalesOrderManagement .dpSalesFilterCard .sapFCardContent { padding: 0.75rem 1rem; }
+.dpSalesOrderManagement .dpSalesFiltersGrid { align-items: center; }
+.dpSalesOrderManagement .dpSalesFiltersGrid > * { min-width: 0; }
+
+.dpSalesOrderManagement .dpSalesOrdersCard .sapFCardContent { padding: 0; }
+
+.dpSalesOrderManagement .dpSalesTableToolbar.sapMTB {
+  min-height: 2.5rem;
+  padding: 0 0.75rem;
+  border-bottom: 1px solid var(--sapGroup_ContentBorderColor);
+  background: var(--sapGroup_ContentBackground);
+}
+.dpSalesOrderManagement .dpSalesTableToolbar .sapMSF { max-width: 16rem; }
+
+.dpSalesOrderManagement .dpSalesOrdersScroll { max-width: 100%; }
+
+.dpSalesOrderManagement .dpSalesOrdersTable { min-width: 105rem; }
+.dpSalesOrderManagement .dpSalesOrdersTable .sapMListTblHeaderCell,
+.dpSalesOrderManagement .dpSalesOrdersTable .sapMListTblCell { padding: 0.5rem 0.75rem; }
+.dpSalesOrderManagement .dpSalesOrdersTable .sapMListTblHeaderCell { height: 3rem; }
+.dpSalesOrderManagement .dpSalesOrdersTable tr.sapMListTblRow { height: 3rem; }
+.dpSalesOrderManagement .dpSalesOrdersTable .sapMListTblCell .sapMText,
+.dpSalesOrderManagement .dpSalesOrdersTable .sapMListTblCell .sapMLnk { font-size: 0.875rem; }
+
+.dpSalesOrderManagement .dpSalesOrdersTable .dpStickyEnd {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  padding-left: 0.25rem;
+  padding-right: 0.25rem;
+  background: var(--sapList_Background);
+  box-shadow: inset 1px 0 0 var(--sapList_BorderColor), -0.25rem 0 0.5rem -0.25rem var(--sapContent_ShadowColor);
+}
+.dpSalesOrderManagement .dpSalesOrdersTable .sapMListTblHeaderCell.dpStickyEnd {
+  z-index: 2;
+  background: var(--sapList_HeaderBackground);
+}
+.dpSalesOrderManagement .dpSalesOrdersTable tr.sapMLIBHoverable:hover .dpStickyEnd {
+  background: var(--sapList_Hover_Background);
+}
+.dpSalesOrderManagement .dpStickyEnd .sapMBtn { margin: 0; }
+
+.dpSalesOrderManagement .dpSalesTableFooter {
+  min-height: 3rem;
+  padding: 0.25rem 0.5rem;
+  border-top: 1px solid var(--sapGroup_ContentBorderColor);
+}
+.dpSalesOrderManagement .dpSalesTableFooter .sapMText {
+  color: var(--sapContent_LabelColor);
+  font-size: 0.6875rem;
+}
+
+@media (max-width: 1100px) {
+  .dpSalesOrderManagement .dpSalesFiltersGrid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+}
+
+@media (max-width: 700px) {
+  .dpSalesOrderManagement .dpSalesRoot { padding: 0.5rem; }
+  .dpSalesOrderManagement .dpSalesFiltersGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .dpSalesOrderManagement .dpSalesTitle .sapMBtnInner { padding: 0 0.5rem; }
+  .dpSalesOrderManagement .dpSalesTitle .sapMBtnContent { font-size: 0.75rem; }
+  .dpSalesOrderManagement .dpSalesTableToolbar.sapMTB {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 0.25rem 0.5rem;
+  }
+  .dpSalesOrderManagement .dpSalesTableToolbar .sapMSF { max-width: 10rem; }
+}
+
+@media (max-width: 420px) {
+  .dpSalesOrderManagement .dpSalesFiltersGrid { grid-template-columns: minmax(0, 1fr) !important; }
+}
+
+/* Order Enquiry */
+.dpOrderEnquiry { background: var(--sapBackgroundColor); }
+.dpOrderEnquiryRoot {
+  box-sizing: border-box;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem 1rem;
+}
+.dpOrderEnquiryHeader.sapMTB {
+  min-height: 2.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.dpOrderEnquiryHeader .sapMTitle {
+  margin-right: 0.5rem;
+  color: var(--sapTextColor);
+  font-weight: 700;
+}
+.dpOrderEnquiry .dpOrderEnquiryPanel.sapMPanel {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--sapGroup_ContentBorderColor);
+  border-radius: 0.375rem;
+  background: var(--sapGroup_ContentBackground);
+  box-shadow: var(--sapContent_Shadow0);
+}
+.dpOrderEnquiry .dpOrderEnquiryPanel .sapMPanelHdr,
+.dpOrderEnquiry .dpOrderEnquiryPanel .sapMPanelWrappingDivTb {
+  color: var(--sapTextColor);
+  font-weight: 700;
+}
+.dpOrderEnquiry .dpOrderEnquiryPanel .sapMPanelContent { padding: 0.75rem 1rem; }
+.dpOrderEnquiry .dpOrderEnquiryFormGrid {
+  align-items: end;
+  column-gap: 0.75rem;
+  row-gap: 1rem;
+}
+.dpOrderEnquiry .dpOrderEnquiryFormGrid > .sapMVBox { min-width: 0; }
+.dpOrderEnquiry .dpOrderEnquiryFormGrid .sapMLabel {
+  padding-bottom: 0.25rem;
+  color: var(--sapContent_LabelColor);
+  font-size: 0.75rem;
+}
+.dpOrderEnquiry .dpOrderMaterialHint {
+  padding: 0.125rem 0.5rem 0;
+  color: var(--sapContent_LabelColor);
+  font-size: 0.6875rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dpOrderEnquiry .dpOrderEnquiryFormActions {
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.dpOrderEnquiry .dpOrderInventoryPanel .sapMPanelContent { padding: 0; }
+.dpOrderEnquiry .dpOrderInventoryPanel .sapMTB {
+  min-height: 2.5rem;
+  border-bottom: 1px solid var(--sapGroup_ContentBorderColor);
+  background: transparent;
+}
+.dpOrderEnquiry .dpOrderInventoryScroll {
+  width: 100%;
+  max-width: 100%;
+}
+.dpOrderEnquiry .dpOrderMoveActions { padding: 0.75rem 1rem; }
+.dpOrderEnquiryFooter.sapMTB {
+  min-height: 3rem;
+  border-top: 1px solid var(--sapGroup_ContentBorderColor);
+  background: var(--sapGroup_ContentBackground);
+}
+
+@media (max-width: 900px) {
+  .dpOrderEnquiry .dpOrderEnquiryFormGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  .dpOrderEnquiry .dpOrderInventoryTable { min-width: 68rem; }
+}
+@media (max-width: 600px) {
+  .dpOrderEnquiryRoot { padding: 0.5rem; }
+  .dpOrderEnquiryHeader.sapMTB { flex-wrap: wrap; height: auto; }
+  .dpOrderEnquiry .dpOrderEnquiryFormGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    row-gap: 0.75rem;
+  }
+  .dpOrderEnquiry .dpOrderEnquiryFormActions { justify-content: flex-start; }
+}
+@media (max-width: 420px) {
+  .dpOrderEnquiry .dpOrderEnquiryFormGrid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .dpCreateSalesOrderForm { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 520px) {
+  .dpCreateSalesOrderForm { grid-template-columns: minmax(0, 1fr) !important; }
+}
+
+/* Create Sales Order */
+.dpCreateSalesOrder { background: var(--sapBackgroundColor); }
+
+.dpCreateSalesOrder .dpCsoRoot {
+  box-sizing: border-box;
+  padding: 0.5rem 1rem 1rem;
+}
+
+.dpCreateSalesOrder .dpCsoHeader.sapMTB {
+  min-height: 2.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.dpCreateSalesOrder .dpCsoHeader .sapMTitle {
+  color: var(--sapTextColor);
+  font-weight: 700;
+}
+.dpCreateSalesOrder .dpCsoFormGrid { align-items: end; }
+.dpCreateSalesOrder .dpCsoFormGrid > .sapMVBox { min-width: 0; }
+.dpCreateSalesOrder .dpCsoFormGrid .sapMLabel { padding-bottom: 0.25rem; }
+.dpCreateSalesOrder .dpCsoFormActions { gap: 0.5rem; }
+
+.dpCreateSalesOrder .dpCsoLineScroll { max-width: 100%; }
+.dpCreateSalesOrder .dpSalesOrderLineTable { min-width: 96rem; }
+.dpCreateSalesOrder .dpSalesOrderLineTable .sapMListTblHeaderCell,
+.dpCreateSalesOrder .dpSalesOrderLineTable .sapMListTblCell { padding: 0.25rem 0.5rem; }
+.dpCreateSalesOrder .dpSalesOrderLineTable tr.sapMListTblRow { height: 2.75rem; }
+
+@media (max-width: 1100px) {
+  .dpCreateSalesOrder .dpCsoFormGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
+@media (max-width: 600px) {
+  .dpCreateSalesOrder .dpCsoRoot { padding: 0.5rem; }
+  .dpCreateSalesOrder .dpCsoFormGrid { grid-template-columns: minmax(0, 1fr) !important; }
+}

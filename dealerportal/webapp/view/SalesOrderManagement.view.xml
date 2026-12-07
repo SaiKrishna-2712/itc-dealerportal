@@ -1,0 +1,207 @@
+<mvc:View
+    controllerName="com.itc.dealerportal.controller.SalesOrderManagement"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.f"
+    xmlns:grid="sap.ui.layout.cssgrid"
+    xmlns="sap.m">
+
+    <Page id="idSalesOrderManagementPage" class="dpSalesOrderManagement" showHeader="false" backgroundDesign="Transparent">
+        <content>
+            <VBox class="dpSalesRoot" renderType="Bare" width="100%">
+                <OverflowToolbar class="dpSalesTitle">
+                    <Title text="{i18n>salesOrderManagementTitle}" titleStyle="H5"/>
+                    <ToolbarSpacer/>
+                    <Button text="{i18n>orderEnquiry}" icon="sap-icon://add" press=".onOrderEnquiry"/>
+                    <Button text="{i18n>salesOrder}" icon="sap-icon://add" type="Emphasized" press=".onCreateSalesOrder"/>
+                </OverflowToolbar>
+
+                <IconTabBar id="salesOrdersTabs" expandable="false" applyContentPadding="false" selectedKey="allOrders">
+                    <items>
+                        <IconTabFilter
+                            key="allOrders"
+                            text="{= ${i18n>allOrders} + ' (' + ${ui>/totalOrderCount} + ')' }"/>
+                    </items>
+                </IconTabBar>
+
+                <f:Card class="dpSalesFilterCard">
+                    <f:content>
+                        <grid:CSSGrid
+                            class="dpSalesFiltersGrid"
+                            gridTemplateColumns="repeat(5, minmax(0, 1fr)) auto auto"
+                            gridGap="0.75rem">
+                            <ComboBox width="100%" placeholder="{i18n>customer}" selectedKey="{filter>/customer}" items="{orders>/customers}">
+                                <core:Item key="{orders>key}" text="{orders>name}"/>
+                            </ComboBox>
+                            <ComboBox width="100%" placeholder="{i18n>consignee}" selectedKey="{filter>/consignee}" items="{orders>/consignees}">
+                                <core:Item key="{orders>key}" text="{orders>name}"/>
+                            </ComboBox>
+                            <DatePicker width="100%" placeholder="{i18n>orderFromDate}" displayFormat="dd/MM/yyyy" valueFormat="yyyy-MM-dd" value="{filter>/orderFromDate}"/>
+                            <DatePicker width="100%" placeholder="{i18n>orderToDate}" displayFormat="dd/MM/yyyy" valueFormat="yyyy-MM-dd" value="{filter>/orderToDate}"/>
+                            <ComboBox width="100%" placeholder="{i18n>plant}" selectedKey="{filter>/plant}" items="{orders>/plants}">
+                                <core:Item key="{orders>key}" text="{orders>name}"/>
+                            </ComboBox>
+                            <Button text="{i18n>apply}" type="Emphasized" press=".onApplyFilters"/>
+                            <Button text="{i18n>reset}" press=".onResetFilters"/>
+                        </grid:CSSGrid>
+                    </f:content>
+                </f:Card>
+
+                <f:Card class="dpSalesOrdersCard">
+                    <f:content>
+                        <VBox renderType="Bare" width="100%">
+                            <OverflowToolbar class="dpSalesTableToolbar">
+                                <Title id="idSalesOrdersTableTitle" text="{i18n>salesOrders}" titleStyle="H6"/>
+                                <ToolbarSpacer/>
+                                <SearchField
+                                    width="15rem"
+                                    placeholder="{i18n>search}"
+                                    value="{ui>/searchText}"
+                                    liveChange=".onSearchOrders"
+                                    search=".onSearchOrders"/>
+                                <Button text="{i18n>export}" icon="sap-icon://download" press=".onExport"/>
+                                <Button icon="sap-icon://action-settings" type="Transparent" tooltip="{i18n>tableSettings}" press=".onSettings"/>
+                            </OverflowToolbar>
+
+                            <ScrollContainer class="dpSalesOrdersScroll" horizontal="true" vertical="false" width="100%">
+                                <Table
+                                    id="idSalesOrdersTable"
+                                    class="dpSalesOrdersTable"
+                                    fixedLayout="false"
+                                    width="420rem"
+                                    growing="false"
+                                    ariaLabelledBy="idSalesOrdersTableTitle"
+                                    items="{ui>/visibleOrders}">
+                                    <columns>
+                                        <Column width="3rem" hAlign="Center"><CheckBox select=".onToggleAllRows" selected="{ui>/allSelected}"/></Column>
+                                        <Column width="10rem"><Text text="{i18n>salesOrder}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>orderType}"/></Column>
+                                        <Column width="12rem"><Text text="{i18n>customer}"/></Column>
+                                        <Column width="5rem"><Text text="{i18n>plant}"/></Column>
+                                        <Column width="7rem"><Text text="{i18n>paperMachine}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>salesDocument}"/></Column>
+                                        <Column width="6rem"><Text text="{i18n>itemSD}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>documentDate}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>poNumber}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>poDate}"/></Column>
+                                        <Column width="7rem"><Text text="{i18n>consigneeCode}"/></Column>
+                                        <Column width="10rem"><Text text="{i18n>consigneeName}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>endUseCode}"/></Column>
+                                        <Column width="10rem"><Text text="{i18n>endUseName}"/></Column>
+                                        <Column width="12rem"><Text text="{i18n>description}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>gradeSpec}"/></Column>
+                                        <Column width="6rem"><Text text="{i18n>width}"/></Column>
+                                        <Column width="6rem"><Text text="{i18n>length}"/></Column>
+                                        <Column width="7rem"><Text text="{i18n>rollOD}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>orderQty}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>wgtTrimPlan}"/></Column>
+                                        <Column width="10rem"><Text text="{i18n>wgtWoundSheeted}"/></Column>
+                                        <Column width="9rem"><Text text="{i18n>weightSheeted}"/></Column>
+                                        <Column width="16rem"><Text text="{i18n>tentativePendingQtySheetingStartDate}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>wgtScaled}"/></Column>
+                                        <Column width="10rem"><Text text="{i18n>totalFGNetStock}"/></Column>
+                                        <Column width="9rem"><Text text="{i18n>billedQuantity}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>qaBalance}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>requestedDeliveryDate}"/></Column>
+                                        <Column width="10rem"><Text text="{i18n>termsOfPayment}"/></Column>
+                                        <Column width="12rem"><Text text="{i18n>conditionValuePerTonne}"/></Column>
+                                        <Column width="10rem"><Text text="{i18n>subPackingType}"/></Column>
+                                        <Column width="9rem"><Text text="{i18n>grainDirection}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>deliveryCode}"/></Column>
+                                        <Column width="10rem"><Text text="{i18n>deliveryName}"/></Column>
+                                        <Column width="10rem"><Text text="{i18n>deliveryCity}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>coreType}"/></Column>
+                                        <Column width="9rem"><Text text="{i18n>deliveryBlock}"/></Column>
+                                        <Column width="12rem"><Text text="{i18n>reasonForRejection}"/></Column>
+                                        <Column width="12rem"><Text text="{i18n>reasonForRejection2}"/></Column>
+                                        <Column width="9rem"><Text text="{i18n>deliveryBlock2}"/></Column>
+                                        <Column width="12rem"><Text text="{i18n>reasonForRejection3}"/></Column>
+                                        <Column width="12rem"><Text text="{i18n>reasonForRejection4}"/></Column>
+                                        <Column width="9rem"><Text text="{i18n>orderTypeLabel}"/></Column>
+                                        <Column width="9rem"><Text text="{i18n>unitOfSale}"/></Column>
+                                        <Column width="5rem"><Text text="{i18n>ply}"/></Column>
+                                        <Column width="7rem"><Text text="{i18n>rollOD}"/></Column>
+                                        <Column width="7rem"><Text text="{i18n>runNo}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>runDate}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>custCode}"/></Column>
+                                        <Column width="5.5rem" hAlign="Center" styleClass="dpStickyEnd">
+                                            <Text text="{i18n>actions}" class="sapUiInvisibleText"/>
+                                        </Column>
+                                    </columns>
+                                    <items>
+                                        <ColumnListItem vAlign="Middle">
+                                            <cells>
+                                                <CheckBox selected="{ui>selected}" select=".onRowSelectionChange"/>
+                                                <Link text="{ui>salesOrder}" press=".onSalesOrderPress"/>
+                                                <Text text="{ui>type}"/>
+                                                <Text text="{ui>customer}"/>
+                                                <Text text="{ui>plant}"/>
+                                                <Text text="{ui>paperMachine}"/>
+                                                <Text text="{ui>salesDocument}"/>
+                                                <Text text="{ui>item}"/>
+                                                <Text text="{ui>documentDateDisplay}"/>
+                                                <Text text="{ui>poNumber}"/>
+                                                <Text text="{ui>poDateDisplay}"/>
+                                                <Text text="{ui>consigneeCode}"/>
+                                                <Text text="{ui>consigneeName}"/>
+                                                <Text text="{ui>endUseCode}"/>
+                                                <Text text="{ui>endUseName}"/>
+                                                <Text text="{ui>description}"/>
+                                                <Text text="{ui>gradeSpec}"/>
+                                                <Text text="{ui>width}"/>
+                                                <Text text="{ui>length}"/>
+                                                <Text text="{ui>rollOD}"/>
+                                                <Text text="{ui>orderQty}"/>
+                                                <Text text="{ui>wgtTrimPlan}"/>
+                                                <Text text="{ui>wgtWoundSheeted}"/>
+                                                <Text text="{ui>weightSheeted}"/>
+                                                <Text text="{ui>tentativePendingQtySheetingStartDate}"/>
+                                                <Text text="{ui>wgtScaled}"/>
+                                                <Text text="{ui>totalFGNetStock}"/>
+                                                <Text text="{ui>billedQuantity}"/>
+                                                <Text text="{ui>qaBalance}"/>
+                                                <Text text="{ui>requestedDeliveryDate}"/>
+                                                <Text text="{ui>termsOfPayment}"/>
+                                                <Text text="{ui>conditionValuePerTonne}"/>
+                                                <Text text="{ui>subPackingType}"/>
+                                                <Text text="{ui>grainDirection}"/>
+                                                <Text text="{ui>deliveryCode}"/>
+                                                <Text text="{ui>deliveryName}"/>
+                                                <Text text="{ui>deliveryCity}"/>
+                                                <Text text="{ui>coreType}"/>
+                                                <Text text="{ui>deliveryBlock}"/>
+                                                <Text text="{ui>reasonForRejection1}"/>
+                                                <Text text="{ui>reasonForRejection2}"/>
+                                                <Text text="{ui>deliveryBlock2}"/>
+                                                <Text text="{ui>reasonForRejection3}"/>
+                                                <Text text="{ui>reasonForRejection4}"/>
+                                                <Text text="{ui>orderType}"/>
+                                                <Text text="{ui>unitOfSale}"/>
+                                                <Text text="{ui>ply}"/>
+                                                <Text text="{ui>rollOD2}"/>
+                                                <Text text="{ui>runNo}"/>
+                                                <Text text="{ui>runDate}"/>
+                                                <Text text="{ui>custCode}"/>
+                                                <HBox justifyContent="Center" renderType="Bare">
+                                                    <Button icon="sap-icon://copy" type="Transparent" tooltip="{i18n>copyOrder}" press=".onCopyOrder"/>
+                                                    <Button icon="sap-icon://download" type="Transparent" tooltip="{i18n>downloadOrder}" press=".onDownloadOrder"/>
+                                                </HBox>
+                                            </cells>
+                                        </ColumnListItem>
+                                    </items>
+                                </Table>
+                            </ScrollContainer>
+
+                            <HBox class="dpSalesTableFooter" alignItems="Center" justifyContent="Center">
+                                <VBox alignItems="Center">
+                                    <Button text="{i18n>showMore}" type="Transparent" enabled="{ui>/hasMore}" press=".onShowMore"/>
+                                    <Text text="{= ${ui>/visibleCount} + ' / ' + ${ui>/filteredCount} }"/>
+                                </VBox>
+                            </HBox>
+                        </VBox>
+                    </f:content>
+                </f:Card>
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

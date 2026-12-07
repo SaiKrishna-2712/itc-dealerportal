@@ -55,7 +55,9 @@ sap.ui.define([
       return {
         step: 1,
         searched: false,
-        showSettlementCriteria: false,
+        showSettlementCriteria: true,
+        showStandardPaymentFields: true,
+        showAdvancePaymentFields: false,
         results: [],
         resultCount: 0,
         selectedCount: 0,
@@ -157,7 +159,10 @@ sap.ui.define([
 
       oOptions.setProperty("/documentTypes", aDocumentTypes);
       this.getView().getModel("form").setProperty("/documentTypes", []);
-      oUi.setProperty("/showSettlementCriteria", sType === "SETTLEMENT_WITH_PAYMENT" || sType === "SETTLEMENT_WITHOUT_PAYMENT");
+      const bAdvancePayment = ["ADVANCE", "RESIDUAL_ADVANCE"].includes(sType);
+      oUi.setProperty("/showSettlementCriteria", bSettlement);
+      oUi.setProperty("/showStandardPaymentFields", !bAdvancePayment);
+      oUi.setProperty("/showAdvancePaymentFields", bAdvancePayment);
       oUi.setProperty("/searched", false);
       oUi.setProperty("/results", []);
       oUi.setProperty("/resultCount", 0);
@@ -201,7 +206,7 @@ sap.ui.define([
       oUi.setProperty("/selectedCount", aKept.length);
 
       if (!aKept.length) {
-        oUi.setProperty("/step", 1);
+          oUi.setProperty("/step", 1);
       }
     },
 

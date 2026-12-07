@@ -1,8 +1,9 @@
 
 sap.ui.define([
     "com/itc/dealerportal/controller/BaseController",
-    "sap/ui/Device"
-], (BaseController, Device) => {
+    "sap/ui/Device",
+    "sap/m/MessageToast"
+], (BaseController, Device, MessageToast) => {
     "use strict";
 
     return BaseController.extend("com.itc.dealerportal.controller.App", {
@@ -157,9 +158,19 @@ sap.ui.define([
 
             if (oRouter.getRoute(sKey)) {
                 oRouter.navTo(sKey);
+            } else {
+                MessageToast.show(this.getText("navigationUnavailable"));
             }
 
             this._closeMobileMenu();
+        },
+
+        onNotificationsPress() {
+            MessageToast.show(this.getText("notificationsUnavailable"));
+        },
+
+        onAvatarPressed() {
+            MessageToast.show(this.getText("profileUnavailable"));
         }
 
     });
