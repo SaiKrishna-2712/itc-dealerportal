@@ -33,7 +33,7 @@
                 <f:Card class="dpTableCard">
                     <f:content>
                         <ScrollContainer class="dpScroll" width="100%" height="auto" horizontal="true" vertical="false">
-                        <Table id="idDeliveryConfirmationTable" width="100%" fixedLayout="false" items="{dc>/invoices}">
+                        <Table id="idDeliveryConfirmationTable" class="dpDeliveryConfirmationTable" width="100%" fixedLayout="true" items="{dc>/invoices}">
                             <columns>
                                 <Column width="2.5rem" hAlign="Center"><CheckBox tooltip="{i18n>selectAll}" select=".onSelectAll" selected="{dc>/allSelected}"/></Column>
                                 <Column width="7.5rem"><Text text="{i18n>invoiceNumber}"/></Column>

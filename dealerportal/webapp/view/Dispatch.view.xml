@@ -15,20 +15,22 @@
 
                 <f:Card class="dpFilterPanel">
                     <f:content>
-                        <grid:CSSGrid class="dpFilterGrid" gridTemplateColumns="repeat(auto-fit, minmax(8rem, 1fr))" gridGap="0.75rem">
-                            <ComboBox placeholder="{i18n>dispatchCustomerPlaceholder}" selectedKey="{dispatchFilter>/customer}" items="{dispatch>/customers}">
-                                <core:Item key="{dispatch>key}" text="{dispatch>text}"/>
-                            </ComboBox>
-                            <DatePicker placeholder="{i18n>dispatchInvoiceFromDate}" value="{dispatchFilter>/invoiceFrom}" valueFormat="yyyy-MM-dd" displayFormat="dd/MM/yyyy"/>
-                            <DatePicker placeholder="{i18n>dispatchInvoiceToDate}" value="{dispatchFilter>/invoiceTo}" valueFormat="yyyy-MM-dd" displayFormat="dd/MM/yyyy"/>
-                            <ComboBox placeholder="{i18n>dispatchPlantPlaceholder}" selectedKey="{dispatchFilter>/plant}" items="{dispatch>/plants}">
-                                <core:Item key="{dispatch>key}" text="{dispatch>text}"/>
-                            </ComboBox>
-                            <HBox class="dpDispatchFilterActions" width="100%" alignItems="Center" justifyContent="End" wrap="NoWrap">
+                        <VBox renderType="Bare" width="100%">
+                            <grid:CSSGrid class="dpFilterGrid" gridTemplateColumns="repeat(auto-fit, minmax(min(100%, 14rem), 1fr))" gridGap="0.75rem">
+                                <ComboBox placeholder="{i18n>dispatchCustomerPlaceholder}" selectedKey="{dispatchFilter>/customer}" items="{dispatch>/customers}">
+                                    <core:Item key="{dispatch>key}" text="{dispatch>text}"/>
+                                </ComboBox>
+                                <DatePicker placeholder="{i18n>dispatchInvoiceFromDate}" value="{dispatchFilter>/invoiceFrom}" valueFormat="yyyy-MM-dd" displayFormat="dd/MM/yyyy"/>
+                                <DatePicker placeholder="{i18n>dispatchInvoiceToDate}" value="{dispatchFilter>/invoiceTo}" valueFormat="yyyy-MM-dd" displayFormat="dd/MM/yyyy"/>
+                                <ComboBox placeholder="{i18n>dispatchPlantPlaceholder}" selectedKey="{dispatchFilter>/plant}" items="{dispatch>/plants}">
+                                    <core:Item key="{dispatch>key}" text="{dispatch>text}"/>
+                                </ComboBox>
+                            </grid:CSSGrid>
+                            <HBox class="sapUiSmallMarginTop" width="100%" alignItems="Center" justifyContent="End" wrap="NoWrap">
                                 <Button width="6rem" text="{i18n>search}" type="Emphasized" press=".onApplyFilter"/>
-                                <Button width="6rem" text="{i18n>reset}" press=".onResetFilter"/>
+                                <Button class="sapUiTinyMarginBegin" width="6rem" text="{i18n>reset}" press=".onResetFilter"/>
                             </HBox>
-                        </grid:CSSGrid>
+                        </VBox>
                     </f:content>
                 </f:Card>
 
