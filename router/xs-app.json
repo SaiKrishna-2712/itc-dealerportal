@@ -2,6 +2,11 @@
   "authenticationMethod": "route",
   "routes": [
     {
+      "source": "^/user-api/currentUser$",
+      "target": "/currentUser",
+      "service": "sap-approuter-userapi"
+    },
+    {
       "source": "^(?:/app|/app/.*)?/resources/(.*)$",
       "target": "/resources/$1",
       "authenticationType": "none",

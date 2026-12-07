@@ -20,8 +20,8 @@
             <VBox class="dashBodyCss">
                 <!-- ===================== HERO ===================== -->
                 <f:HeroBanner
-                    headerText="Good Morning, Anna"
-                    overlineText="Monday, May 26, 2026"
+                    headerText="Hello, {= ${userModel>/firstname}}"
+                    overlineText="{mAppViewModel>/currentDate}"
                     backgroundImage="{mAppViewModel>/heroBannerImg}"
                 />
 

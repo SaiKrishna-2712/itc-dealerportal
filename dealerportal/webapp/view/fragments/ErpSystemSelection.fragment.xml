@@ -1,85 +1,89 @@
 <core:FragmentDefinition
     xmlns="sap.m"
-    xmlns:core="sap.ui.core">
-
+    xmlns:core="sap.ui.core"
+>
     <Dialog
         id="erpSelectionDialog"
         showHeader="false"
         contentWidth="330px"
         contentHeight="auto"
         stretch="{= ${device>/system/phone} }"
-        class="erpSelectionDialog">
-
+        class="erpSelectionDialog"
+    >
         <VBox
             width="100%"
             alignItems="Center"
-            class="erpDialogContent">
-
+            class="erpDialogContent"
+        >
             <!-- User Avatar -->
             <Avatar
                 id="userAvatar"
                 displaySize="M"
                 displayShape="Circle"
-                src="{userModel>/avatar}"
+                initials="{userModel>/initials}"
                 fallbackIcon="sap-icon://person-placeholder"
-                class="erpUserAvatar" />
+                class="erpUserAvatar"
+            />
 
             <!-- Welcome Message -->
             <Title
-                text="Welcome back !"
+                text="Welcome back, {= ${userModel>/firstname}} !"
                 level="H4"
-                class="erpWelcomeText" />
+                class="erpWelcomeText"
+            />
 
             <!-- Email -->
             <Text
-                text="krishna@gmail.com"
-                class="erpUserEmail" />
+                text="{userModel>/email}"
+                class="erpUserEmail"
+            />
 
             <!-- Instruction -->
             <Text
                 text="Choose one to continue."
-                class="erpChooseText" />
+                class="erpChooseText"
+            />
 
             <!-- ERP Options -->
             <VBox
                 width="100%"
-                class="erpOptionsContainer">
-
+                class="erpOptionsContainer"
+            >
                 <!-- PSPD -->
                 <CustomListItem
                     id="pspdItem"
                     type="Active"
                     press="onErpOptionPress"
-                    class="erpOptionItem">
-
+                    class="erpOptionItem"
+                >
                     <HBox
                         width="100%"
                         alignItems="Center"
                         justifyContent="SpaceBetween"
-                        class="erpOption">
-
+                        class="erpOption"
+                    >
                         <HBox
                             alignItems="Center"
-                            class="erpOptionLeft">
-
+                            class="erpOptionLeft"
+                        >
                             <core:Icon
                                 src="sap-icon://group"
                                 class="erpOptionIcon"
-                                size="1rem" />
+                                size="1rem"
+                            />
 
                             <Text
                                 text="PSPD"
-                                class="erpOptionText" />
-
+                                class="erpOptionText"
+                            />
                         </HBox>
 
                         <RadioButton
                             id="pspdRadio"
                             groupName="erpSystem"
-                            select="onErpSelectionChange" />
-
+                            select="onErpSelectionChange"
+                        />
                     </HBox>
-
                 </CustomListItem>
 
                 <!-- CPP -->
@@ -87,42 +91,38 @@
                     id="cppItem"
                     type="Active"
                     press="onErpOptionPress"
-                    class="erpOptionItem sapUiTinyMarginTop">
-
+                    class="erpOptionItem sapUiTinyMarginTop"
+                >
                     <HBox
                         width="100%"
                         alignItems="Center"
                         justifyContent="SpaceBetween"
-                        class="erpOption">
-
+                        class="erpOption"
+                    >
                         <HBox
                             alignItems="Center"
-                            class="erpOptionLeft">
-
+                            class="erpOptionLeft"
+                        >
                             <core:Icon
                                 src="sap-icon://building"
                                 class="erpOptionIcon"
-                                size="1rem" />
+                                size="1rem"
+                            />
 
                             <Text
                                 text="CPP"
-                                class="erpOptionText" />
-
+                                class="erpOptionText"
+                            />
                         </HBox>
 
                         <RadioButton
                             id="cppRadio"
                             groupName="erpSystem"
-                            select="onErpSelectionChange" />
-
+                            select="onErpSelectionChange"
+                        />
                     </HBox>
-
                 </CustomListItem>
-
             </VBox>
-
         </VBox>
-
     </Dialog>
-
 </core:FragmentDefinition>

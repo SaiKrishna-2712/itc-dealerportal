@@ -1,6 +1,6 @@
 sap.ui.define([
     "com/itc/dealerportal/utils/formatter"
-],(formatter) => {
+], (formatter) => {
     "use strict";
 
     var UNITS = [
@@ -48,6 +48,17 @@ sap.ui.define([
             // below 1,000
             var fSmall = Number(fAbs.toFixed(iDec));
             return fSmall >= 1000 ? sSign + "1 K" : sSign + fSmall;
+        },
+
+        getCurrentDate: function () {
+            const oDate = new Date();
+
+            return oDate.toLocaleDateString("en-US", {
+                weekday: "long",
+                month: "long",
+                day: "numeric",
+                year: "numeric"
+            });
         }
     };
 });

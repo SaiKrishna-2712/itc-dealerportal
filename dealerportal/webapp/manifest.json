@@ -67,6 +67,9 @@
       "mAppViewModel": {
         "type": "sap.ui.model.json.JSONModel"
       },
+      "userModel":{
+        "type": "sap.ui.model.json.JSONModel"
+      },
       "claims": {
         "type": "sap.ui.model.json.JSONModel",
         "uri": "model/mockData/claims.json"

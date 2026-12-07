@@ -10,9 +10,15 @@ sap.ui.define([
         onInit() {
             var mAppViewModel = this.getOwnerComponent().getModel("mAppViewModel");
             mAppViewModel.setProperty("/isMenuExpanded", false);
+            this.getCurrentUserDetails(this);
+            this.getUserRoleDetails();
             this.openErpSystemSelectionPopup();
             this.getOwnerComponent().getRouter()
                 .attachRouteMatched(this._closeMobileMenu, this);
+        },
+
+        getUserRoleDetails: function () {
+            console.log("Function Triggered");
         },
 
         openErpSystemSelectionPopup: function () {

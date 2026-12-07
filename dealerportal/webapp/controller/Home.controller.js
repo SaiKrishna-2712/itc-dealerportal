@@ -26,6 +26,8 @@ sap.ui.define([
 
     return Controller.extend("com.itc.dealerportal.controller.Home", {
         onInit() {
+            this._setCurrentDate();
+            
             this._initDispatchChart();
             this._initOrderStatusChart();
             this._initStockLotChart();
@@ -394,6 +396,12 @@ sap.ui.define([
                 .catch(function (oError) {
                     console.error("Failed to load order status data", oError);
                 });
+        },
+
+        _setCurrentDate: function () {
+            var mAppViewModel = this.getOwnerComponent().getModel("mAppViewModel");
+            var oCurrentDate = formatter.getCurrentDate();
+            mAppViewModel.setProperty("/currentDate", oCurrentDate);
         }
 
 
