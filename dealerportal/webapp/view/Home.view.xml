@@ -2,6 +2,6 @@
     xmlns:mvc="sap.ui.core.mvc"
     xmlns="sap.m">
     <Page id="idHomePage" showHeader="false">
-        <Title text="Home Page"></Title>
+        <Title text="{i18n>homePageTitle}"/>
     </Page>
 </mvc:View>

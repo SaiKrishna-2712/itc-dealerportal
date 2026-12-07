@@ -501,7 +501,7 @@
                 <ToolbarSpacer/>
                 <Button text="{i18n>cancel}" type="Transparent" press=".onCancel"/>
                 <Button
-                    text="{i18n>Back}"
+                    text="{i18n>back}"
                     visible="{= ${ui>/step} === 2 }"
                     press=".onBack"/>
                 <Button

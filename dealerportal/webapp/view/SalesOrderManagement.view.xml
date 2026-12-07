@@ -113,10 +113,10 @@
                                         <Column width="8rem"><Text text="{i18n>coreType}"/></Column>
                                         <Column width="9rem"><Text text="{i18n>deliveryBlock}"/></Column>
                                         <Column width="12rem"><Text text="{i18n>reasonForRejection}"/></Column>
-                                        <Column width="12rem"><Text text="{i18n>reasonForRejection}"/></Column>
-                                        <Column width="9rem"><Text text="{i18n>deliveryBlock}"/></Column>
-                                        <Column width="12rem"><Text text="{i18n>reasonForRejection}"/></Column>
-                                        <Column width="12rem"><Text text="{i18n>reasonForRejection}"/></Column>
+                                        <Column width="12rem"><Text text="{i18n>reasonForRejection2}"/></Column>
+                                        <Column width="9rem"><Text text="{i18n>deliveryBlock2}"/></Column>
+                                        <Column width="12rem"><Text text="{i18n>reasonForRejection3}"/></Column>
+                                        <Column width="12rem"><Text text="{i18n>reasonForRejection4}"/></Column>
                                         <Column width="9rem"><Text text="{i18n>orderTypeLabel}"/></Column>
                                         <Column width="9rem"><Text text="{i18n>unitOfSale}"/></Column>
                                         <Column width="5rem"><Text text="{i18n>ply}"/></Column>

@@ -60,8 +60,8 @@
                                 items="{cs>/filteredRows}">
                                 <columns>
                                     <Column width="9rem"><Text text="{i18n>complaintNumber}"/></Column>
-                                    <Column width="10rem"><Text text="{i18n>customer}"/></Column>
-                                    <Column width="9rem"><Text text="{i18n>complaintDate}"/></Column>
+                                    <Column width="10rem" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>customer}"/></Column>
+                                    <Column width="9rem" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>complaintDate}"/></Column>
                                     <Column width="22rem" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>complaintRemarks}"/></Column>
                                     <Column width="8rem"><Text text="{i18n>complaintStatus}"/></Column>
                                 </columns>

@@ -169,6 +169,12 @@
 .dpPayments .dpPaymentsMobileTab { display: none; }
 .dpPayments .dpPaymentsFilterGrid { padding: 0.5rem 1rem 1rem; }
 .dpPayments .dpFilterGrid { padding: 0.5rem 1rem 1rem; }
+.dpPayments .dpDispatchFilterActions {
+  grid-column: span 2;
+  justify-self: end;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+}
 .dpPayments .dpPaymentsFilterActions {
   justify-self: end;
   gap: 0.5rem;

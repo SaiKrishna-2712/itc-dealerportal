@@ -43,7 +43,7 @@
                             <ToolbarSpacer/>
                             <Button
                                 type="Transparent"
-                                tooltip="{i18n>toggleSalesOrderEntry}"
+                                tooltip="{= ${so>/entryExpanded} === false ? ${i18n>expandSalesOrderEntry} : ${i18n>collapseSalesOrderEntry} }"
                                 icon="{= ${so>/entryExpanded} === false ? 'sap-icon://slim-arrow-down' : 'sap-icon://slim-arrow-up' }"
                                 press=".onToggleEntryPanel"/>
                         </OverflowToolbar>

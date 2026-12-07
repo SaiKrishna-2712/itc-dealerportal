@@ -24,9 +24,9 @@
                             <ComboBox placeholder="{i18n>dispatchPlantPlaceholder}" selectedKey="{dispatchFilter>/plant}" items="{dispatch>/plants}">
                                 <core:Item key="{dispatch>key}" text="{dispatch>text}"/>
                             </ComboBox>
-                            <HBox width="100%" alignItems="Center" justifyContent="End" wrap="Wrap">
+                            <HBox class="dpDispatchFilterActions" width="100%" alignItems="Center" justifyContent="End" wrap="NoWrap">
                                 <Button width="6rem" text="{i18n>search}" type="Emphasized" press=".onApplyFilter"/>
-                                <Button class="sapUiTinyMarginBegin" width="6rem" text="{i18n>reset}" press=".onResetFilter"/>
+                                <Button width="6rem" text="{i18n>reset}" press=".onResetFilter"/>
                             </HBox>
                         </grid:CSSGrid>
                     </f:content>
