@@ -85,9 +85,28 @@ sap.ui.define([
             };
         },
 
-        onSearch: function (oEvent) {
+              onSearch: function (oEvent) {
             var oFilter = this.getView().getModel("filter").getData();
             var aFilters = [];
+
+            var aRequired = [
+                oFilter.customer,
+                oFilter.claimType,
+                oFilter.businessArea,
+                oFilter.invoiceNumber,
+                oFilter.gstInvoiceNumber
+            ];
+            
+            if (oFilter.claimType !== "Offline Cash Discount") {
+                aRequired.push(oFilter.subClaimType);
+            }
+            var bMissing = aRequired.some(function (vValue) {
+                return !vValue || !String(vValue).trim();
+            });
+            if (bMissing) {
+                MessageToast.show(this.getView().getModel("i18n").getResourceBundle().getText("claimRequiredFields"));
+                return;
+            }
 
             [["claimType", oFilter.claimType], ["subClaimType", oFilter.subClaimType], ["businessArea", oFilter.businessArea]]
                 .forEach(function (aEntry) {
