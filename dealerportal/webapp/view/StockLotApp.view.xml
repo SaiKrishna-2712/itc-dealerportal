@@ -1,0 +1,71 @@
+<mvc:View
+    controllerName="com.itc.dealerportal.controller.StockLotApp"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.f"
+    xmlns:grid="sap.ui.layout.cssgrid"
+    xmlns="sap.m"
+>
+    <Page
+        id="idStockLotAppPage"
+        class="dpPayments"
+        showHeader="false"
+        backgroundDesign="Transparent"
+    >
+        <content>
+            <grid:CSSGrid
+                class="dpBody"
+                gridTemplateColumns="minmax(0, 1fr)"
+                gridGap="0.5rem"
+            >
+                <Toolbar class="dpPageTitle">
+                    <Title
+                        text="{i18n>dealerFGStockTitle}"
+                        titleStyle="H3"
+                    />
+                </Toolbar>
+
+                <f:Card class="dpSalesFilterCard">
+                    <f:content>
+                        <VBox>
+                            <Label
+                                text="{i18n>searchReferenceNumber}"
+                                class="sapUiSmallMarginTop sapUiSmallMarginBegin"
+                            />
+
+                            <grid:CSSGrid
+                                class="dpSalesFiltersGrid sapUiSmallMarginBegin sapUiSmallMarginBottom"
+                                gridTemplateColumns="repeat(5, minmax(0, 1fr)) auto auto"
+                                gridGap="0.75rem"
+                            >
+                                <ComboBox
+                                    width="100%"
+                                    placeholder="{i18n>referenceNumber}"
+                                    selectedKey="{filter>/referenceNumber}"
+                                    items="{orders>/customers}"
+                                >
+                                    <core:Item
+                                        key="{orders>key}"
+                                        text="{orders>name}"
+                                    />
+                                </ComboBox>
+                                <HBox>
+                                    <Button
+                                        text="{i18n>search}"
+                                        type="Emphasized"
+                                        press=".onApplyFilters"
+                                        class="sapUiTinyMarginEnd"
+                                    />
+                                    <Button
+                                        text="{i18n>reset}"
+                                        press=".onResetFilters"
+                                    />
+                                </HBox>
+                            </grid:CSSGrid>
+                        </VBox>
+                    </f:content>
+                </f:Card>
+            </grid:CSSGrid>
+        </content>
+    </Page>
+</mvc:View>

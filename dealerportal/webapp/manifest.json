@@ -19,6 +19,13 @@
       "dealerApi": {
         "uri": "/finance",
         "type": "JSON"
+      },
+      "stockLotService": {
+        "uri": "/pspd_routing/odata/v2/stock-lot/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "2.0"
+        }
       }
     }
   },
@@ -62,6 +69,14 @@
         "type": "sap.ui.model.resource.ResourceModel",
         "settings": {
           "bundleName": "com.itc.dealerportal.i18n.i18n"
+        }
+      },
+      "stockLotOdataModel": {
+        "dataSource": "stockLotService",
+        "type": "sap.ui.model.odata.v2.ODataModel",
+        "preload": true,
+        "settings": {
+          "useBatch": true
         }
       },
       "mAppViewModel": {
@@ -206,6 +221,13 @@
           "target": [
             "TargetComplaintStatus"
           ]
+        },
+        {
+          "name": "RouteStockLotApp",
+          "pattern": "stocklotapp",
+          "target": [
+            "TargetStockLotApp"
+          ]
         }
       ],
       "targets": {
@@ -272,6 +294,10 @@
         "TargetComplaintStatus": {
           "id": "idComplaintStatusPage",
           "name": "ComplaintStatus"
+        },
+        "TargetStockLotApp": {
+          "id": "idStockLotAppPage",
+          "name": "StockLotApp"
         }
       }
     },
