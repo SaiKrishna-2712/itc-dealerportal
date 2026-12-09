@@ -4,31 +4,30 @@
     xmlns:tnt="sap.tnt"
     controllerName="com.itc.dealerportal.controller.App"
     displayBlock="true"
-    height="100%">
-
+    height="100%"
+>
     <tnt:ToolPage
         id="toolPage"
         sideExpanded="{mAppViewModel>/isMenuExpanded}"
-        class="sapUiDemoToolPage">
-
+        class="sapUiDemoToolPage"
+    >
         <!-- ================= HEADER ================= -->
 
         <tnt:header>
-
-            <tnt:ToolHeader id="shellLikeToolHeader" class="toolHeaderCss">
-
+            <tnt:ToolHeader
+                id="shellLikeToolHeader"
+                class="toolHeaderCss"
+            >
                 <Button
                     id="sideNavigationToggleButton"
                     icon="sap-icon://menu2"
                     type="Transparent"
                     press=".onMenuButtonPress"
-                    tooltip="{i18n>menu}">
-
+                    tooltip="{i18n>menu}"
+                >
                     <layoutData>
-                        <OverflowToolbarLayoutData
-                            priority="NeverOverflow"/>
+                        <OverflowToolbarLayoutData priority="NeverOverflow" />
                     </layoutData>
-
                 </Button>
 
                 <Image
@@ -36,83 +35,70 @@
                     decorative="true"
                     tooltip="{i18n>appTitle}"
                     width="60px"
-                    height="30px">
-
+                    height="30px"
+                >
                     <layoutData>
-                        <OverflowToolbarLayoutData
-                            priority="NeverOverflow"/>
+                        <OverflowToolbarLayoutData priority="NeverOverflow" />
                     </layoutData>
-
                 </Image>
 
                 <Title
                     id="productName"
                     text="{i18n>appTitle}"
                     wrapping="false"
-                    class="mainTitleCss">
-
+                    class="mainTitleCss"
+                >
                     <layoutData>
-                        <OverflowToolbarLayoutData
-                            priority="Disappear"/>
+                        <OverflowToolbarLayoutData priority="Disappear" />
                     </layoutData>
-
                 </Title>
 
-                <ToolbarSpacer/>
+                <ToolbarSpacer />
 
                 <Button
                     id="notificationButton"
                     icon="sap-icon://bell"
                     type="Transparent"
                     tooltip="{i18n>notifications}"
-                    press=".onNotificationsPress">
-
+                    press=".onNotificationsPress"
+                >
                     <layoutData>
-                        <OverflowToolbarLayoutData
-                            priority="NeverOverflow"/>
+                        <OverflowToolbarLayoutData priority="NeverOverflow" />
                     </layoutData>
-
                 </Button>
 
-                <tnt:ToolHeaderUtilitySeparator/>
+                <tnt:ToolHeaderUtilitySeparator />
 
                 <Avatar
                     id="profileAvatar"
                     displaySize="XS"
                     tooltip="{i18n>profile}"
-                    press=".onAvatarPressed">
-
+                    press=".onAvatarPressed"
+                >
                     <layoutData>
-                        <OverflowToolbarLayoutData
-                            priority="NeverOverflow"/>
+                        <OverflowToolbarLayoutData priority="NeverOverflow" />
                     </layoutData>
-
                 </Avatar>
-
             </tnt:ToolHeader>
-
         </tnt:header>
-
 
         <!-- ================= SIDE NAVIGATION ================= -->
 
         <tnt:sideContent>
-
             <tnt:SideNavigation
                 id="sideNavigation"
                 expanded="{mAppViewModel>/isMenuExpanded}"
                 selectedKey="{mAppViewModel>/selectedKey}"
-                itemSelect=".onItemSelect">
-
+                itemSelect=".onItemSelect"
+            >
                 <tnt:NavigationList>
-
                     <!-- HOME -->
 
                     <tnt:NavigationListItem
                         key="RouteHome"
                         text="{i18n>home}"
-                        icon="sap-icon://home"/>
-
+                        icon="sap-icon://home"
+                    />
 
                     <!-- FINANCE -->
 
@@ -120,30 +106,33 @@
                         key="finance"
                         text="{i18n>finance}"
                         icon="sap-icon://expense-report"
-                        selectable="false">
-
+                        selectable="false"
+                    >
                         <tnt:NavigationListItem
                             key="RoutePaymentOverview"
-                            text="{i18n>paymentOverviewTitle}"/>
+                            text="{i18n>paymentOverviewTitle}"
+                        />
 
                         <tnt:NavigationListItem
                             key="RoutePayments"
-                            text="{i18n>paymentsTitle}"/>
+                            text="{i18n>paymentsTitle}"
+                        />
 
                         <tnt:NavigationListItem
                             key="RouteInvoiceStatus"
-                            text="{i18n>customerLedgerTitle}"/>
+                            text="{i18n>customerLedgerTitle}"
+                        />
 
                         <tnt:NavigationListItem
                             key="RouteClaims"
-                            text="{i18n>claimsTitle}"/>
+                            text="{i18n>claimsTitle}"
+                        />
 
                         <tnt:NavigationListItem
                             key="RouteClaimsOverview"
-                            text="{i18n>claimsOverviewTitle}"/>
-
+                            text="{i18n>claimsOverviewTitle}"
+                        />
                     </tnt:NavigationListItem>
-
 
                     <!-- SALES ORDER -->
 
@@ -151,34 +140,38 @@
                         key="salesOrder"
                         text="{i18n>salesOrder}"
                         icon="sap-icon://bar-chart"
-                        selectable="false">
-
+                        selectable="false"
+                    >
                         <tnt:NavigationListItem
                             key="RouteSalesOrderManagement"
-                            text="{i18n>salesOrderManagementTitle}"/>
+                            text="{i18n>salesOrderManagementTitle}"
+                        />
 
                         <tnt:NavigationListItem
                             key="RouteOrderEnquiry"
-                            text="{i18n>createOrderEnquiry}"/>
+                            text="{i18n>createOrderEnquiry}"
+                        />
 
                         <tnt:NavigationListItem
                             key="RouteCreateSalesOrder"
-                            text="{i18n>createSalesOrder}"/>
+                            text="{i18n>createSalesOrder}"
+                        />
 
                         <tnt:NavigationListItem
                             key="RouteDispatch"
-                            text="{i18n>dispatchTitle}"/>
+                            text="{i18n>dispatchTitle}"
+                        />
 
                         <tnt:NavigationListItem
                             key="RouteDeliveryConfirmation"
-                            text="{i18n>deliveryConfirmationTitle}"/>
+                            text="{i18n>deliveryConfirmationTitle}"
+                        />
 
                         <tnt:NavigationListItem
                             key="RouteStockLotApp"
-                            text="{i18n>stockLotApplication}"/>
-
+                            text="{i18n>stockLotApplication}"
+                        />
                     </tnt:NavigationListItem>
-
 
                     <!-- REPORT -->
 
@@ -186,57 +179,67 @@
                         key="report"
                         text="{i18n>report}"
                         icon="sap-icon://calendar"
-                        selectable="false">
-
+                        selectable="false"
+                    >
                         <tnt:NavigationListItem
                             key="RouteDealerFGStock"
-                            text="{i18n>dealerFGStockTitle}"/>
+                            text="{i18n>dealerFGStockTitle}"
+                        />
 
                         <tnt:NavigationListItem
                             key="RouteInvoiceDnCn"
-                            text="{i18n>invoiceDnCnTitle}"/>
+                            text="{i18n>invoiceDnCnTitle}"
+                        />
 
                         <tnt:NavigationListItem
                             key="RouteTestCertificate"
-                            text="{i18n>testCertificateTitle}"/>
+                            text="{i18n>testCertificateTitle}"
+                        />
 
                         <tnt:NavigationListItem
                             key="RouteComplaintStatus"
-                            text="{i18n>complaintStatusTitle}"/>
-
+                            text="{i18n>complaintStatusTitle}"
+                        />
                     </tnt:NavigationListItem>
 
-                </tnt:NavigationList>
+                    <!-- Stock Lot Bidding -->
 
+                    <tnt:NavigationListItem
+                        key="stockLotBidding"
+                        text="{i18n>stockLotBidding}"
+                        icon="sap-icon://bbyd-dashboard"
+                        selectable="false"
+                    >
+                        <tnt:NavigationListItem
+                            key="RouteCreateStockLot"
+                            text="{i18n>creation}"
+                        />
+
+                        <tnt:NavigationListItem
+                            key="RouteStockBidReport"
+                            text="{i18n>bidReport}"
+                        />
+                    </tnt:NavigationListItem>
+                </tnt:NavigationList>
 
                 <!-- ================= FIXED ITEM ================= -->
 
                 <tnt:fixedItem>
-
                     <tnt:NavigationList>
-
                         <tnt:NavigationListItem
                             key="support"
                             text="{i18n>support}"
-                            icon="sap-icon://headset"/>
-
+                            icon="sap-icon://headset"
+                        />
                     </tnt:NavigationList>
-
                 </tnt:fixedItem>
-
             </tnt:SideNavigation>
-
         </tnt:sideContent>
-
 
         <!-- ================= MAIN CONTENT ================= -->
 
         <tnt:mainContents>
-
-            <App id="mainContents"/>
-
+            <App id="mainContents" />
         </tnt:mainContents>
-
     </tnt:ToolPage>
-
 </mvc:View>

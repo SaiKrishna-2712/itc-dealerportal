@@ -7,7 +7,7 @@
       "target": "$1",
       "destination": "pspd_routing",
       "authenticationType": "xsuaa",
-      "csrfProtection": true
+      "csrfProtection": false
     },
     {
       "source": "^/user-api/currentUser$",

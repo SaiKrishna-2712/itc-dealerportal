@@ -33,6 +33,63 @@ sap.ui.define([
       }.bind(rError));
     },
 
+    doFormDataAjax: function (sUrl, sMethod, oFields, rSuccess, rError, oHeaders) {
+      sUrl = sap.ui.require.toUrl("com/itc/dealerportal/") + sUrl;
+
+      var oHeadersCopy = Object.assign({}, oHeaders);
+      // Remove Content-Type if someone passed it, the browser must set the boundary
+      Object.keys(oHeadersCopy).forEach(function (sKey) {
+        if (sKey.toLowerCase() === "content-type") {
+          delete oHeadersCopy[sKey];
+        }
+      });
+
+      jQuery.ajax({
+        url: sUrl,
+        method: sMethod || "POST",
+        data: this._buildFormData(oFields),
+        processData: false,
+        contentType: false,
+        headers: oHeadersCopy,
+        success: function (oData) {
+          if (rSuccess) { rSuccess(oData); }
+        },
+        error: function (oXhr) {
+          if (rError) { rError(oXhr); }
+        }
+      });
+    },
+
+    /**
+ * Builds a FormData object from a plain JS object.
+ * - File/Blob values are appended as files
+ * - Objects/arrays are JSON.stringify'd
+ * - null/undefined values are skipped
+ * - everything else is converted to string
+ */
+    _buildFormData: function (oFields) {
+      var oFormData = new FormData();
+
+      Object.keys(oFields || {}).forEach(function (sKey) {
+        var vValue = oFields[sKey];
+
+        if (vValue === null || vValue === undefined) {
+          return;
+        }
+        if (vValue instanceof File) {
+          oFormData.append(sKey, vValue, vValue.name);
+        } else if (vValue instanceof Blob) {
+          oFormData.append(sKey, vValue);
+        } else if (typeof vValue === "object") {
+          oFormData.append(sKey, JSON.stringify(vValue));
+        } else {
+          oFormData.append(sKey, String(vValue));
+        }
+      });
+
+      return oFormData;
+    },
+
     getCurrentUserDetails: function (controller) {
       var that = this;
       var sUrl = "user-api/currentUser";

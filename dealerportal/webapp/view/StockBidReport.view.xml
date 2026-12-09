@@ -1,0 +1,19 @@
+<mvc:View
+    controllerName="com.itc.dealerportal.controller.StockLotApp"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.f"
+    xmlns:grid="sap.ui.layout.cssgrid"
+    xmlns="sap.m"
+>
+    <Page
+        id="idStockBidReportPage"
+        class="dpPayments"
+        showHeader="false"
+        backgroundDesign="Transparent"
+    >
+        <content>
+        
+        </content>
+    </Page>
+</mvc:View>

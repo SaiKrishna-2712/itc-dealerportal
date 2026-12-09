@@ -1,0 +1,54 @@
+<mvc:View
+    controllerName="com.itc.dealerportal.controller.CreateStockLot"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.f"
+    xmlns:grid="sap.ui.layout.cssgrid"
+    xmlns:u="sap.ui.unified"
+    xmlns="sap.m"
+>
+    <Page
+        id="idCreateStockLotPage"
+        class="dpPayments"
+        showHeader="false"
+        backgroundDesign="Transparent"
+    >
+        <content>
+            <grid:CSSGrid
+                class="dpBody"
+                gridTemplateColumns="minmax(0, 1fr)"
+                gridGap="0.5rem"
+            >
+                <Toolbar class="dpPageTitle">
+                    <Title
+                        text="{i18n>createStockLot}"
+                        titleStyle="H3"
+                    />
+                </Toolbar>
+
+                <f:Card class="dpSalesFilterCard">
+                    <f:content>
+                        <HBox>
+                            <u:FileUploader
+                                id="fileUploader"
+                                name="file"
+                                fileType="xlsx,xls"
+                                uploadOnChange="false"
+                                sendXHR="true"
+                                useMultipart="true"
+                                placeholder="Choose Excel file"
+                                change="onFileChange"
+                            />
+
+                            <Button
+                                text="Upload"
+                                type="Emphasized"
+                                press="onUploadPress"
+                            />
+                        </HBox>
+                    </f:content>
+                </f:Card>
+            </grid:CSSGrid>
+        </content>
+    </Page>
+</mvc:View>

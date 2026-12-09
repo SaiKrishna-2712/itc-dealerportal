@@ -228,6 +228,20 @@
           "target": [
             "TargetStockLotApp"
           ]
+        },
+        {
+          "name": "RouteCreateStockLot",
+          "pattern": "createstocklot",
+          "target": [
+            "TargetCreateStockLot"
+          ]
+        },
+                {
+          "name": "RouteStockBidReport",
+          "pattern": "stockbidreport",
+          "target": [
+            "TargetStockBidReport"
+          ]
         }
       ],
       "targets": {
@@ -298,6 +312,14 @@
         "TargetStockLotApp": {
           "id": "idStockLotAppPage",
           "name": "StockLotApp"
+        },
+        "TargetCreateStockLot": {
+          "id": "idCreateStockLotPage",
+          "name": "CreateStockLot"
+        },
+        "TargetStockBidReport": {
+          "id": "idStockBidReportPage",
+          "name": "StockBidReport"
         }
       }
     },
