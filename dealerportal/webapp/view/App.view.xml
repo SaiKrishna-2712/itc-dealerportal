@@ -206,7 +206,7 @@
                         selectable="false"
                     >
                         <tnt:NavigationListItem
-                            key="RouteStockLotApp"
+                            key="RouteStockLotDashboard"
                             text="{i18n>creation}"
                         />
 

@@ -1,5 +1,5 @@
 <mvc:View
-    controllerName="com.itc.dealerportal.controller.StockLotApp"
+    controllerName="com.itc.dealerportal.controller.StockLotDashboard"
     xmlns:mvc="sap.ui.core.mvc"
     xmlns:core="sap.ui.core"
     xmlns:f="sap.f"
@@ -7,7 +7,7 @@
     xmlns="sap.m"
 >
     <Page
-        id="idStockLotAppPage"
+        id="idStockLotDashboardPage"
         class="dpPayments"
         showHeader="false"
         backgroundDesign="Transparent"
@@ -37,7 +37,7 @@
                     gridTemplateColumns="repeat(4, minmax(0, 1fr))"
                     gridGap="1rem"
                     class="sapUiTinyMarginBottom"
-                    items="{dash>/data}"
+                    items="{dash>/dashboardKPI}"
                 >
                     <VBox class="dpKpiTile">
                         <customData>
@@ -62,7 +62,7 @@
                         >
                             <Table
                                 id="stockLotTable"
-                                items="{list>/lots}"
+                                items="{dash>/dashboardAuctions}"
                                 fixedLayout="false"
                                 growing="true"
                                 growingThreshold="20"
@@ -97,22 +97,22 @@
                                     <ColumnListItem class="dpStockLotRow">
                                         <cells>
                                             <Link
-                                                text="{list>lotNo}"
+                                                text="{dash>lotNo}"
                                                 wrapping="false"
                                                 press="onLotPress"
                                             />
-                                            <Text text="{list>uploadedOn}" wrapping="false" />
+                                            <Text text="{dash>uploadedOn}" wrapping="false" />
                                             <Text
-                                                text="{list>biddingStart} - {list>biddingEnd}"
+                                                text="{dash>biddingStart} - {dash>biddingEnd}"
                                                 wrapping="false"
                                             />
-                                            <Text text="{list>invitedDealers}" wrapping="false" />
-                                            <Text text="{list>bidsReceived}" wrapping="false" />
+                                            <Text text="{dash>invitedDealers}" wrapping="false" />
+                                            <Text text="{dash>bidsReceived}" wrapping="false" />
                                             <ObjectStatus
                                                 class="dpStatusBadge"
-                                                text="{list>status}"
+                                                text="{dash>status}"
                                                 inverted="true"
-                                                state="{path: 'list>status', formatter: '.formatStatusState'}"
+                                                state="{path: 'dash>status', formatter: '.formatStatusState'}"
                                             />
                                         </cells>
                                     </ColumnListItem>

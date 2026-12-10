@@ -47,7 +47,7 @@ sap.ui.define([
         },
 
         onNavBack: function () {
-            this.getOwnerComponent().getRouter().navTo("RouteStockLotApp");
+            this.getOwnerComponent().getRouter().navTo("RouteStockLotDashboard");
         },
 
         onDownloadTemplate: function () {
@@ -90,7 +90,7 @@ sap.ui.define([
             var sLotNo = "SL-2026-0048";
 
             this._resetForm();
-            this.getOwnerComponent().getRouter().navTo("RouteStockLotApp");
+            this.getOwnerComponent().getRouter().navTo("RouteStockLotDashboard");
             MessageToast.show(
                 "Your Lot/Reference number " + sLotNo + " has been successfully created.",
                 { duration: 4000, width: "30em" }

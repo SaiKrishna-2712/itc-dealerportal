@@ -223,10 +223,10 @@
           ]
         },
         {
-          "name": "RouteStockLotApp",
-          "pattern": "stocklotapp",
+          "name": "RouteStockLotDashboard",
+          "pattern": "stocklotdashboard",
           "target": [
-            "TargetStockLotApp"
+            "TargetStockLotDashboard"
           ]
         },
         {
@@ -309,9 +309,9 @@
           "id": "idComplaintStatusPage",
           "name": "ComplaintStatus"
         },
-        "TargetStockLotApp": {
-          "id": "idStockLotAppPage",
-          "name": "StockLotApp"
+        "TargetStockLotDashboard": {
+          "id": "idStockLotDashboardPage",
+          "name": "StockLotDashboard"
         },
         "TargetCreateStockLot": {
           "id": "idCreateStockLotPage",
