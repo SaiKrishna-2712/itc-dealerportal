@@ -143,6 +143,8 @@ sap.ui.define([
 
         formatStatusState: function (sStatus) {
             switch (sStatus) {
+                case "Open":
+                    return "Information";
                 case "Submitted":
                 case "Under Evaluation":
                     return "Warning";

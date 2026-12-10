@@ -26,6 +26,13 @@
         "settings": {
           "odataVersion": "2.0"
         }
+      },
+      "customerlookupService": {
+        "uri": "/pspd_routing/odata/v2/customer/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "2.0"
+        }
       }
     }
   },
@@ -73,6 +80,14 @@
       },
       "stockLotOdataModel": {
         "dataSource": "stockLotService",
+        "type": "sap.ui.model.odata.v2.ODataModel",
+        "preload": true,
+        "settings": {
+          "useBatch": true
+        }
+      },
+      "customerOdataModel": {
+        "dataSource": "customerlookupService",
         "type": "sap.ui.model.odata.v2.ODataModel",
         "preload": true,
         "settings": {

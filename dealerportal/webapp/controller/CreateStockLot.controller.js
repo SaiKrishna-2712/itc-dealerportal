@@ -2,8 +2,9 @@ sap.ui.define([
     "com/itc/dealerportal/controller/BaseController",
     "sap/ui/Device",
     "sap/m/MessageToast",
-    "sap/m/MessageBox"
-], (BaseController, Device, MessageToast, MessageBox) => {
+    "sap/m/MessageBox",
+    "sap/ui/core/BusyIndicator"
+], (BaseController, Device, MessageToast, MessageBox, BusyIndicator) => {
     "use strict";
 
     return BaseController.extend("com.itc.dealerportal.controller.CreateStockLot", {
@@ -18,22 +19,54 @@ sap.ui.define([
                 ]
             }), "form");
 
-            // UI-only model: dropdown data (mock for now, replace with API later)
+            // UI-only model: plants and dealers come from the API, stock types are static
             this.getView().setModel(new sap.ui.model.json.JSONModel({
                 startDate: new Date(),
-                plants: [
-                    { key: "2000", text: "2000" }
-                ],
+                plants: [],
                 stockTypes: [
                     { key: "RB_ZPUC", text: "Prime items excess qty (ZPUC)" }
                 ],
-                dealers: [
-                    { customerId: "1", customerName: "ABC" },
-                    { customerId: "2", customerName: "29 MITTAL TRADERS" },
-                    { customerId: "3", customerName: "XYZ ENTERPRISES" }
-                ],
+                dealers: [],
                 selectedDealers: []
             }), "ui");
+
+            this._loadPlants();
+            this._loadDealers();
+        },
+        _loadPlants: function () {
+            var that = this;
+            var oDataModel = this.getOwnerComponent().getModel("customerOdataModel");
+            // var oUiModel = this.getView().getModel("ui");
+            var sUrl= "/Plants";
+
+            oDataModel.read(sUrl, {
+                success: function (oData) {
+
+                    console.log(oData);
+                  
+                },
+                error: function (oError) {
+                    MessageToast.show("Unable to load dashboard data");
+                }
+            });
+        },
+
+        _loadDealers: function () {
+            var that = this;
+            var oDataModel = this.getOwnerComponent().getModel("customerOdataModel");
+            // var oUiModel = this.getView().getModel("ui");
+            var sUrl= "/Customers";
+
+            oDataModel.read(sUrl, {
+                success: function (oData) {
+
+                    console.log(oData);
+                  
+                },
+                error: function (oError) {
+                    MessageToast.show("Unable to load dashboard data");
+                }
+            });
         },
 
         onFileChange: function (oEvent) {
@@ -55,7 +88,7 @@ sap.ui.define([
             MessageToast.show("Template download not available yet");
         },
 
-        // ---- Submit for Bidding: validate -> confirm popup -> navigate + toast ----
+        // ---- Submit for Bidding: validate -> confirm popup -> API -> navigate + toast ----
         onSubmitPress: function () {
             var oView = this.getView();
 
@@ -85,15 +118,49 @@ sap.ui.define([
         },
 
         _submitForBidding: function () {
-            // TODO: call the real API here (see onUploadPress below) and use the
-            // lot number returned in the response instead of this placeholder.
-            var sLotNo = "SL-2026-0048";
+            var oView = this.getView();
+            var oForm = oView.getModel("form");
+            var oUi = oView.getModel("ui");
 
-            this._resetForm();
-            this.getOwnerComponent().getRouter().navTo("RouteStockLotDashboard");
-            MessageToast.show(
-                "Your Lot/Reference number " + sLotNo + " has been successfully created.",
-                { duration: 4000, width: "30em" }
+            var aSelectedKeys = oUi.getProperty("/selectedDealers");
+            var aInvitedDealers = oUi.getProperty("/dealers").filter(function (d) {
+                return aSelectedKeys.indexOf(d.customerId) !== -1;
+            });
+
+            var oFields = {
+                file: this._oFile,
+                stockType: oForm.getProperty("/stockType"),
+                invitedDealers: aInvitedDealers, // auto JSON.stringify'd by doFormDataAjax
+                plant: oForm.getProperty("/plant"),
+                startDateTime: (oUi.getProperty("/startDate") || new Date()).toISOString(),
+                validityEndDateTime: oView.byId("endDP").getDateValue().toISOString()
+            };
+
+            BusyIndicator.show(0);
+            this.doFormDataAjax(
+                "pspd_routing/api/stock-lot/uploadExcel",
+                "POST",
+                oFields,
+                function (oData) {
+                    BusyIndicator.hide();
+                    // TODO: confirm the real response field that holds the lot number
+                    var sLotNo = oData && (oData.referenceNo || oData.lotNumber || oData.lotId || oData.lotNo);
+                    var sMsg = sLotNo
+                        ? "Your Lot/Reference number " + sLotNo + " has been successfully created."
+                        : "Your stock lot has been successfully created.";
+
+                    this._resetForm();
+                    // _resetForm clears the bound start date; restore it for the next lot
+                    oUi.setProperty("/startDate", new Date());
+                    oUi.setProperty("/selectedDealers", []);
+
+                    this.getOwnerComponent().getRouter().navTo("RouteStockLotDashboard");
+                    MessageToast.show(sMsg, { duration: 4000, width: "30em" });
+                }.bind(this),
+                function (oXhr) {
+                    BusyIndicator.hide();
+                    MessageBox.error("Submission failed: " + this._getErrorMessage(oXhr));
+                }.bind(this)
             );
         },
 
