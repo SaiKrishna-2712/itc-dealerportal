@@ -20,49 +20,105 @@
             >
                 <Toolbar class="dpPageTitle">
                     <Title
-                        text="{i18n>dealerFGStockTitle}"
+                        text="Stock lot Creation"
                         titleStyle="H3"
+                    />
+                    <ToolbarSpacer />
+                    <Button
+                        text="Create Stock lot"
+                        icon="sap-icon://add"
+                        type="Emphasized"
+                        press="onCreateStockLot"
                     />
                 </Toolbar>
 
-                <f:Card class="dpSalesFilterCard">
-                    <f:content>
-                        <VBox>
-                            <Label
-                                text="{i18n>searchReferenceNumber}"
-                                class="sapUiSmallMarginTop sapUiSmallMarginBegin"
+                <!-- KPI tiles: 4 equal columns across the full page width -->
+                <grid:CSSGrid
+                    gridTemplateColumns="repeat(4, minmax(0, 1fr))"
+                    gridGap="1rem"
+                    class="sapUiTinyMarginBottom"
+                    items="{dash>/data}"
+                >
+                    <VBox class="dpKpiTile">
+                        <customData>
+                            <core:CustomData
+                                key="tone"
+                                value="{dash>tone}"
+                                writeToDom="true"
                             />
+                        </customData>
+                        <Label text="{dash>label}" design="Bold" />
+                        <Title text="{dash>value}" titleStyle="H4" />
+                    </VBox>
+                </grid:CSSGrid>
 
-                            <grid:CSSGrid
-                                class="dpSalesFiltersGrid sapUiSmallMarginBegin sapUiSmallMarginBottom"
-                                gridTemplateColumns="repeat(5, minmax(0, 1fr)) auto auto"
-                                gridGap="0.75rem"
+                <!-- Table -->
+                <f:Card class="dpSalesFilterCard dpStockLotCard">
+                    <f:content>
+                        <ScrollContainer
+                            width="100%"
+                            horizontal="true"
+                            vertical="false"
+                        >
+                            <Table
+                                id="stockLotTable"
+                                items="{list>/lots}"
+                                fixedLayout="false"
+                                growing="true"
+                                growingThreshold="20"
+                                noDataText="No stock lots found"
                             >
-                                <ComboBox
-                                    width="100%"
-                                    placeholder="{i18n>referenceNumber}"
-                                    selectedKey="{filter>/referenceNumber}"
-                                    items="{orders>/customers}"
-                                >
-                                    <core:Item
-                                        key="{orders>key}"
-                                        text="{orders>name}"
-                                    />
-                                </ComboBox>
-                                <HBox>
-                                    <Button
-                                        text="{i18n>search}"
-                                        type="Emphasized"
-                                        press=".onApplyFilters"
-                                        class="sapUiTinyMarginEnd"
-                                    />
-                                    <Button
-                                        text="{i18n>reset}"
-                                        press=".onResetFilters"
-                                    />
-                                </HBox>
-                            </grid:CSSGrid>
-                        </VBox>
+                                <headerToolbar>
+                                    <OverflowToolbar>
+                                        <ToolbarSpacer />
+                                        <SearchField
+                                            width="14rem"
+                                            placeholder="Search"
+                                            search="onSearch"
+                                            liveChange="onSearch"
+                                        />
+                                        <Button
+                                            text="Export"
+                                            icon="sap-icon://download"
+                                            type="Transparent"
+                                            press="onExport"
+                                        />
+                                    </OverflowToolbar>
+                                </headerToolbar>
+                                <columns>
+                                     <Column width="16%" minScreenWidth="Tablet"><Text text="Lot/Reference No." wrapping="false" /></Column>
+                                    <Column width="12%"><Text text="Uploaded On" wrapping="false" /></Column>
+                                    <Column width="28%"><Text text="Bidding Period" wrapping="false" /></Column>
+                                    <Column width="14%"><Text text="Invited Dealers" wrapping="false" /></Column>
+                                    <Column width="14%"><Text text="Bids Received" wrapping="false" /></Column>
+                                    <Column width="16%"><Text text="Status" wrapping="false" /></Column>
+                                </columns>
+                                <items>
+                                    <ColumnListItem class="dpStockLotRow">
+                                        <cells>
+                                            <Link
+                                                text="{list>lotNo}"
+                                                wrapping="false"
+                                                press="onLotPress"
+                                            />
+                                            <Text text="{list>uploadedOn}" wrapping="false" />
+                                            <Text
+                                                text="{list>biddingStart} - {list>biddingEnd}"
+                                                wrapping="false"
+                                            />
+                                            <Text text="{list>invitedDealers}" wrapping="false" />
+                                            <Text text="{list>bidsReceived}" wrapping="false" />
+                                            <ObjectStatus
+                                                class="dpStatusBadge"
+                                                text="{list>status}"
+                                                inverted="true"
+                                                state="{path: 'list>status', formatter: '.formatStatusState'}"
+                                            />
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+                        </ScrollContainer>
                     </f:content>
                 </f:Card>
             </grid:CSSGrid>

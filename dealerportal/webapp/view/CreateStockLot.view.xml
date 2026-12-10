@@ -20,6 +20,11 @@
                 gridGap="0.5rem"
             >
                 <Toolbar class="dpPageTitle">
+                    <Button
+                        icon="sap-icon://nav-back"
+                        type="Transparent"
+                        press="onNavBack"
+                    />
                     <Title
                         text="{i18n>createStockLot}"
                         titleStyle="H3"
@@ -28,24 +33,118 @@
 
                 <f:Card class="dpSalesFilterCard">
                     <f:content>
-                        <HBox>
-                            <u:FileUploader
-                                id="fileUploader"
-                                name="file"
-                                fileType="xlsx,xls"
-                                uploadOnChange="false"
-                                sendXHR="true"
-                                useMultipart="true"
-                                placeholder="Choose Excel file"
-                                change="onFileChange"
+                        <VBox class="sapUiSmallMargin">
+                            <Title
+                                text="Stock Upload &amp; Bidding Details"
+                                titleStyle="H6"
+                                class="sapUiSmallMarginBottom"
                             />
 
-                            <Button
-                                text="Upload"
-                                type="Emphasized"
-                                press="onUploadPress"
-                            />
-                        </HBox>
+                            <!-- Upload row -->
+                            <VBox class="sapUiSmallMarginBottom">
+                                <Label text="Upload" />
+                                <HBox alignItems="Center">
+                                    <u:FileUploader
+                                        id="fileUploader"
+                                        name="file"
+                                        fileType="xlsx,xls"
+                                        uploadOnChange="false"
+                                        sendXHR="true"
+                                        useMultipart="true"
+                                        placeholder="Choose Excel file"
+                                        buttonText="Upload File"
+                                        icon="sap-icon://upload"
+                                        width="22rem"
+                                        change="onFileChange"
+                                        typeMissmatch="onFileTypeMismatch"
+                                    />
+                                    <Button
+                                        text="Download Template"
+                                        icon="sap-icon://download"
+                                        type="Transparent"
+                                        class="sapUiSmallMarginBegin"
+                                        press="onDownloadTemplate"
+                                    />
+                                </HBox>
+                            </VBox>
+
+                            <!-- Details grid -->
+                            <grid:CSSGrid
+                                gridTemplateColumns="repeat(4, minmax(0, 1fr))"
+                                gridGap="1rem"
+                                class="sapUiSmallMarginBottom"
+                            >
+                                <VBox>
+                                    <Label text="Plant" required="true" />
+                                    <Select
+                                        id="plantSelect"
+                                        width="100%"
+                                        selectedKey="{form>/plant}"
+                                        items="{ui>/plants}"
+                                    >
+                                        <core:Item key="{ui>key}" text="{ui>text}" />
+                                    </Select>
+                                </VBox>
+
+                                <VBox>
+                                    <Label text="Eligible Dealers" required="true" />
+                                    <MultiComboBox
+                                        id="dealersMCB"
+                                        width="100%"
+                                        selectedKeys="{ui>/selectedDealers}"
+                                        items="{ui>/dealers}"
+                                    >
+                                        <core:Item key="{ui>customerId}" text="{ui>customerName}" />
+                                    </MultiComboBox>
+                                </VBox>
+
+                                <VBox>
+                                    <Label text="Start Date &amp; Time" />
+                                    <DateTimePicker
+                                        id="startDP"
+                                        width="100%"
+                                        editable="false"
+                                        dateValue="{ui>/startDate}"
+                                        displayFormat="d/M/yyyy, h:mm a"
+                                    />
+                                </VBox>
+
+                                <VBox>
+                                    <Label text="Validity end date &amp; time" required="true" />
+                                    <DateTimePicker
+                                        id="endDP"
+                                        width="100%"
+                                        displayFormat="d/M/yyyy, h:mm a"
+                                        minDate="{ui>/startDate}"
+                                        placeholder="Select end date &amp; time"
+                                    />
+                                </VBox>
+                            </grid:CSSGrid>
+
+                            <!-- Stock type -->
+                            <VBox
+                                width="25%"
+                                class="sapUiSmallMarginBottom"
+                            >
+                                <Label text="Stock type" required="true" />
+                                <Select
+                                    id="stockTypeSelect"
+                                    width="100%"
+                                    selectedKey="{form>/stockType}"
+                                    items="{ui>/stockTypes}"
+                                >
+                                    <core:Item key="{ui>key}" text="{ui>text}" />
+                                </Select>
+                            </VBox>
+
+                            <HBox>
+                                <Button
+                                    text="Submit for Bidding"
+                                    type="Emphasized"
+                                    press="onSubmitPress"
+                                />
+                            </HBox>
+                        </VBox>
                     </f:content>
                 </f:Card>
             </grid:CSSGrid>

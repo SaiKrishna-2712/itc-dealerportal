@@ -2262,3 +2262,14 @@
   .dpCreateSalesOrder .dpCsoRoot { padding: 0.5rem; }
   .dpCreateSalesOrder .dpCsoFormGrid { grid-template-columns: minmax(0, 1fr) !important; }
 }
+
+.dpKpiTile { padding: 1rem 1.25rem; min-height: 6rem; justify-content: center; border-radius: 0.5rem; box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
+.dpKpiTile[data-tone="total"] { background: #e0f2fe; }
+.dpKpiTile[data-tone="open"]  { background: #ede9fe; }
+.dpKpiTile[data-tone="done"]  { background: #d1fae5; }
+.dpKpiTile[data-tone="so"]    { background: #fff1e0; }
+
+.dpStatusBadge.sapMObjStatus { display: inline-flex; width: auto; max-width: none; }
+.dpStatusBadge .sapMObjStatusText { white-space: nowrap; }
+.dpStockLotCard { min-height: 60vh; }
+.dpStockLotRow, .dpStockLotRow > td { height: 3.5rem; }

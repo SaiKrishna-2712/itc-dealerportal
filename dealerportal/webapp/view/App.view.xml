@@ -166,11 +166,6 @@
                             key="RouteDeliveryConfirmation"
                             text="{i18n>deliveryConfirmationTitle}"
                         />
-
-                        <tnt:NavigationListItem
-                            key="RouteStockLotApp"
-                            text="{i18n>stockLotApplication}"
-                        />
                     </tnt:NavigationListItem>
 
                     <!-- REPORT -->
@@ -211,7 +206,7 @@
                         selectable="false"
                     >
                         <tnt:NavigationListItem
-                            key="RouteCreateStockLot"
+                            key="RouteStockLotApp"
                             text="{i18n>creation}"
                         />
 

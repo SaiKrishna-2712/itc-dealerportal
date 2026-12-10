@@ -1,4 +1,3 @@
-
 sap.ui.define([
     "com/itc/dealerportal/controller/BaseController",
     "sap/ui/Device",
@@ -18,11 +17,84 @@ sap.ui.define([
                     { customerId: "1", customerName: "ABC" }
                 ]
             }), "form");
+
+            // UI-only model: dropdown data (mock for now, replace with API later)
+            this.getView().setModel(new sap.ui.model.json.JSONModel({
+                startDate: new Date(),
+                plants: [
+                    { key: "2000", text: "2000" }
+                ],
+                stockTypes: [
+                    { key: "RB_ZPUC", text: "Prime items excess qty (ZPUC)" }
+                ],
+                dealers: [
+                    { customerId: "1", customerName: "ABC" },
+                    { customerId: "2", customerName: "29 MITTAL TRADERS" },
+                    { customerId: "3", customerName: "XYZ ENTERPRISES" }
+                ],
+                selectedDealers: []
+            }), "ui");
         },
 
         onFileChange: function (oEvent) {
             var aFiles = oEvent.getParameter("files");
             this._oFile = aFiles && aFiles.length ? aFiles[0] : null;
+        },
+
+        onFileTypeMismatch: function () {
+            this._oFile = null;
+            MessageToast.show("Only .xls / .xlsx files are allowed");
+        },
+
+        onNavBack: function () {
+            this.getOwnerComponent().getRouter().navTo("RouteStockLotApp");
+        },
+
+        onDownloadTemplate: function () {
+            // TODO: hook up template download once backend/template path is available
+            MessageToast.show("Template download not available yet");
+        },
+
+        // ---- Submit for Bidding: validate -> confirm popup -> navigate + toast ----
+        onSubmitPress: function () {
+            var oView = this.getView();
+
+            if (!this._oFile) {
+                MessageToast.show("Please select an Excel file first");
+                return;
+            }
+            if (!oView.getModel("ui").getProperty("/selectedDealers").length) {
+                MessageToast.show("Please select at least one eligible dealer");
+                return;
+            }
+            if (!oView.byId("endDP").getDateValue()) {
+                MessageToast.show("Please select validity end date & time");
+                return;
+            }
+
+            MessageBox.confirm("Are you sure you want to submit?", {
+                title: "Confirm",
+                actions: ["Confirm", "Cancel"],
+                emphasizedAction: "Confirm",
+                onClose: function (sAction) {
+                    if (sAction === "Confirm") {
+                        this._submitForBidding();
+                    }
+                }.bind(this)
+            });
+        },
+
+        _submitForBidding: function () {
+            // TODO: call the real API here (see onUploadPress below) and use the
+            // lot number returned in the response instead of this placeholder.
+            var sLotNo = "SL-2026-0048";
+
+            this._resetForm();
+            this.getOwnerComponent().getRouter().navTo("RouteStockLotApp");
+            MessageToast.show(
+                "Your Lot/Reference number " + sLotNo + " has been successfully created.",
+                { duration: 4000, width: "30em" }
+            );
         },
 
         // onUploadPress: function () {
@@ -74,8 +146,7 @@ sap.ui.define([
                 MessageToast.show("Please select an Excel file first");
                 return;
             }
-
-            // Only the file is real; everything else is dummy data
+            
             var oFields = {
                 file: this._oFile,
                 stockType: "RB_ZPUC",
