@@ -1,7 +1,8 @@
 sap.ui.define([
     "sap/ui/core/UIComponent",
-    "com/itc/dealerportal/model/models"
-], (UIComponent, models) => {
+    "com/itc/dealerportal/model/models",
+    "sap/ui/model/json/JSONModel"
+], (UIComponent, models, JSONModel) => {
     "use strict";
 
     return UIComponent.extend("com.itc.dealerportal.Component", {
@@ -19,8 +20,58 @@ sap.ui.define([
             // set the device model
             this.setModel(models.createDeviceModel(), "device");
 
-            // enable routing
-            // this.getRouter().initialize();
+            // -------------------------------------------------
+            // Authorization Model
+            // -------------------------------------------------
+
+            var oAuthorizationModel = new JSONModel({
+
+                loaded: false,
+
+                userId: null,
+
+                roles: [],
+
+                scopes: [],
+
+                erpOptions: [],
+
+                selectedErp: null,
+
+                lastErp: null,
+
+                needsSelection: false,
+
+                permissions: {
+                    canViewHome: false,
+
+                    canViewPaymentOverview: false,
+                    canViewPayments: false,
+                    canViewInvoiceStatus: false,
+                    canViewClaims: false,
+                    canViewClaimsOverview: false,
+
+                    canViewSalesOrderManagement: false,
+                    canViewOrderEnquiry: false,
+                    canCreateSalesOrder: false,
+                    canViewDispatch: false,
+                    canViewDeliveryConfirmation: false,
+
+                    canViewDealerFGStock: false,
+                    canViewInvoiceDnCn: false,
+                    canViewTestCertificate: false,
+                    canViewComplaintStatus: false,
+
+                    canViewStockLotDashboard: false,
+                    canViewStockBidReport: false
+                }
+            });
+
+            this.setModel(
+                oAuthorizationModel,
+                "authorizationModel"
+            );
+
         }
     });
 });

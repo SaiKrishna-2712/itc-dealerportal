@@ -1,0 +1,26 @@
+<mvc:View
+    controllerName="com.itc.dealerportal.controller.NotAuthorized"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+>
+    <Page
+        showHeader="false"
+        id="idNotAuthorizedPage"
+    >
+        <content>
+            <VBox
+                alignItems="Center"
+                justifyContent="Center"
+                class="sapUiLargeMargin"
+            >
+                <IllustratedMessage
+                    enableVerticalResponsiveness="true"
+                    illustrationSize="Large"
+                    illustrationType="sapIllus-UnableToLoad"
+                    description="You are not authorized to access the ITC Dealer Portal. Please contact your administrator to request the required role."
+                    title="Access Denied"
+                />
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

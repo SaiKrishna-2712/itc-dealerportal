@@ -1,6 +1,7 @@
 sap.ui.define([
-  "sap/ui/core/mvc/Controller"
-], (Controller) => {
+  "sap/ui/core/mvc/Controller",
+  "com/itc/dealerportal/utils/service/AuthorizationService"
+], (Controller, AuthorizationService) => {
   "use strict";
 
   return Controller.extend("com.itc.dealerportal.controller.BaseController", {
@@ -146,6 +147,128 @@ sap.ui.define([
         return;
       }
       this.getRouter().navTo(sKey);
+    },
+
+    _isRouteAuthorized: function (sRouteName) {
+
+      var oRouteScopes = {
+
+        /*
+         * SALES ORDER
+         */
+
+        RouteSalesOrderManagement: [
+          "Order.Read",
+          "Order.Monitor"
+        ],
+
+        RouteOrderEnquiry: [
+          "Order.Read"
+        ],
+
+        RouteCreateSalesOrder: [
+          "Order.Create"
+        ],
+
+        /*
+         * DISPATCH
+         */
+
+        RouteDispatch: [
+          "Dispatch.Read"
+        ],
+
+        /*
+         * DELIVERY
+         */
+
+        RouteDeliveryConfirmation: [
+          "DeliveryConfirmation.Read"
+        ],
+
+        /*
+         * FINANCE
+         */
+
+        RoutePaymentOverview: [
+          "Payment.Read",
+          "FinanceOverview.Read"
+        ],
+
+        RoutePayments: [
+          "Payment.Read"
+        ],
+
+        RouteInvoiceStatus: [
+          "Invoice.Read",
+          "Adjustment.Read"
+        ],
+
+        /*
+         * CLAIMS
+         */
+
+        RouteClaims: [
+          "Claim.Read"
+        ],
+
+        RouteClaimsOverview: [
+          "Claim.Read"
+        ],
+
+        /*
+         * REPORTS
+         */
+
+        RouteDealerFGStock: [
+          "DealerFGStock.Read"
+        ],
+
+        RouteInvoiceDnCn: [
+          "Invoice.Read",
+          "Adjustment.Read"
+        ],
+
+        RouteTestCertificate: [
+          "TestCertificate.Read"
+        ],
+
+        RouteComplaintStatus: [
+          "Complaint.Read"
+        ],
+
+        /*
+         * STOCK LOT
+         */
+
+        RouteStockLotDashboard: [
+          "StockLot.Read"
+        ],
+
+        RouteStockBidReport: [
+          "StockLot.Bid"
+        ]
+      };
+
+      var aRequiredScopes =
+        oRouteScopes[sRouteName];
+
+      /*
+       * No restriction configured
+       */
+      if (!aRequiredScopes) {
+
+        return true;
+      }
+
+      /*
+       * User needs at least one
+       * of the required scopes.
+       */
+      return AuthorizationService.hasAnyScope(
+        aRequiredScopes
+      );
     }
+
   });
 });

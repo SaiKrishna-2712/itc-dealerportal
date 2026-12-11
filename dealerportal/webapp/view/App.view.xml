@@ -24,6 +24,7 @@
                     type="Transparent"
                     press=".onMenuButtonPress"
                     tooltip="{i18n>menu}"
+                    visible="{authorizationModel>/permissions/canViewHome}"
                 >
                     <layoutData>
                         <OverflowToolbarLayoutData priority="NeverOverflow" />
@@ -90,129 +91,183 @@
                 expanded="{mAppViewModel>/isMenuExpanded}"
                 selectedKey="{mAppViewModel>/selectedKey}"
                 itemSelect=".onItemSelect"
+                visible="{authorizationModel>/permissions/canViewHome}"
             >
                 <tnt:NavigationList>
-                    <!-- HOME -->
+                    <!-- ================= HOME ================= -->
 
                     <tnt:NavigationListItem
                         key="RouteHome"
                         text="{i18n>home}"
                         icon="sap-icon://home"
+                        visible="{authorizationModel>/permissions/canViewHome}"
                     />
 
-                    <!-- FINANCE -->
+                    <!-- ================= FINANCE ================= -->
 
                     <tnt:NavigationListItem
                         key="finance"
                         text="{i18n>finance}"
                         icon="sap-icon://expense-report"
                         selectable="false"
+                        visible="{
+                    =
+                    ${authorizationModel>/permissions/canViewPaymentOverview}
+                    ||
+                    ${authorizationModel>/permissions/canViewPayments}
+                    ||
+                    ${authorizationModel>/permissions/canViewInvoiceStatus}
+                    ||
+                    ${authorizationModel>/permissions/canViewClaims}
+                    ||
+                    ${authorizationModel>/permissions/canViewClaimsOverview}
+                }"
                     >
                         <tnt:NavigationListItem
                             key="RoutePaymentOverview"
                             text="{i18n>paymentOverviewTitle}"
+                            visible="{authorizationModel>/permissions/canViewPaymentOverview}"
                         />
 
                         <tnt:NavigationListItem
                             key="RoutePayments"
                             text="{i18n>paymentsTitle}"
+                            visible="{authorizationModel>/permissions/canViewPayments}"
                         />
 
                         <tnt:NavigationListItem
                             key="RouteInvoiceStatus"
                             text="{i18n>customerLedgerTitle}"
+                            visible="{authorizationModel>/permissions/canViewInvoiceStatus}"
                         />
 
                         <tnt:NavigationListItem
                             key="RouteClaims"
                             text="{i18n>claimsTitle}"
+                            visible="{authorizationModel>/permissions/canViewClaims}"
                         />
 
                         <tnt:NavigationListItem
                             key="RouteClaimsOverview"
                             text="{i18n>claimsOverviewTitle}"
+                            visible="{authorizationModel>/permissions/canViewClaimsOverview}"
                         />
                     </tnt:NavigationListItem>
 
-                    <!-- SALES ORDER -->
+                    <!-- ================= SALES ORDER ================= -->
 
                     <tnt:NavigationListItem
                         key="salesOrder"
                         text="{i18n>salesOrder}"
                         icon="sap-icon://bar-chart"
                         selectable="false"
+                        visible="{
+                    =
+                    ${authorizationModel>/permissions/canViewSalesOrderManagement}
+                    ||
+                    ${authorizationModel>/permissions/canViewOrderEnquiry}
+                    ||
+                    ${authorizationModel>/permissions/canCreateSalesOrder}
+                    ||
+                    ${authorizationModel>/permissions/canViewDispatch}
+                    ||
+                    ${authorizationModel>/permissions/canViewDeliveryConfirmation}
+                }"
                     >
                         <tnt:NavigationListItem
                             key="RouteSalesOrderManagement"
                             text="{i18n>salesOrderManagementTitle}"
+                            visible="{authorizationModel>/permissions/canViewSalesOrderManagement}"
                         />
 
                         <tnt:NavigationListItem
                             key="RouteOrderEnquiry"
                             text="{i18n>createOrderEnquiry}"
+                            visible="{authorizationModel>/permissions/canViewOrderEnquiry}"
                         />
 
                         <tnt:NavigationListItem
                             key="RouteCreateSalesOrder"
                             text="{i18n>createSalesOrder}"
+                            visible="{authorizationModel>/permissions/canCreateSalesOrder}"
                         />
 
                         <tnt:NavigationListItem
                             key="RouteDispatch"
                             text="{i18n>dispatchTitle}"
+                            visible="{authorizationModel>/permissions/canViewDispatch}"
                         />
 
                         <tnt:NavigationListItem
                             key="RouteDeliveryConfirmation"
                             text="{i18n>deliveryConfirmationTitle}"
+                            visible="{authorizationModel>/permissions/canViewDeliveryConfirmation}"
                         />
                     </tnt:NavigationListItem>
 
-                    <!-- REPORT -->
+                    <!-- ================= REPORT ================= -->
 
                     <tnt:NavigationListItem
                         key="report"
                         text="{i18n>report}"
                         icon="sap-icon://calendar"
                         selectable="false"
+                        visible="{
+                    =
+                    ${authorizationModel>/permissions/canViewDealerFGStock}
+                    ||
+                    ${authorizationModel>/permissions/canViewInvoiceDnCn}
+                    ||
+                    ${authorizationModel>/permissions/canViewTestCertificate}
+                    ||
+                    ${authorizationModel>/permissions/canViewComplaintStatus}
+                }"
                     >
                         <tnt:NavigationListItem
                             key="RouteDealerFGStock"
                             text="{i18n>dealerFGStockTitle}"
+                            visible="{authorizationModel>/permissions/canViewDealerFGStock}"
                         />
 
                         <tnt:NavigationListItem
                             key="RouteInvoiceDnCn"
                             text="{i18n>invoiceDnCnTitle}"
+                            visible="{authorizationModel>/permissions/canViewInvoiceDnCn}"
                         />
 
                         <tnt:NavigationListItem
                             key="RouteTestCertificate"
                             text="{i18n>testCertificateTitle}"
+                            visible="{authorizationModel>/permissions/canViewTestCertificate}"
                         />
 
                         <tnt:NavigationListItem
                             key="RouteComplaintStatus"
                             text="{i18n>complaintStatusTitle}"
+                            visible="{authorizationModel>/permissions/canViewComplaintStatus}"
                         />
                     </tnt:NavigationListItem>
 
-                    <!-- Stock Lot Bidding -->
+                    <!-- ================= STOCK LOT BIDDING ================= -->
 
                     <tnt:NavigationListItem
                         key="stockLotBidding"
                         text="{i18n>stockLotBidding}"
                         icon="sap-icon://bbyd-dashboard"
                         selectable="false"
+                        visible="{=${authorizationModel>/permissions/canViewStockLotDashboard}
+                        ||${authorizationModel>/permissions/canViewStockBidReport}}"
                     >
                         <tnt:NavigationListItem
                             key="RouteStockLotDashboard"
                             text="{i18n>creation}"
+                            visible="{authorizationModel>/permissions/canViewStockLotDashboard}"
                         />
 
                         <tnt:NavigationListItem
                             key="RouteStockBidReport"
                             text="{i18n>bidReport}"
+                            visible="{authorizationModel>/permissions/canViewStockBidReport}"
                         />
                     </tnt:NavigationListItem>
                 </tnt:NavigationList>
