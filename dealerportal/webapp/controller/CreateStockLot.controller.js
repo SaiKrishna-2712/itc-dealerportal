@@ -23,48 +23,82 @@ sap.ui.define([
             this.getView().setModel(new sap.ui.model.json.JSONModel({
                 startDate: new Date(),
                 plants: [],
-                stockTypes: [
-                    { key: "RB_ZPUC", text: "Prime items excess qty (ZPUC)" }
-                ],
+                stockTypes: [],
                 dealers: [],
                 selectedDealers: []
             }), "ui");
 
             this._loadPlants();
             this._loadDealers();
+            this._loadStockTypes();
         },
         _loadPlants: function () {
-            var that = this;
+            var oUiModel = this.getView().getModel("ui");
             var oDataModel = this.getOwnerComponent().getModel("customerOdataModel");
-            // var oUiModel = this.getView().getModel("ui");
-            var sUrl= "/Plants";
 
-            oDataModel.read(sUrl, {
+            oDataModel.read("/PlantSet", {
                 success: function (oData) {
-
-                    console.log(oData);
-                  
+                    console.log("PlantSet", oData.results);
+                    var aPlants = (oData.results || []).map(function (oPlant) {
+                        return {
+                            key: oPlant.plant,
+                            text: oPlant.plant + " - " + oPlant.plantName
+                        };
+                    });
+                    oUiModel.setProperty("/plants", aPlants);
                 },
-                error: function (oError) {
-                    MessageToast.show("Unable to load dashboard data");
+                error: function () {
+                    MessageToast.show("Unable to load plants");
                 }
             });
         },
 
         _loadDealers: function () {
-            var that = this;
+            var oUiModel = this.getView().getModel("ui");
             var oDataModel = this.getOwnerComponent().getModel("customerOdataModel");
-            // var oUiModel = this.getView().getModel("ui");
-            var sUrl= "/Customers";
 
-            oDataModel.read(sUrl, {
+            oDataModel.read("/CustomerSet", {
                 success: function (oData) {
-
-                    console.log(oData);
-                  
+                    console.log("CustomerSet", oData.results);
+                    // keep only the two fields the API expects in invitedDealers (drops __metadata)
+                    oUiModel.setProperty("/dealers", (oData.results || []).map(function (oCust) {
+                        return { customerId: oCust.customerId, customerName: oCust.customerName };
+                    }));
                 },
-                error: function (oError) {
-                    MessageToast.show("Unable to load dashboard data");
+                error: function () {
+                    MessageToast.show("Unable to load dealers");
+                }
+            });
+        },
+
+        _loadStockTypes: function () {
+            var oUiModel = this.getView().getModel("ui");
+            var oDataModel = this.getOwnerComponent().getModel("stockLotOdataModel");
+
+            oDataModel.read("/StockLotTypes", {
+                success: function (oData) {
+                    oUiModel.setProperty("/stockTypes", (oData.results || []).map(function (oType) {
+                        return { key: oType.code, text: oType.name };
+                    }));
+                },
+                error: function () {
+                    MessageToast.show("Unable to load stock types");
+                }
+            });
+        },
+
+        _loadStockTypes: function () {
+            var oUiModel = this.getView().getModel("ui");
+            var oDataModel = this.getOwnerComponent().getModel("stockLotOdataModel");
+
+            oDataModel.read("/StockLotTypes", {
+                success: function (oData) {
+                    oUiModel.setProperty("/stockTypes", (oData.results || []).map(function (oType) {
+                        return { key: oType.code, text: oType.name };
+                    }));
+                },
+                error: function () {
+                    MessageToast.show("Unable to load stock types");
                 }
             });
         },
@@ -117,125 +151,68 @@ sap.ui.define([
             });
         },
 
+        _readFileAsBase64: function (oFile) {
+            return new Promise(function (resolve, reject) {
+                var oReader = new FileReader();
+                oReader.onload = function () {
+                    resolve(oReader.result.split(",")[1]);
+                };
+                oReader.onerror = reject;
+                oReader.readAsDataURL(oFile);
+            });
+        },
+
         _submitForBidding: function () {
             var oView = this.getView();
             var oForm = oView.getModel("form");
             var oUi = oView.getModel("ui");
+            var oModel = this.getOwnerComponent().getModel("stockLotOdataModel");
 
             var aSelectedKeys = oUi.getProperty("/selectedDealers");
             var aInvitedDealers = oUi.getProperty("/dealers").filter(function (d) {
                 return aSelectedKeys.indexOf(d.customerId) !== -1;
             });
 
-            var oFields = {
-                file: this._oFile,
-                stockType: oForm.getProperty("/stockType"),
-                invitedDealers: aInvitedDealers, // auto JSON.stringify'd by doFormDataAjax
-                plant: oForm.getProperty("/plant"),
-                startDateTime: (oUi.getProperty("/startDate") || new Date()).toISOString(),
-                validityEndDateTime: oView.byId("endDP").getDateValue().toISOString()
-            };
-
             BusyIndicator.show(0);
-            this.doFormDataAjax(
-                "pspd_routing/api/stock-lot/uploadExcel",
-                "POST",
-                oFields,
-                function (oData) {
-                    BusyIndicator.hide();
-                    // TODO: confirm the real response field that holds the lot number
-                    var sLotNo = oData && (oData.referenceNo || oData.lotNumber || oData.lotId || oData.lotNo);
-                    var sMsg = sLotNo
-                        ? "Your Lot/Reference number " + sLotNo + " has been successfully created."
-                        : "Your stock lot has been successfully created.";
 
-                    this._resetForm();
-                    // _resetForm clears the bound start date; restore it for the next lot
-                    oUi.setProperty("/startDate", new Date());
-                    oUi.setProperty("/selectedDealers", []);
+            this._readFileAsBase64(this._oFile).then(function (sBase64) {
+                var oPayload = {
+                    fileName: this._oFile.name,
+                    file: sBase64,
+                    stockType: oForm.getProperty("/stockType"),
+                    plant: oForm.getProperty("/plant"),
+                    invitedDealers: aInvitedDealers,
+                    startDateTime: (oUi.getProperty("/startDate") || new Date()).toISOString(),
+                    validityEndDateTime: oView.byId("endDP").getDateValue().toISOString()
+                };
 
-                    this.getOwnerComponent().getRouter().navTo("RouteStockLotDashboard");
-                    MessageToast.show(sMsg, { duration: 4000, width: "30em" });
-                }.bind(this),
-                function (oXhr) {
-                    BusyIndicator.hide();
-                    MessageBox.error("Submission failed: " + this._getErrorMessage(oXhr));
-                }.bind(this)
-            );
+                oModel.create("/uploadStockLot", oPayload, {
+                    success: function (oData) {
+                        BusyIndicator.hide();
+                        var oRes = (oData && oData.uploadStockLot) || oData || {};
+                        var sLotNo = oRes.referenceNo || oRes.lotNumber || oRes.lotId || oRes.lotNo;
+                        var sMsg = sLotNo
+                            ? "Your Lot/Reference number " + sLotNo + " has been successfully created."
+                            : "Your stock lot has been successfully created.";
+
+                        this._resetForm();
+                        oUi.setProperty("/startDate", new Date());
+                        oUi.setProperty("/selectedDealers", []);
+
+                        this.getOwnerComponent().getRouter().navTo("RouteStockLotDashboard");
+                        MessageToast.show(sMsg, { duration: 4000, width: "30em" });
+                    }.bind(this),
+                    error: function (oXhr) {
+                        BusyIndicator.hide();
+                        MessageBox.error("Submission failed: " + this._getErrorMessage(oXhr));
+                    }.bind(this)
+                });
+            }.bind(this)).catch(function () {
+                BusyIndicator.hide();
+                MessageBox.error("Unable to read the selected file");
+            });
         },
 
-        // onUploadPress: function () {
-        //     var oView = this.getView();
-        //     var oFormModel = oView.getModel("form");
-
-        //     // ---- Validation ----
-        //     if (!this._oFile) {
-        //         MessageToast.show("Please select an Excel file first");
-        //         return;
-        //     }
-
-        //     var oStartDP = oView.byId("startDP");
-        //     var oEndDP = oView.byId("endDP");
-
-        //     if (!oStartDP.getDateValue() || !oEndDP.getDateValue()) {
-        //         MessageToast.show("Please select start and validity end dates");
-        //         return;
-        //     }
-
-        //     var oFields = {
-        //         file: this._oFile,
-        //         stockType: oFormModel.getProperty("/stockType"),
-        //         invitedDealers: oFormModel.getProperty("/invitedDealers"),
-        //         plant: oFormModel.getProperty("/plant"),
-        //         startDateTime: this._toUtcMidnightISO(oStartDP.getDateValue()),
-        //         validityEndDateTime: this._toUtcMidnightISO(oEndDP.getDateValue())
-        //     };
-
-        //     // ---- Call API ----
-        //     this.doFormDataAjax(
-        //         "api/stock-lot/uploadExcel",
-        //         "POST",
-        //         oFields,
-        //         function (oData) {
-        //             BusyIndicator.hide();
-        //             MessageToast.show("Upload successful");
-        //             this._resetForm();
-        //         }.bind(this),
-        //         function (oXhr) {
-        //             BusyIndicator.hide();
-        //             MessageBox.error("Upload failed: " + this._getErrorMessage(oXhr));
-        //         }.bind(this)
-        //     );
-        // },
-
-        onUploadPress: function () {
-            if (!this._oFile) {
-                MessageToast.show("Please select an Excel file first");
-                return;
-            }
-            
-            var oFields = {
-                file: this._oFile,
-                stockType: "RB_ZPUC",
-                invitedDealers: [{ customerId: "1", customerName: "ABC" }], // auto JSON.stringify'd
-                plant: "2000",
-                startDateTime: "2026-12-09T00:00:00.000Z",
-                validityEndDateTime: "2026-12-30T00:00:00.000Z"
-            };
-
-            this.doFormDataAjax(
-                "pspd_routing/api/stock-lot/uploadExcel",
-                "POST",
-                oFields,
-                function (oData) {
-                    MessageToast.show("Upload successful");
-                    this._resetForm();
-                }.bind(this),
-                function (oXhr) {
-                    MessageBox.error("Upload failed: " + this._getErrorMessage(oXhr));
-                }.bind(this)
-            );
-        },
 
         _toUtcMidnightISO: function (oDate) {
             return new Date(Date.UTC(

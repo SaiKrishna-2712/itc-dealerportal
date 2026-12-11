@@ -28,7 +28,7 @@
         }
       },
       "customerlookupService": {
-        "uri": "/pspd_routing/odata/v2/customer/",
+        "uri": "/pspd_routing/odata/v2/zdealer-portal-srv/",
         "type": "OData",
         "settings": {
           "odataVersion": "2.0"
