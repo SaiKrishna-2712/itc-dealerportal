@@ -12,8 +12,8 @@
                 <OverflowToolbar class="dpSalesTitle">
                     <Title text="{i18n>salesOrderManagementTitle}" titleStyle="H5"/>
                     <ToolbarSpacer/>
-                    <Button text="{i18n>orderEnquiry}" icon="sap-icon://add" press=".onOrderEnquiry"/>
-                    <Button text="{i18n>salesOrder}" icon="sap-icon://add" type="Emphasized" press=".onCreateSalesOrder"/>
+                    <Button text="{i18n>orderEnquiry}" icon="sap-icon://add" type="Emphasized" press=".onOrderEnquiry" visible="{authorizationModel>/permissions/canCreateSalesOrder}"/>
+                    <Button text="{i18n>salesOrder}" icon="sap-icon://add" type="Emphasized" press=".onCreateSalesOrder" visible="{authorizationModel>/permissions/canCreateSalesOrder}"/>
                 </OverflowToolbar>
 
                 <IconTabBar id="salesOrdersTabs" expandable="false" applyContentPadding="false" selectedKey="allOrders">

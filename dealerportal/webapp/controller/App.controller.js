@@ -186,7 +186,7 @@ sap.ui.define([
                         canViewHome: false,
 
                         canViewSalesOrder: false,
-                        canViewOrderEnquiry: false,
+                        canCreateOrderEnquiry: false,
                         canCreateSalesOrder: false,
                         canViewDispatch: false,
                         canViewDeliveryConfirmation: false,
@@ -227,9 +227,9 @@ sap.ui.define([
                         "SalesOrderAcknowledgement.Read"
                     ]),
 
-                canViewOrderEnquiry:
+                canCreateOrderEnquiry:
                     AuthorizationService.hasScope(
-                        "Order.Read"
+                        "Order.Create"
                     ),
 
                 canCreateSalesOrder:

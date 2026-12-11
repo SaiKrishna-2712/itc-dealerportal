@@ -52,7 +52,7 @@ sap.ui.define([
                     canViewClaimsOverview: false,
 
                     canViewSalesOrderManagement: false,
-                    canViewOrderEnquiry: false,
+                    canCreateOrderEnquiry: false,
                     canCreateSalesOrder: false,
                     canViewDispatch: false,
                     canViewDeliveryConfirmation: false,

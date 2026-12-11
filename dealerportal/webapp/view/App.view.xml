@@ -165,7 +165,7 @@
                     =
                     ${authorizationModel>/permissions/canViewSalesOrderManagement}
                     ||
-                    ${authorizationModel>/permissions/canViewOrderEnquiry}
+                    ${authorizationModel>/permissions/canCreateOrderEnquiry}
                     ||
                     ${authorizationModel>/permissions/canCreateSalesOrder}
                     ||
@@ -183,7 +183,7 @@
                         <tnt:NavigationListItem
                             key="RouteOrderEnquiry"
                             text="{i18n>createOrderEnquiry}"
-                            visible="{authorizationModel>/permissions/canViewOrderEnquiry}"
+                            visible="{authorizationModel>/permissions/canCreateOrderEnquiry}"
                         />
 
                         <tnt:NavigationListItem
