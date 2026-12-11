@@ -1,15 +1,8 @@
 {
   "data": [
-    { "key": "totalBiddings",  "label": "Total Biddings",   "value": 48, "tone": "total" },
-    { "key": "openForBidding", "label": "Open for Bidding", "value": 6,  "tone": "open" },
-    { "key": "completed",      "label": "Completed",        "value": 40, "tone": "done" },
-    { "key": "soCreated",      "label": "SO Created",       "value": 40, "tone": "so" }
-  ],
-  "lots": [
-    { "lotNo": "2P20250912",   "uploadedOn": "12 Nov 2026", "biddingStart": "12 Nov 2026, 10:00 AM", "biddingEnd": "13 Nov 2026, 06:00 PM", "invitedDealers": 20, "bidsReceived": 16, "status": "Submitted" },
-    { "lotNo": "SL-2026-0048", "uploadedOn": "12 Nov 2026", "biddingStart": "12 Nov 2026, 10:00 AM", "biddingEnd": "13 Nov 2026, 06:00 PM", "invitedDealers": 20, "bidsReceived": 16, "status": "Closed" },
-    { "lotNo": "SL-2026-0047", "uploadedOn": "12 Nov 2026", "biddingStart": "12 Nov 2026, 10:00 AM", "biddingEnd": "13 Nov 2026, 06:00 PM", "invitedDealers": 20, "bidsReceived": 16, "status": "Under Evaluation" },
-    { "lotNo": "SL-2026-0046", "uploadedOn": "12 Nov 2026", "biddingStart": "12 Nov 2026, 10:00 AM", "biddingEnd": "13 Nov 2026, 06:00 PM", "invitedDealers": 20, "bidsReceived": 16, "status": "SO Created" },
-    { "lotNo": "SL-2026-0045", "uploadedOn": "12 Nov 2026", "biddingStart": "12 Nov 2026, 10:00 AM", "biddingEnd": "13 Nov 2026, 06:00 PM", "invitedDealers": 20, "bidsReceived": 16, "status": "Completed" }
+    { "label": "Applications Recieved", "value": 48, "tone": "open" },
+    { "label": "Under Review",          "value": 40, "tone": "ack" },
+    { "label": "Approved / Won",        "value": 40, "tone": "dispatch" },
+    { "label": "Not Approved",          "value": 6,  "tone": "done" }
   ]
 }
