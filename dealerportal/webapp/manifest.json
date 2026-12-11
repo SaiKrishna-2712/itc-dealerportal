@@ -251,12 +251,17 @@
             "TargetCreateStockLot"
           ]
         },
-                {
+        {
           "name": "RouteStockBidReport",
           "pattern": "stockbidreport",
           "target": [
             "TargetStockBidReport"
           ]
+        },
+        {
+          "pattern": "not-authorized",
+          "name": "RouteNotAuthorized",
+          "target": "TargetNotAuthorized"
         }
       ],
       "targets": {
@@ -335,6 +340,10 @@
         "TargetStockBidReport": {
           "id": "idStockBidReportPage",
           "name": "StockBidReport"
+        },
+        "TargetNotAuthorized": {
+          "id": "idNotAuthorizedPage",
+          "name": "NotAuthorized"
         }
       }
     },

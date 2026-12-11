@@ -1,4 +1,3 @@
-
 specVersion: '4.0'
 metadata:
   name: com.itc.dealerportal
@@ -9,6 +8,18 @@ server:
     - name: ui5-tooling-modules-middleware
       afterMiddleware: compression
 
+    - name: ui5-middleware-simpleproxy
+      afterMiddleware: compression
+      mountPath: /pspd_routing
+      configuration:
+        baseUri: "https://pspd-dev-development-itc-dealer-portal.cfapps.in30.hana.ondemand.com"
+        httpHeaders:
+          Authorization: "Bearer eyJqa3UiOiJodHRwczovL3BzcGQtZGV2LTN0ZTdpeWFuLmF1dGhlbnRpY2F0aW9uLmluMzAuaGFuYS5vbmRlbWFuZC5jb20vdG9rZW5fa2V5cyIsImtpZCI6ImRlZmF1bHQtand0LWtleS00MGJiYWQ3MmZmIiwidHlwIjoiSldUIiwiYWxnIjoiUlMyNTYifQ.eyJzdWIiOiJzYi1jb20taXRjLWRlYWxlcnBvcnRhbC1hdXRoLXNlcnZpY2UhdDUxMTk1IiwiaXNzIjoiaHR0cHM6Ly9wc3BkLWRldi0zdGU3aXlhbi5hdXRoZW50aWNhdGlvbi5pbjMwLmhhbmEub25kZW1hbmQuY29tL29hdXRoL3Rva2VuIiwiYXV0aG9yaXRpZXMiOlsidWFhLnJlc291cmNlIl0sImNsaWVudF9pZCI6InNiLWNvbS1pdGMtZGVhbGVycG9ydGFsLWF1dGgtc2VydmljZSF0NTExOTUiLCJhdWQiOlsidWFhIiwic2ItY29tLWl0Yy1kZWFsZXJwb3J0YWwtYXV0aC1zZXJ2aWNlIXQ1MTE5NSJdLCJleHRfYXR0ciI6eyJlbmhhbmNlciI6IlhTVUFBIiwic3ViYWNjb3VudGlkIjoiYjlkZDViOWYtNTNjZC00NzE1LWI5YWYtYTVhMWY3ZmVmY2FjIiwiemRuIjoicHNwZC1kZXYtM3RlN2l5YW4ifSwiemlkIjoiYjlkZDViOWYtNTNjZC00NzE1LWI5YWYtYTVhMWY3ZmVmY2FjIiwiZ3JhbnRfdHlwZSI6ImNsaWVudF9jcmVkZW50aWFscyIsImF6cCI6InNiLWNvbS1pdGMtZGVhbGVycG9ydGFsLWF1dGgtc2VydmljZSF0NTExOTUiLCJzY29wZSI6WyJ1YWEucmVzb3VyY2UiXSwiZXhwIjoxNzk3MDA0NjQ4LCJpYXQiOjE3OTY5NjE0NDgsImp0aSI6IjJhMDdhYjIwN2JlZjQyNTdiMjc2MDcwYzk1ZDFhZDFlIiwicmV2X3NpZyI6IjYyYzg5OTA2IiwiY2lkIjoic2ItY29tLWl0Yy1kZWFsZXJwb3J0YWwtYXV0aC1zZXJ2aWNlIXQ1MTE5NSJ9.hX4DrgtcYWXewZhSI-_2IIkhNq4k0i2TXw4XZuUXGPlMwLHJHyrdsKqATRX-JQJ2OQJeLNQT8eUBJ2OIbQaXclLDgxXOEpfKm4twjGSiQIZHdt0ghQD5ysJ0jLiINUtAtJv3CAS-pw1bHir0HDnDOIuDjMtBhsO4_yYfQNUEWOdMt99j2gDe0J8yciV2xeaKTpEp0csUfOqbCMUew8r22sPMH1ETzqO5H8aHTrKl179PLBLP7kS2X92epfAaLA5V-v_xPWwe_85I_s8tmy0bkM-kr_ZnXqp3jVl6q9hTqGeL3r7y6iixr2slGRgV6TmBCam3Ttz_7jNdvoOffMI4jw"
+
+    - name: mock-userapi
+      afterMiddleware: compression
+      mountPath: /user-api/currentUser
+
     - name: fiori-tools-proxy
       afterMiddleware: compression
       configuration:
@@ -18,7 +29,6 @@ server:
             - /resources
             - /test-resources
           url: https://ui5.sap.com
-
         backend:
           - path: /finance
             url: https://incture-cherrywork-dev-cw-itc-dev-itc-dealer-portal.cfapps.eu10-004.hana.ondemand.com
@@ -46,3 +56,11 @@ builder:
     - name: ui5-tooling-modules-task
       afterTask: replaceVersion
 
+---
+specVersion: '4.0'
+kind: extension
+type: server-middleware
+metadata:
+  name: mock-userapi
+middleware:
+  path: lib/mockUserApi.cjs
