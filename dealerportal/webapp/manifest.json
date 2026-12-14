@@ -64,7 +64,8 @@
         "sap.ui.layout": {},
         "sap.ui.comp": {},
         "sap.ui.table": {},
-        "sap.viz": {}
+        "sap.viz": {},
+        "sap.ui.export": {}
       }
     },
     "contentDensities": {
@@ -121,8 +122,7 @@
         "type": "View",
         "viewType": "XML",
         "path": "com.itc.dealerportal.view",
-        "async": true,
-        "viewPath": "com.itc.dealerportal.view"
+        "async": true
       },
       "routes": [
         {
@@ -339,7 +339,7 @@
         },
         "TargetStockBidReport": {
           "id": "idStockBidReportPage",
-          "name": "StockBidReport"
+          "name": "BidReport"
         },
         "TargetNotAuthorized": {
           "id": "idNotAuthorizedPage",

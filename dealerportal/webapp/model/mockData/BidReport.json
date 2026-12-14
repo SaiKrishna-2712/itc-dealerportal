@@ -1,0 +1,37 @@
+{
+  "statuses": [
+    { "key": "Active", "text": "Active" },
+    { "key": "Closed", "text": "Closed" },
+    { "key": "Draft", "text": "Draft" }
+  ],
+  "customers": [
+    { "key": "Acme Paper Ltd.", "text": "Acme Paper Ltd." },
+    { "key": "Bharat Papers", "text": "Bharat Papers" },
+    { "key": "Sri Traders", "text": "Sri Traders" }
+  ],
+  "paperMachines": [
+    { "key": "PM01", "text": "PM01" },
+    { "key": "PM02", "text": "PM02" },
+    { "key": "PM03", "text": "PM03" }
+  ],
+  "results": [
+    { "customer": "60", "stockLotRefNo": "2U120260227", "oldSalesOrder": "0010643692", "oldSalesItem": "40", "oldCustomer": "600198", "oldCustomerName": "MAHALAKSHMI TRADERS", "matClassification": "Uncovered Stock", "statusOfSlotItem": "Submitted to Dealers", "plant": "2000" },
+    { "customer": "60", "stockLotRefNo": "2U120260227", "oldSalesOrder": "0010691544", "oldSalesItem": "30", "oldCustomer": "2008", "oldCustomerName": "MAHALAKSHMI TRADERS", "matClassification": "Uncovered Stock", "statusOfSlotItem": "Submitted to Dealers", "plant": "2000" },
+    { "customer": "60", "stockLotRefNo": "2U120260227", "oldSalesOrder": "0010694421", "oldSalesItem": "20", "oldCustomer": "29", "oldCustomerName": "MITTAL PAPER AGENCY", "matClassification": "Uncovered Stock", "statusOfSlotItem": "Submitted to Dealers", "plant": "2000" },
+    { "customer": "60", "stockLotRefNo": "2U120260227", "oldSalesOrder": "0010695528", "oldSalesItem": "30", "oldCustomer": "49", "oldCustomerName": "ROSE PAPERS", "matClassification": "Uncovered Stock", "statusOfSlotItem": "Submitted to Dealers", "plant": "2000" },
+    { "customer": "60", "stockLotRefNo": "2U120260227", "oldSalesOrder": "0010698688", "oldSalesItem": "20", "oldCustomer": "29", "oldCustomerName": "MITTAL PAPER AGENCY", "matClassification": "Uncovered Stock", "statusOfSlotItem": "Sales Head Approved", "plant": "2000" },
+    { "customer": "60", "stockLotRefNo": "2U120260227", "oldSalesOrder": "0010700444", "oldSalesItem": "10", "oldCustomer": "600164", "oldCustomerName": "PANDIAN AGENCIES", "matClassification": "Uncovered Stock", "statusOfSlotItem": "Sales Head Approved", "plant": "2000" },
+    { "customer": "60", "stockLotRefNo": "2U120260227", "oldSalesOrder": "0010702062", "oldSalesItem": "20", "oldCustomer": "49", "oldCustomerName": "ROSE PAPERS", "matClassification": "Uncovered Stock", "statusOfSlotItem": "Sales Head Approved", "plant": "2000" },
+    { "customer": "60", "stockLotRefNo": "2U120260227", "oldSalesOrder": "0010702579", "oldSalesItem": "40", "oldCustomer": "29", "oldCustomerName": "MITTAL PAPER AGENCY", "matClassification": "Uncovered Stock", "statusOfSlotItem": "Submitted to Dealers", "plant": "2000" },
+    { "customer": "60", "stockLotRefNo": "2U120260227", "oldSalesOrder": "0010708484", "oldSalesItem": "10", "oldCustomer": "78", "oldCustomerName": "Shri Lakshmi Paper", "matClassification": "Uncovered Stock", "statusOfSlotItem": "Sales Head Approved", "plant": "2000" },
+    { "customer": "60", "stockLotRefNo": "2U120260227", "oldSalesOrder": "0010724887", "oldSalesItem": "20", "oldCustomer": "20", "oldCustomerName": "SRI DURGA PAPERS", "matClassification": "Uncovered Stock", "statusOfSlotItem": "Sales Head Approved", "plant": "2000" },
+    { "customer": "60", "stockLotRefNo": "2U120260227", "oldSalesOrder": "0010725789", "oldSalesItem": "30", "oldCustomer": "40", "oldCustomerName": "MYSORE PAPER MART", "matClassification": "Uncovered Stock", "statusOfSlotItem": "Submitted to Dealers", "plant": "2000" },
+    { "customer": "60", "stockLotRefNo": "2U120260227", "oldSalesOrder": "0010727114", "oldSalesItem": "110", "oldCustomer": "20", "oldCustomerName": "SRI DURGA PAPERS", "matClassification": "Uncovered Stock", "statusOfSlotItem": "Sales Head Approved", "plant": "2000" },
+    { "customer": "60", "stockLotRefNo": "2U120260227", "oldSalesOrder": "0010735094", "oldSalesItem": "50", "oldCustomer": "78", "oldCustomerName": "Shri Lakshmi Paper", "matClassification": "Uncovered Stock", "statusOfSlotItem": "Sales Head Approved", "plant": "2000" },
+    { "customer": "60", "stockLotRefNo": "2U120260227", "oldSalesOrder": "0010741296", "oldSalesItem": "10", "oldCustomer": "600198", "oldCustomerName": "MAHALAKSHMI TRADERS", "matClassification": "Uncovered Stock", "statusOfSlotItem": "Submitted to Dealers", "plant": "2000" },
+    { "customer": "60", "stockLotRefNo": "2U120260227", "oldSalesOrder": "0010743117", "oldSalesItem": "10", "oldCustomer": "600163", "oldCustomerName": "PANDIAN AGENCIES", "matClassification": "Uncovered Stock", "statusOfSlotItem": "Sales Head Approved", "plant": "2000" },
+    { "customer": "60", "stockLotRefNo": "2U120260227", "oldSalesOrder": "0010743657", "oldSalesItem": "30", "oldCustomer": "600220", "oldCustomerName": "KAVYA PAPERS", "matClassification": "Uncovered Stock", "statusOfSlotItem": "Submitted to Dealers", "plant": "2000" },
+    { "customer": "60", "stockLotRefNo": "2U120260227", "oldSalesOrder": "0010744195", "oldSalesItem": "30", "oldCustomer": "600209", "oldCustomerName": "PARKSIDE PAPERS", "matClassification": "Uncovered Stock", "statusOfSlotItem": "Sales Head Approved", "plant": "2000" },
+    { "customer": "60", "stockLotRefNo": "2U120260227", "oldSalesOrder": "0010749117", "oldSalesItem": "20", "oldCustomer": "610246", "oldCustomerName": "ELLIOT PAPERS", "matClassification": "Uncovered Stock", "statusOfSlotItem": "Submitted to Dealers", "plant": "2000" }
+  ]
+}

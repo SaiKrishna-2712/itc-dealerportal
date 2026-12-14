@@ -2273,3 +2273,7 @@
 .dpStatusBadge .sapMObjStatusText { white-space: nowrap; }
 .dpStockLotCard { min-height: 60vh; }
 .dpStockLotRow, .dpStockLotRow > td { height: 3.5rem; }
+
+.bidReportTable {
+    min-width: 1200px;
+}
