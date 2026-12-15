@@ -30,6 +30,13 @@ sap.ui.define([], () => {
       return Number(vValue).toLocaleString("en-IN", { maximumFractionDigits: 2 });
     },
 
+    rupeeIN(vValue) {
+      const sValue = vValue === null || vValue === undefined || vValue === ""
+        ? ""
+        : Number(vValue).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+      return sValue ? "₹" + sValue : "";
+    },
+
     statusState(sStatus) {
       return {
         Approved: "Success",

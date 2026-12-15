@@ -19,6 +19,27 @@
       "dealerApi": {
         "uri": "/finance",
         "type": "JSON"
+      },
+      "stockLotService": {
+        "uri": "/pspd_routing/odata/v2/stock-lot/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "2.0"
+        }
+      },
+      "customerlookupService": {
+        "uri": "/pspd_routing/odata/v2/zdealer-portal-srv/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "2.0"
+        }
+      },
+      "paymentFinanceService": {
+        "uri": "/pspd_routing/odata/v2/finance/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "2.0"
+        }
       }
     }
   },
@@ -61,6 +82,30 @@
         "type": "sap.ui.model.resource.ResourceModel",
         "settings": {
           "bundleName": "com.itc.dealerportal.i18n.i18n"
+        }
+      },
+      "stockLotOdataModel": {
+        "dataSource": "stockLotService",
+        "type": "sap.ui.model.odata.v2.ODataModel",
+        "preload": true,
+        "settings": {
+          "useBatch": true
+        }
+      },
+      "customerOdataModel": {
+        "dataSource": "customerlookupService",
+        "type": "sap.ui.model.odata.v2.ODataModel",
+        "preload": true,
+        "settings": {
+          "useBatch": true
+        }
+      },
+      "paymentFinanceOdataModel": {
+        "dataSource": "paymentFinanceService",
+        "type": "sap.ui.model.odata.v2.ODataModel",
+        "preload": true,
+        "settings": {
+          "useBatch": true
         }
       },
       "mAppViewModel": {
@@ -139,6 +184,102 @@
           "target": [
             "TargetPaymentCreate"
           ]
+        },
+        {
+          "name": "RouteSalesOrderManagement",
+          "pattern": "sales/orders",
+          "target": [
+            "TargetSalesOrderManagement"
+          ]
+        },
+        {
+          "name": "RouteSalesOrderDetails",
+          "pattern": "sales/orders/{orderId}",
+          "target": [
+            "TargetSalesOrderDetails"
+          ]
+        },
+        {
+          "name": "RouteOrderEnquiry",
+          "pattern": "order-enquiry",
+          "target": [
+            "TargetOrderEnquiry"
+          ]
+        },
+        {
+          "name": "RouteCreateSalesOrder",
+          "pattern": "sales-order/create",
+          "target": [
+            "TargetCreateSalesOrder"
+          ]
+        },
+        {
+          "name": "RouteDispatch",
+          "pattern": "dispatch",
+          "target": [
+            "TargetDispatch"
+          ]
+        },
+        {
+          "name": "RouteDeliveryConfirmation",
+          "pattern": "delivery-confirmation",
+          "target": [
+            "TargetDeliveryConfirmation"
+          ]
+        },
+        {
+          "name": "RouteDealerFGStock",
+          "pattern": "dealer-fg-stock",
+          "target": [
+            "TargetDealerFGStock"
+          ]
+        },
+        {
+          "name": "RouteInvoiceDnCn",
+          "pattern": "invoice-dn-cn",
+          "target": [
+            "TargetInvoiceDnCn"
+          ]
+        },
+        {
+          "name": "RouteTestCertificate",
+          "pattern": "test-certificate",
+          "target": [
+            "TargetTestCertificate"
+          ]
+        },
+        {
+          "name": "RouteComplaintStatus",
+          "pattern": "complaint-status",
+          "target": [
+            "TargetComplaintStatus"
+          ]
+        },
+        {
+          "name": "RouteStockLotDashboard",
+          "pattern": "stocklotdashboard",
+          "target": [
+            "TargetStockLotDashboard"
+          ]
+        },
+        {
+          "name": "RouteCreateStockLot",
+          "pattern": "createstocklot",
+          "target": [
+            "TargetCreateStockLot"
+          ]
+        },
+        {
+          "name": "RouteStockBidReport",
+          "pattern": "stockbidreport",
+          "target": [
+            "TargetStockBidReport"
+          ]
+        },
+        {
+          "pattern": "not-authorized",
+          "name": "RouteNotAuthorized",
+          "target": "TargetNotAuthorized"
         }
       ],
       "targets": {
@@ -169,6 +310,62 @@
         "TargetPaymentCreate": {
           "id": "idPaymentCreatePage",
           "name": "PaymentCreate"
+        },
+        "TargetSalesOrderManagement": {
+          "id": "idSalesOrderManagementPage",
+          "name": "SalesOrderManagement"
+        },
+        "TargetSalesOrderDetails": {
+          "id": "idSalesOrderDetailsPage",
+          "name": "SalesOrderDetails"
+        },
+        "TargetOrderEnquiry": {
+          "id": "idOrderEnquiryPage",
+          "name": "OrderEnquiry"
+        },
+        "TargetCreateSalesOrder": {
+          "id": "idCreateSalesOrderPage",
+          "name": "CreateSalesOrder"
+        },
+        "TargetDispatch": {
+          "id": "idDispatchPage",
+          "name": "Dispatch"
+        },
+        "TargetDeliveryConfirmation": {
+          "id": "idDeliveryConfirmationPage",
+          "name": "DeliveryConfirmation"
+        },
+        "TargetDealerFGStock": {
+          "id": "idDealerFGStockPage",
+          "name": "DealerFGStock"
+        },
+        "TargetInvoiceDnCn": {
+          "id": "idInvoiceDnCnPage",
+          "name": "InvoiceDnCn"
+        },
+        "TargetTestCertificate": {
+          "id": "idTestCertificatePage",
+          "name": "TestCertificate"
+        },
+        "TargetComplaintStatus": {
+          "id": "idComplaintStatusPage",
+          "name": "ComplaintStatus"
+        },
+        "TargetStockLotDashboard": {
+          "id": "idStockLotDashboardPage",
+          "name": "StockLotDashboard"
+        },
+        "TargetCreateStockLot": {
+          "id": "idCreateStockLotPage",
+          "name": "CreateStockLot"
+        },
+        "TargetStockBidReport": {
+          "id": "idStockBidReportPage",
+          "name": "StockBidReport"
+        },
+        "TargetNotAuthorized": {
+          "id": "idNotAuthorizedPage",
+          "name": "NotAuthorized"
         }
       }
     },
