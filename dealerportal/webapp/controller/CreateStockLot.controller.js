@@ -32,13 +32,14 @@ sap.ui.define([
             this._loadDealers();
             this._loadStockTypes();
         },
+
         _loadPlants: function () {
             var oUiModel = this.getView().getModel("ui");
             var oDataModel = this.getOwnerComponent().getModel("customerOdataModel");
 
-            oDataModel.read("/PlantSet", {
+            oDataModel.read("/Plants", {
                 success: function (oData) {
-                    console.log("PlantSet", oData.results);
+                    console.log("Plants", oData.results);
                     var aPlants = (oData.results || []).map(function (oPlant) {
                         return {
                             key: oPlant.plant,
@@ -57,9 +58,9 @@ sap.ui.define([
             var oUiModel = this.getView().getModel("ui");
             var oDataModel = this.getOwnerComponent().getModel("customerOdataModel");
 
-            oDataModel.read("/CustomerSet", {
+            oDataModel.read("/Customers", {
                 success: function (oData) {
-                    console.log("CustomerSet", oData.results);
+                    console.log("Customers", oData.results);
                     // keep only the two fields the API expects in invitedDealers (drops __metadata)
                     oUiModel.setProperty("/dealers", (oData.results || []).map(function (oCust) {
                         return { customerId: oCust.customerId, customerName: oCust.customerName };
@@ -67,22 +68,6 @@ sap.ui.define([
                 },
                 error: function () {
                     MessageToast.show("Unable to load dealers");
-                }
-            });
-        },
-
-        _loadStockTypes: function () {
-            var oUiModel = this.getView().getModel("ui");
-            var oDataModel = this.getOwnerComponent().getModel("stockLotOdataModel");
-
-            oDataModel.read("/StockLotTypes", {
-                success: function (oData) {
-                    oUiModel.setProperty("/stockTypes", (oData.results || []).map(function (oType) {
-                        return { key: oType.code, text: oType.name };
-                    }));
-                },
-                error: function () {
-                    MessageToast.show("Unable to load stock types");
                 }
             });
         },
@@ -212,7 +197,6 @@ sap.ui.define([
                 MessageBox.error("Unable to read the selected file");
             });
         },
-
 
         _toUtcMidnightISO: function (oDate) {
             return new Date(Date.UTC(

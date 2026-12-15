@@ -1,0 +1,226 @@
+<mvc:View
+    controllerName="com.itc.dealerportal.controller.StockBidOverview"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:grid="sap.ui.layout.cssgrid"
+    xmlns="sap.m"
+    displayBlock="true"
+>
+    <Page
+        id="idStockBidOverviewPage"
+        class="dpPayments"
+        showHeader="false"
+        enableScrolling="true"
+        backgroundDesign="Transparent"
+    >
+        <content>
+            <VBox class="sapUiSmallMargin">
+
+                <Title text="Bid Overview" level="H2" class="sapUiSmallMarginBottom" />
+
+                <!-- KPI tiles: 4 equal columns across the full page width -->
+                <grid:CSSGrid
+                    gridTemplateColumns="repeat(4, minmax(0, 1fr))"
+                    gridGap="1rem"
+                    class="sapUiSmallMarginBottom"
+                    items="{ovw>/dashboardKPI}"
+                >
+                    <VBox class="dpKpiTile">
+                        <customData>
+                            <core:CustomData
+                                key="tone"
+                                value="{ovw>tone}"
+                                writeToDom="true"
+                            />
+                        </customData>
+                        <Label text="{ovw>label}" design="Bold" />
+                        <Title text="{ovw>value}" titleStyle="H4" />
+                    </VBox>
+                </grid:CSSGrid>
+
+                <!-- Bids table -->
+                <Table
+                    id="idBidOverviewTable"
+                    items="{ovw>/bids}"
+                    growing="true"
+                    growingThreshold="20"
+                    sticky="ColumnHeaders,HeaderToolbar"
+                    backgroundDesign="Solid"
+                    noDataText="No data"
+                >
+                    <headerToolbar>
+                        <OverflowToolbar>
+                            <ToolbarSpacer />
+                            <SearchField
+                                width="14rem"
+                                placeholder="Search"
+                                liveChange=".onTableSearch"
+                                search=".onTableSearch"
+                            />
+                            <Button
+                                text="Export"
+                                icon="sap-icon://download"
+                                type="Transparent"
+                                press=".onExport"
+                            />
+                        </OverflowToolbar>
+                    </headerToolbar>
+
+                    <columns>
+                        <Column width="12rem">
+                            <HBox alignItems="Center">
+                                <Text text="Lot/Reference No." />
+                                <Button
+                                    icon="sap-icon://sort"
+                                    type="Transparent"
+                                    tooltip="Sort"
+                                    press=".onSortLot"
+                                />
+                            </HBox>
+                        </Column>
+                        <Column width="8rem"><Text text="Uploaded On" /></Column>
+                        <Column width="22rem"><Text text="Bidding Period" /></Column>
+                        <Column width="8rem"><Text text="Invited Dealers" /></Column>
+                        <Column width="8rem"><Text text="Bids Received" /></Column>
+                        <Column width="11rem"><Text text="Status" /></Column>
+                        <Column hAlign="Center" width="5rem"><Text text="Action" /></Column>
+                    </columns>
+
+                    <items>
+                        <ColumnListItem>
+                            <cells>
+                                <Link text="{ovw>lotRefNo}" press=".onLotPress" />
+                                <Text text="{ovw>uploadedOn}" />
+                                <Text text="{ovw>biddingPeriod}" />
+                                <Text text="{ovw>invitedDealers}" />
+                                <Text text="{ovw>bidsReceived}" />
+                                <ObjectStatus
+                                    class="bidStatusNoWrap"
+                                    text="{ovw>status}"
+                                    inverted="true"
+                                    state="{path: 'ovw>status', formatter: '.formatStatusState'}"
+                                />
+                                <Button
+                                    icon="sap-icon://overflow"
+                                    type="Transparent"
+                                    tooltip="Actions"
+                                    press=".onRowAction"
+                                />
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+
+            </VBox>
+        </content>
+
+        <dependents>
+            <!-- Stocks popup -->
+            <Dialog
+                id="idStocksDialog"
+                contentWidth="62rem"
+                contentHeight="26rem"
+                resizable="true"
+                draggable="true"
+            >
+                <customHeader>
+                    <Toolbar>
+                        <Title text="Stocks" level="H4" />
+                        <ToolbarSpacer />
+                        <Button
+                            icon="sap-icon://decline"
+                            type="Transparent"
+                            tooltip="Close"
+                            press=".onCloseStocksDialog"
+                        />
+                    </Toolbar>
+                </customHeader>
+
+                <content>
+                    <VBox class="sapUiSmallMargin">
+
+                        <!-- Lot summary -->
+                        <HBox class="bidStocksSummary" wrap="NoWrap" alignItems="Center">
+                            <VBox class="bidStocksSummaryItem">
+                                <Label text="Lot / Reference Number" />
+                                <Text text="{ovw>lotRefNo}" />
+                            </VBox>
+                            <VBox class="bidStocksSummaryItem">
+                                <Label text="Stock Type" />
+                                <Text text="{ovw>stockType}" />
+                            </VBox>
+                            <VBox class="bidStocksSummaryItem bidStocksSummaryWide">
+                                <Label text="Bidding Period" />
+                                <Text text="{ovw>biddingPeriod}" />
+                            </VBox>
+                            <VBox class="bidStocksSummaryItem">
+                                <Label text="Invite Dealers" />
+                                <Text text="{ovw>invitedDealers}" />
+                            </VBox>
+                            <VBox class="bidStocksSummaryItem">
+                                <Label text="Bids Received" />
+                                <Text text="{= ${ovw>bidsReceived} || '-' }" />
+                            </VBox>
+                            <VBox class="bidStocksSummaryItem">
+                                <ObjectStatus
+                                    class="bidStatusNoWrap"
+                                    text="{ovw>stockStatus}"
+                                    inverted="true"
+                                    state="Error"
+                                />
+                            </VBox>
+                        </HBox>
+
+                        <!-- Stock lines -->
+                        <ScrollContainer
+                            horizontal="true"
+                            vertical="true"
+                            height="16rem"
+                            class="sapUiSmallMarginTop"
+                        >
+                            <Table
+                                items="{ovw>stocks}"
+                                noDataText="No stocks"
+                                backgroundDesign="Transparent"
+                            >
+                                <columns>
+                                    <Column width="9rem"><Text text="Stock Lot Ref" /></Column>
+                                    <Column width="8rem"><Text text="Paper Machine" /></Column>
+                                    <Column width="9rem"><Text text="Material Code" /></Column>
+                                    <Column width="12rem"><Text text="Material Description" /></Column>
+                                    <Column width="7rem"><Text text="Packing Type" /></Column>
+                                    <Column width="5rem"><Text text="GSM" /></Column>
+                                    <Column width="6rem"><Text text="Width (CM)" /></Column>
+                                    <Column width="6rem"><Text text="Length (CM)" /></Column>
+                                    <Column width="6rem"><Text text="Roll OD (cm)" /></Column>
+                                    <Column width="5rem"><Text text="Core" /></Column>
+                                    <Column width="5rem"><Text text="Age" /></Column>
+                                    <Column width="6rem"><Text text="Net Weight" /></Column>
+                                </columns>
+                                <items>
+                                    <ColumnListItem>
+                                        <cells>
+                                            <Text text="{ovw>stockLotRef}" />
+                                            <Text text="{ovw>paperMachine}" />
+                                            <Text text="{ovw>materialCode}" />
+                                            <Text text="{ovw>materialDescription}" />
+                                            <Text text="{ovw>packingType}" />
+                                            <Text text="{ovw>gsm}" />
+                                            <Text text="{ovw>width}" />
+                                            <Text text="{ovw>length}" />
+                                            <Text text="{ovw>rollOd}" />
+                                            <Text text="{ovw>core}" />
+                                            <Text text="{ovw>age}" />
+                                            <Text text="{ovw>netWeight}" />
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+                        </ScrollContainer>
+
+                    </VBox>
+                </content>
+            </Dialog>
+        </dependents>
+    </Page>
+</mvc:View>

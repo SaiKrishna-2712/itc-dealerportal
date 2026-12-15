@@ -204,6 +204,8 @@ sap.ui.define([
 
                         canViewStockLot: false,
                         canViewStockLotDashboard: false,
+                        canViewStockBidOverview: false,
+                        canViewStockBidEvaluation: false,
                         canViewStockBidReport: false
                     }
                 );
@@ -352,6 +354,16 @@ sap.ui.define([
                 canViewStockLotDashboard:
                     AuthorizationService.hasScope(
                         "StockLot.Read"
+                    ),
+
+                canViewStockBidOverview:
+                    AuthorizationService.hasScope(
+                        "StockLot.Read"
+                    ),
+
+                canViewStockBidEvaluation:
+                    AuthorizationService.hasScope(
+                        "StockLot.Bid"
                     ),
 
                 canViewStockBidReport:

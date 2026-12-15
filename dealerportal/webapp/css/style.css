@@ -2277,3 +2277,56 @@
 .bidReportTable {
     min-width: 1200px;
 }
+
+.bidKpiTile {
+    min-width: 11rem;
+    padding: 0.75rem 1rem;
+    margin-right: 1rem;
+    margin-bottom: 0.5rem;
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+.bidKpiBlue { background: #dff1fb; }
+.bidKpiPurple { background: #e9e3fb; }
+.bidKpiGreen { background: #dcf5e8; }
+.bidKpiOrange { background: #fdf0e1; }
+.bidKpiTitle {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding-bottom: 0.5rem;
+}
+.bidKpiValue {
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.bidStatusNoWrap .sapMObjStatusText {
+    white-space: nowrap;
+}
+.bidStocksSummary {
+    border: 1px solid #d9d9d9;
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+}
+.bidStocksSummaryItem {
+    flex-shrink: 0;
+    min-width: 6rem;
+    margin-right: 1.5rem;
+}
+.bidStocksSummaryWide {
+    min-width: 12rem;
+    max-width: 12rem;
+}
+
+.bidEvalFloor {
+    background-color: #fff6e0;
+}
+.bidEvalQuote {
+    background-color: #e8f8ef;
+}
+.bidEvalCard {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+}

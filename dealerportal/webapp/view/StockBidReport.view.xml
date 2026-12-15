@@ -2,18 +2,191 @@
     controllerName="com.itc.dealerportal.controller.StockBidReport"
     xmlns:mvc="sap.ui.core.mvc"
     xmlns:core="sap.ui.core"
-    xmlns:f="sap.f"
-    xmlns:grid="sap.ui.layout.cssgrid"
+    xmlns:l="sap.ui.layout"
     xmlns="sap.m"
+    displayBlock="true"
 >
     <Page
         id="idStockBidReportPage"
         class="dpPayments"
         showHeader="false"
+        enableScrolling="true"
         backgroundDesign="Transparent"
     >
         <content>
-        
+            <VBox class="sapUiSmallMargin">
+
+                <Title text="Bid Report" level="H2" class="sapUiSmallMarginBottom" />
+
+                <!-- Search Criteria -->
+                <Panel class="sapUiNoContentPadding">
+                    <headerToolbar>
+                        <Toolbar>
+                            <Title text="Search Criteria" level="H5" />
+                            <ToolbarSpacer />
+                            <Link
+                                text="{= ${ui>/filtersVisible} ? 'Hide Filters' : 'Show Filters' }"
+                                press=".onToggleFilters"
+                            />
+                        </Toolbar>
+                    </headerToolbar>
+                    <content>
+                        <VBox visible="{ui>/filtersVisible}" class="sapUiSmallMargin">
+                            <l:Grid defaultSpan="XL4 L4 M6 S12" hSpacing="1" vSpacing="0">
+
+                                <VBox>
+                                    <Label text="Stock lot reference number" />
+                                    <Input value="{ui>/filters/stockLotRefNo}" />
+                                </VBox>
+
+                                <VBox>
+                                    <Label text="Sales office" />
+                                    <HBox alignItems="Center">
+                                        <Input value="{ui>/filters/salesOfficeFrom}" />
+                                        <Text text="to" class="sapUiTinyMarginBeginEnd" />
+                                        <Input value="{ui>/filters/salesOfficeTo}" />
+                                        <Button
+                                            icon="sap-icon://multi-select"
+                                            type="Transparent"
+                                            tooltip="Multiple selection"
+                                            press=".onMultiSelect"
+                                        />
+                                    </HBox>
+                                </VBox>
+
+                                <VBox>
+                                    <Label text="Plant" />
+                                    <HBox alignItems="Center">
+                                        <Input value="{ui>/filters/plantFrom}" />
+                                        <Text text="to" class="sapUiTinyMarginBeginEnd" />
+                                        <Input value="{ui>/filters/plantTo}" />
+                                        <Button
+                                            icon="sap-icon://multi-select"
+                                            type="Transparent"
+                                            tooltip="Multiple selection"
+                                            press=".onMultiSelect"
+                                        />
+                                    </HBox>
+                                </VBox>
+
+                                <VBox>
+                                    <Label text="Status" />
+                                    <ComboBox
+                                        width="100%"
+                                        selectedKey="{ui>/filters/status}"
+                                        items="{mock>/statuses}"
+                                    >
+                                        <core:Item key="{mock>key}" text="{mock>text}" />
+                                    </ComboBox>
+                                </VBox>
+
+                                <VBox>
+                                    <Label text="Customer" />
+                                    <ComboBox
+                                        width="100%"
+                                        selectedKey="{ui>/filters/customer}"
+                                        items="{mock>/customers}"
+                                    >
+                                        <core:Item key="{mock>key}" text="{mock>text}" />
+                                    </ComboBox>
+                                </VBox>
+
+                                <VBox>
+                                    <Label text="Paper Machine" />
+                                    <ComboBox
+                                        width="100%"
+                                        selectedKey="{ui>/filters/paperMachine}"
+                                        items="{mock>/paperMachines}"
+                                    >
+                                        <core:Item key="{mock>key}" text="{mock>text}" />
+                                    </ComboBox>
+                                </VBox>
+
+                            </l:Grid>
+
+                            <HBox justifyContent="End" class="sapUiTinyMarginTop">
+                                <Button
+                                    id="idBidReportSearchBtn"
+                                    text="Search"
+                                    type="Emphasized"
+                                    press=".onSearch"
+                                />
+                            </HBox>
+                        </VBox>
+                    </content>
+                </Panel>
+
+                <!-- Results -->
+                <Panel
+                    visible="{ui>/resultsVisible}"
+                    class="sapUiNoContentPadding sapUiSmallMarginTop"
+                >
+                    <content>
+                        <Table
+                            id="idBidReportTable"
+                            items="{ui>/results}"
+                            growing="true"
+                            growingThreshold="20"
+                            sticky="ColumnHeaders,HeaderToolbar"
+                            class="bidReportTable"
+                            noDataText="No data"
+                        >
+                            <headerToolbar>
+                                <OverflowToolbar>
+                                    <ToolbarSpacer />
+                                    <SearchField
+                                        id="idBidReportTableSearch"
+                                        width="14rem"
+                                        placeholder="Search"
+                                        liveChange=".onTableSearch"
+                                        search=".onTableSearch"
+                                    />
+                                    <Button
+                                        text="Export"
+                                        icon="sap-icon://download"
+                                        type="Transparent"
+                                        press=".onExport"
+                                    />
+                                    <Button
+                                        icon="sap-icon://action-settings"
+                                        type="Transparent"
+                                        press=".onSettings"
+                                    />
+                                </OverflowToolbar>
+                            </headerToolbar>
+
+                            <columns>
+                                <Column><Text text="Customer" class="sapUiTinyMarginBegin" /></Column>
+                                <Column><Text text="Stock lot Ref No" /></Column>
+                                <Column><Text text="Old Sales Order" /></Column>
+                                <Column><Text text="Old Sales Item" /></Column>
+                                <Column><Text text="Old Customer" /></Column>
+                                <Column><Text text="Old Customer Name" /></Column>
+                                <Column><Text text="Mat Classification" /></Column>
+                                <Column><Text text="Status Of Slot Item" /></Column>
+                                <Column><Text text="Plant" /></Column>
+                            </columns>
+
+                            <items>
+                                <ColumnListItem>
+                                    <cells>
+                                        <ObjectIdentifier title="{ui>customer}" />
+                                        <Text text="{ui>stockLotRefNo}" />
+                                        <Text text="{ui>oldSalesOrder}" />
+                                        <Text text="{ui>oldSalesItem}" />
+                                        <Text text="{ui>oldCustomer}" />
+                                        <Text text="{ui>oldCustomerName}" maxLines="1" />
+                                        <Text text="{ui>matClassification}" />
+                                        <Text text="{ui>statusOfSlotItem}" />
+                                        <Text text="{ui>plant}" />
+                                    </cells>
+                                </ColumnListItem>
+                            </items>
+                        </Table>
+                    </content>
+                </Panel>
+
+            </VBox>
         </content>
     </Page>
 </mvc:View>

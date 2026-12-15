@@ -245,6 +245,14 @@ sap.ui.define([
           "StockLot.Read"
         ],
 
+        RouteStockBidOverview: [
+          "StockLot.Read"
+        ],
+
+        RouteStockBidEvaluation: [
+          "StockLot.Bid"
+        ],
+
         RouteStockBidReport: [
           "StockLot.Bid"
         ]

@@ -30,7 +30,7 @@ sap.ui.define([
             var that = this;
             var oDataModel = this.getOwnerComponent().getModel("stockLotOdataModel");
             var oDashboardModel = this.getView().getModel("dash");
-            var sUrl = "/getDashboardData";
+            var sUrl = "/getstocklotdashboard";
 
             oDataModel.read(sUrl, {
                 success: function (oData) {
@@ -45,7 +45,7 @@ sap.ui.define([
         },
 
         _processDashboardData: function (oData, oDashboardModel) {
-            var oResult = (oData && oData.getDashboardData) || {};
+            var oResult = (oData && oData.getstocklotdashboard) || {};
             var aStatusCounts = oResult.statusCounts || [];
             var aAuctions = oResult.auctions || [];
 
@@ -116,7 +116,7 @@ sap.ui.define([
 
         //     // Don't block the page: tiles keep mock values if the API is unavailable
         //     oModel.metadataLoaded().then(function () {
-        //         oModel.callFunction("/getDashboardData", {
+        //         oModel.callFunction("/getstocklotdashboard", {
         //             method: "GET",
         //             success: function (oData) {
         //                 oDash.setProperty("/data", this._mapDashboard(oData, oDash.getProperty("/data")));
@@ -133,7 +133,7 @@ sap.ui.define([
 
         // TODO: adjust field names once the real response is known
         _mapDashboard: function (oData, aTiles) {
-            var oRes = (oData && (oData.getDashboardData || (oData.results && oData.results[0]))) || oData || {};
+            var oRes = (oData && (oData.getstocklotdashboard || (oData.results && oData.results[0]))) || oData || {};
             return (aTiles || []).map(function (oTile) {
                 return Object.assign({}, oTile, {
                     value: oRes[oTile.key] !== undefined ? oRes[oTile.key] : oTile.value
