@@ -1,0 +1,119 @@
+<mvc:View
+    controllerName="com.itc.dealerportal.controller.SalesOrderDetails"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:grid="sap.ui.layout.cssgrid"
+    xmlns="sap.m">
+
+    <Page id="idSalesOrderDetailsPage" showHeader="false" backgroundDesign="Transparent">
+        <content>
+            <VBox renderType="Bare" width="100%">
+                <OverflowToolbar>
+                    <Button icon="sap-icon://nav-back" type="Transparent" tooltip="{i18n>back}" press=".onNavBack"/>
+                    <Title text="{detail>/order/salesOrder}" titleStyle="H5"/>
+                </OverflowToolbar>
+
+                <VBox class="sapUiContentPadding" renderType="Bare" width="100%">
+                    <Panel headerText="{i18n>materialAndPacking}" expandable="true" expanded="true" class="sapUiSmallMarginBottom">
+                        <content>
+                            <grid:CSSGrid gridTemplateColumns="repeat(auto-fit, minmax(12rem, 1fr))" gridGap="0.75rem 1rem">
+                                <VBox><Label text="{i18n>selectCustomer}"/><Text text="{detail>/materialPacking/customer}"/></VBox>
+                                <VBox><Label text="{i18n>requirementLocation}"/><Text text="{detail>/materialPacking/requirementLocation}"/></VBox>
+                                <VBox><Label text="{i18n>materialNumber}"/><Text text="{detail>/materialPacking/materialNumber}"/></VBox>
+                                <VBox><Label text="{i18n>packingType}"/><Text text="{detail>/materialPacking/packingType}"/></VBox>
+                                <VBox><Label text="{i18n>widthCM}"/><Text text="{detail>/materialPacking/width}"/></VBox>
+                                <VBox><Label text="{i18n>lengthCM}"/><Text text="{detail>/materialPacking/length}"/></VBox>
+                                <VBox><Label text="{i18n>orderQuantityKgs}"/><Text text="{detail>/materialPacking/orderQuantity}"/></VBox>
+                            </grid:CSSGrid>
+                        </content>
+                    </Panel>
+
+                    <Panel headerText="{i18n>materialForSheetingTitle}" expandable="true" expanded="true" class="sapUiSmallMarginBottom">
+                        <content>
+                            <ScrollContainer horizontal="true" vertical="false" width="100%">
+                                <Table class="dpSalesOrderMaterialTable" width="100%" fixedLayout="true" items="{detail>/materialRows}">
+                                    <columns>
+                                        <Column width="10rem"><Text text="{i18n>documentNumber}"/></Column>
+                                        <Column width="12rem"><Text text="{i18n>companyLabel}"/></Column>
+                                        <Column width="14rem"><Text text="{i18n>cityLabel}"/></Column>
+                                        <Column width="14rem"><Text text="{i18n>contactPersonLabel}"/></Column>
+                                        <Column width="10rem"><Text text="{i18n>postingDateLabel}"/></Column>
+                                        <Column width="9rem" hAlign="End"><Text text="{i18n>amount}"/></Column>
+                                        <Column width="7rem"><Text text="{i18n>currency}"/></Column>
+                                    </columns>
+                                    <items>
+                                        <ColumnListItem vAlign="Middle">
+                                            <cells>
+                                                <Text text="{detail>documentNumber}"/>
+                                                <Text text="{detail>company}"/>
+                                                <Text text="{detail>city}"/>
+                                                <Text text="{detail>contactPerson}"/>
+                                                <Text text="{detail>postingDate}"/>
+                                                <Text text="{detail>amount}"/>
+                                                <Text text="{detail>currency}"/>
+                                            </cells>
+                                        </ColumnListItem>
+                                    </items>
+                                </Table>
+                            </ScrollContainer>
+                        </content>
+                    </Panel>
+
+                    <Panel headerText="{i18n>salesOrderEntry}" expandable="true" expanded="true">
+                        <content>
+                            <grid:CSSGrid gridTemplateColumns="repeat(auto-fit, minmax(14rem, 1fr))" gridGap="0.75rem 1rem">
+                                <VBox><Label text="{i18n>poNumber}"/><Text text="{detail>/entry/poNumber}"/></VBox>
+                                <VBox><Label text="{i18n>consignee}"/><Text text="{detail>/entry/consignee}"/></VBox>
+                                <VBox><Label text="{i18n>endUseSegment}"/><Text text="{detail>/entry/endUseSegment}"/></VBox>
+                                <VBox><Label text="{i18n>endUse}"/><Text text="{detail>/entry/endUse}"/></VBox>
+                                <VBox><Label text="{i18n>poDate}"/><Text text="{detail>/entry/poDate}"/></VBox>
+                                <VBox><Label text="{i18n>deliveryAddress}"/><Text text="{detail>/entry/deliveryAddress}"/></VBox>
+                                <VBox><Label text="{i18n>convertingPartner}"/><Text text="{detail>/entry/convertingPartner}"/></VBox>
+                            </grid:CSSGrid>
+
+                            <Title text="{i18n>itemDetails}" titleStyle="H6" class="sapUiMediumMarginTop sapUiSmallMarginBottom"/>
+                            <ScrollContainer horizontal="true" vertical="false" width="100%">
+                                <Table class="dpSalesOrderItemsTable" width="100%" fixedLayout="true" items="{detail>/items}">
+                                    <columns>
+                                        <Column width="6rem"><Text text="{i18n>itemNumber}"/></Column>
+                                        <Column width="9rem"><Text text="{i18n>materialNumberShort}"/></Column>
+                                        <Column width="12rem"><Text text="{i18n>materialDescription}"/></Column>
+                                        <Column width="7rem" hAlign="End"><Text text="{i18n>orderQty}"/></Column>
+                                        <Column width="5rem"><Text text="{i18n>uom}"/></Column>
+                                        <Column width="9rem"><Text text="{i18n>billingLocation}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>packingType}"/></Column>
+                                        <Column width="9rem"><Text text="{i18n>paperMachine}"/></Column>
+                                        <Column width="6rem" hAlign="End"><Text text="{i18n>price}"/></Column>
+                                        <Column width="6rem" hAlign="End"><Text text="{i18n>width}"/></Column>
+                                        <Column width="6rem" hAlign="End"><Text text="{i18n>length}"/></Column>
+                                        <Column width="7rem" hAlign="End"><Text text="{i18n>innerDiameter}"/></Column>
+                                        <Column width="7rem" hAlign="End"><Text text="{i18n>outerDiameter}"/></Column>
+                                    </columns>
+                                    <items>
+                                        <ColumnListItem vAlign="Middle">
+                                            <cells>
+                                                <Link text="{detail>item}"/>
+                                                <Text text="{detail>materialNo}"/>
+                                                <Text text="{detail>materialDesc}"/>
+                                                <Text text="{detail>orderQty}"/>
+                                                <Text text="{detail>uom}"/>
+                                                <Text text="{detail>billingLocation}"/>
+                                                <Text text="{detail>packingType}"/>
+                                                <Text text="{detail>paperMachine}"/>
+                                                <Text text="{detail>price}"/>
+                                                <Text text="{detail>width}"/>
+                                                <Text text="{detail>length}"/>
+                                                <Text text="{detail>innerDia}"/>
+                                                <Text text="{detail>outerDia}"/>
+                                            </cells>
+                                        </ColumnListItem>
+                                    </items>
+                                </Table>
+                            </ScrollContainer>
+                        </content>
+                    </Panel>
+                </VBox>
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

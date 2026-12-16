@@ -64,3 +64,4 @@ metadata:
   name: mock-userapi
 middleware:
   path: lib/mockUserApi.cjs
+  path: lib/mockUserApi.cjs

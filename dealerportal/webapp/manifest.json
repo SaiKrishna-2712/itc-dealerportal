@@ -33,6 +33,13 @@
         "settings": {
           "odataVersion": "2.0"
         }
+      },
+      "paymentFinanceService": {
+        "uri": "/pspd_routing/odata/v2/finance/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "2.0"
+        }
       }
     }
   },
@@ -88,6 +95,14 @@
       },
       "customerOdataModel": {
         "dataSource": "customerlookupService",
+        "type": "sap.ui.model.odata.v2.ODataModel",
+        "preload": true,
+        "settings": {
+          "useBatch": true
+        }
+      },
+      "paymentFinanceOdataModel": {
+        "dataSource": "paymentFinanceService",
         "type": "sap.ui.model.odata.v2.ODataModel",
         "preload": true,
         "settings": {
@@ -179,6 +194,13 @@
           "pattern": "sales/orders",
           "target": [
             "TargetSalesOrderManagement"
+          ]
+        },
+        {
+          "name": "RouteSalesOrderDetails",
+          "pattern": "sales/orders/{orderId}",
+          "target": [
+            "TargetSalesOrderDetails"
           ]
         },
         {
@@ -296,6 +318,10 @@
         "TargetSalesOrderManagement": {
           "id": "idSalesOrderManagementPage",
           "name": "SalesOrderManagement"
+        },
+        "TargetSalesOrderDetails": {
+          "id": "idSalesOrderDetailsPage",
+          "name": "SalesOrderDetails"
         },
         "TargetOrderEnquiry": {
           "id": "idOrderEnquiryPage",

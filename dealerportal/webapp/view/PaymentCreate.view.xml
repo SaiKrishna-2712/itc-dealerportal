@@ -508,7 +508,7 @@
                     icon="sap-icon://navigation-right-arrow"
                     text="{i18n>next}"
                     visible="{= ${ui>/step} === 1 }"
-                    enabled="{= ${ui>/selectedCount} &gt; 0 || ${form>/paymentType} === 'ADVANCE' || ${form>/paymentType} === 'RESIDUAL_ADVANCE' }"
+                    enabled="{= ${ui>/selectedCount} &gt; 0 || ${form>/paymentType} === 'ADVANCE' || ${form>/paymentType} === 'RESIDUAL_ADV' }"
                     press=".onNext"/>
                 <Button
                     text="{i18n>submit}"
