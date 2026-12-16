@@ -49,79 +49,54 @@
                 width="100%"
                 class="erpOptionsContainer"
             >
-                <!-- PSPD -->
-                <CustomListItem
-                    id="pspdItem"
-                    type="Active"
-                    press="onErpOptionPress"
-                    class="erpOptionItem"
+                <List
+                    id="erpOptionsList"
+                    showSeparators="None"
+                    items="{
+                        path: 'authorizationModel>/erpOptions',
+                        templateShareable: false
+                    }"
                 >
-                    <HBox
-                        width="100%"
-                        alignItems="Center"
-                        justifyContent="SpaceBetween"
-                        class="erpOption"
+                    <CustomListItem
+                        type="Active"
+                        press=".onErpOptionPress"
+                        class="erpOptionItem"
                     >
                         <HBox
+                            width="100%"
                             alignItems="Center"
-                            class="erpOptionLeft"
+                            justifyContent="SpaceBetween"
+                            class="erpOption"
                         >
-                            <core:Icon
-                                src="sap-icon://group"
-                                class="erpOptionIcon"
-                                size="1rem"
-                            />
+                            <HBox
+                                alignItems="Center"
+                                class="erpOptionLeft"
+                            >
+                                <core:Icon
+                                    src="sap-icon://building"
+                                    class="erpOptionIcon"
+                                    size="1rem"
+                                />
 
-                            <Text
-                                text="PSPD"
-                                class="erpOptionText"
+                                <Text
+                                    text="{authorizationModel>label}"
+                                    class="erpOptionText"
+                                />
+                            </HBox>
+
+                            <RadioButton
+                                groupName="erpSystem"
+                                selected="{
+                        = ${authorizationModel>code}
+                        ===
+                        ${authorizationModel>/selectedErp}
+                    }"
+                                select=".onErpSelectionChange"
+                                enabled="{authorizationModel>enabled}"
                             />
                         </HBox>
-
-                        <RadioButton
-                            id="pspdRadio"
-                            groupName="erpSystem"
-                            select="onErpSelectionChange"
-                        />
-                    </HBox>
-                </CustomListItem>
-
-                <!-- CPP -->
-                <CustomListItem
-                    id="cppItem"
-                    type="Active"
-                    press="onErpOptionPress"
-                    class="erpOptionItem sapUiTinyMarginTop"
-                >
-                    <HBox
-                        width="100%"
-                        alignItems="Center"
-                        justifyContent="SpaceBetween"
-                        class="erpOption"
-                    >
-                        <HBox
-                            alignItems="Center"
-                            class="erpOptionLeft"
-                        >
-                            <core:Icon
-                                src="sap-icon://building"
-                                class="erpOptionIcon"
-                                size="1rem"
-                            />
-
-                            <Text
-                                text="CPP"
-                                class="erpOptionText"
-                            />
-                        </HBox>
-
-                        <RadioButton
-                            id="cppRadio"
-                            groupName="erpSystem"
-                            select="onErpSelectionChange"
-                        />
-                    </HBox>
-                </CustomListItem>
+                    </CustomListItem>
+                </List>
             </VBox>
         </VBox>
     </Dialog>

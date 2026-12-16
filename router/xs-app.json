@@ -2,6 +2,13 @@
   "authenticationMethod": "route",
   "routes": [
     {
+      "source": "^/pspdfid_200/(.*)$",
+      "target": "$1",
+      "destination": "pspdfid_200",
+      "authenticationType": "none",
+      "csrfProtection": false
+    },
+    {
       "source": "^/pspd_routing/(.*)$",
       "target": "$1",
       "destination": "pspd_routing",

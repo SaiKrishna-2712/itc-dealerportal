@@ -7,6 +7,8 @@ sap.ui.define([
 ], (BaseController, Device, MessageToast, AuthorizationService) => {
     "use strict";
 
+    var SESSION_STORAGE_KEY = "itcDealerPortal.selectedErp";
+
     return BaseController.extend("com.itc.dealerportal.controller.App", {
 
         _bRouterInitialized: false,
@@ -423,7 +425,7 @@ sap.ui.define([
                     sErpCode
                 );
 
-                this._initializeApplication();
+                this._selectErpSystem(sErpCode);
 
                 return;
             }
@@ -450,54 +452,117 @@ sap.ui.define([
                 this._oErpSelectionDialog.open();
             }
         },
+
         onErpOptionPress: function (oEvent) {
-            const oItem = oEvent.getSource();
-            let sErpSystem;
 
-            if (oItem.getId().includes("pspdItem")) {
-                sErpSystem = "PSPD";
+            var oItem = oEvent.getSource();
 
-                this.byId("pspdRadio").setSelected(true);
-                this.byId("cppRadio").setSelected(false);
+            var oContext =
+                oItem.getBindingContext("authorizationModel");
 
-            } else if (oItem.getId().includes("cppItem")) {
-                sErpSystem = "CPP";
+            if (!oContext) {
+                console.warn(
+                    "ERP binding context not found."
+                );
 
-                this.byId("cppRadio").setSelected(true);
-                this.byId("pspdRadio").setSelected(false);
+                return;
             }
 
-            if (sErpSystem) {
-                this._selectErpSystem(sErpSystem);
+            var oErpData =
+                oContext.getObject();
+
+            if (!oErpData) {
+                return;
             }
+
+            /*
+             * Ignore disabled ERP options
+             */
+            if (oErpData.enabled === false) {
+                return;
+            }
+
+            var sErpSystem =
+                oErpData.code;
+
+            console.log(
+                "ERP option selected:",
+                oErpData
+            );
+
+            /*
+             * Select ERP
+             */
+            this._selectErpSystem(
+                sErpSystem
+            );
         },
-
         onErpSelectionChange: function (oEvent) {
-            const oRadioButton = oEvent.getSource();
 
+            var oRadioButton =
+                oEvent.getSource();
+
+            /*
+             * Only process the selected radio button.
+             */
             if (!oRadioButton.getSelected()) {
                 return;
             }
 
-            let sErpSystem;
+            var oContext =
+                oRadioButton.getBindingContext(
+                    "authorizationModel"
+                );
 
-            if (oRadioButton.getId().includes("pspdRadio")) {
-                sErpSystem = "PSPD";
-            } else if (oRadioButton.getId().includes("cppRadio")) {
-                sErpSystem = "CPP";
+            if (!oContext) {
+
+                console.warn(
+                    "ERP binding context not found."
+                );
+
+                return;
             }
 
-            if (sErpSystem) {
-                this._selectErpSystem(sErpSystem);
+            var oErpData =
+                oContext.getObject();
+
+            if (!oErpData) {
+                return;
             }
+
+            /*
+             * Ignore disabled ERP
+             */
+            if (oErpData.enabled === false) {
+                return;
+            }
+
+            var sErpSystem =
+                oErpData.code;
+
+            console.log(
+                "ERP radio selected:",
+                oErpData
+            );
+
+            this._selectErpSystem(
+                sErpSystem
+            );
         },
 
         _selectErpSystem: function (sErpSystem) {
+
+            if (!sErpSystem) {
+                return;
+            }
 
             var oAuthorizationModel =
                 this.getOwnerComponent()
                     .getModel("authorizationModel");
 
+            /*
+             * Store in authorization model
+             */
             oAuthorizationModel.setProperty(
                 "/selectedErp",
                 sErpSystem
@@ -508,12 +573,86 @@ sap.ui.define([
                 sErpSystem
             );
 
+            /*
+             * Persist for current browser session
+             */
+            this._setSelectedErpInSession(
+                sErpSystem
+            );
+
+            /*
+             * Persist backend preference if required
+             */
+            this._updateErpPreference(
+                sErpSystem
+            );
+
+            /*
+             * Close dialog
+             */
             if (this._oErpSelectionDialog) {
 
                 this._oErpSelectionDialog.close();
             }
 
+        },
+
+        _updateErpPreference: function (sErpSystem) {
+            var oPayload = { "erp": sErpSystem };
+            var sUrl =
+                "pspd_routing/odata/v2/portal/updateErpPreference";
+
+            this.doAjax(
+                sUrl,
+                "POST",
+                oPayload,
+
+                function (oData) {
+                },
+
+                function (oError) {
+                }
+            );
+        },
+
+        _setSelectedErpInSession: function (sErpCode) {
+
+            if (!sErpCode) {
+                return;
+            }
+
+            sessionStorage.setItem(
+                SESSION_STORAGE_KEY,
+                sErpCode
+            );
+
+            console.log(
+                "ERP stored in session:",
+                sErpCode
+            );
+
+            /*
+             * Start application
+             */
             this._initializeApplication();
+        },
+
+        _getValueFromSession: function () {
+
+            return sessionStorage.getItem(
+                SESSION_STORAGE_KEY
+            );
+        },
+
+        _clearSelectedErpFromSession: function () {
+
+            sessionStorage.removeItem(
+                SESSION_STORAGE_KEY
+            );
+
+            console.log(
+                "Selected ERP removed from session."
+            );
         },
 
         _initializeApplication: function () {
