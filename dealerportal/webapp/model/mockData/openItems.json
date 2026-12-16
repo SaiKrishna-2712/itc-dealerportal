@@ -1,0 +1,10 @@
+{
+  "data": [
+    { "label": "Invoices",         "value": 12000000, "tone": "open" },
+    { "label": "Advances", "value": 2840000,  "tone": "ack" },
+    { "label": "Debit Notes",  "value": 1620000,  "tone": "dispatch" },
+    { "label": "Credit Notes",    "value": 1020000,  "tone": "done" },
+    { "label": "Security Deposits",    "value": 920000,  "tone": "cyan" }
+
+  ]
+}

@@ -1,0 +1,232 @@
+<mvc:View
+    controllerName="com.itc.dealerportal.controller.CreateSalesOrder"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:grid="sap.ui.layout.cssgrid"
+    xmlns="sap.m">
+
+    <Page id="idCreateSalesOrderPage" class="dpCreateSalesOrder" showHeader="false" backgroundDesign="Transparent">
+        <content>
+            <VBox class="dpCsoRoot" renderType="Bare" width="100%">
+                <OverflowToolbar class="dpCsoHeader" style="Clear">
+                    <Button icon="sap-icon://nav-back" type="Transparent" tooltip="{i18n>back}" press=".onBack">
+                        <layoutData>
+                            <OverflowToolbarLayoutData priority="NeverOverflow"/>
+                        </layoutData>
+                    </Button>
+                    <Title text="{i18n>salesOrderTitle}" titleStyle="H5" wrapping="false">
+                        <layoutData>
+                            <OverflowToolbarLayoutData priority="NeverOverflow"/>
+                        </layoutData>
+                    </Title>
+                    <HBox class="dpBundleSelect" alignItems="Center">
+                        <core:Icon src="{so>/selectedBundleIcon}" color="{so>/selectedBundleColor}"/>
+                        <ComboBox width="12rem" selectedKey="{so>/form/bundle}" items="{so>/bundles}" selectionChange=".onBundleChange">
+                            <core:ListItem key="{so>key}" text="{so>text}" icon="{so>icon}"/>
+                        </ComboBox>
+                        <layoutData>
+                            <OverflowToolbarLayoutData priority="High"/>
+                        </layoutData>
+                    </HBox>
+                    <ToolbarSpacer/>
+                    <Button text="{i18n>manageFavourite}" icon="sap-icon://action-settings" press=".onManageFavourites">
+                        <layoutData>
+                            <OverflowToolbarLayoutData priority="Low"/>
+                        </layoutData>
+                    </Button>
+                </OverflowToolbar>
+
+                <Panel class="dpCsoPanel sapUiSmallMarginTop sapUiNoContentPadding" expandable="false">
+                    <headerToolbar>
+                        <OverflowToolbar>
+                            <Title text="{i18n>salesOrderEntry}" titleStyle="H6"/>
+                            <ToolbarSpacer/>
+                            <Button
+                                type="Transparent"
+                                tooltip="{= ${so>/entryExpanded} === false ? ${i18n>expandSalesOrderEntry} : ${i18n>collapseSalesOrderEntry} }"
+                                icon="{= ${so>/entryExpanded} === false ? 'sap-icon://slim-arrow-down' : 'sap-icon://slim-arrow-up' }"
+                                press=".onToggleEntryPanel"/>
+                        </OverflowToolbar>
+                    </headerToolbar>
+                    <content>
+                        <VBox class="sapUiSmallMargin" renderType="Bare" visible="{= ${so>/entryExpanded} !== false }">
+                            <grid:CSSGrid class="dpCsoFormGrid" gridTemplateColumns="repeat(4, minmax(0, 1fr))" gridGap="0.75rem 1rem">
+                                <VBox renderType="Bare">
+                                    <Label text="{i18n>customer}" required="true" labelFor="soCustomer"/>
+                                    <ComboBox id="soCustomer" width="100%" selectedKey="{so>/form/customer}" selectionChange=".onFormChange" items="{so>/customers}">
+                                        <core:Item key="{so>key}" text="{so>text}"/>
+                                    </ComboBox>
+                                </VBox>
+                                <VBox renderType="Bare">
+                                    <Label text="{i18n>salesOrderType}" required="true" labelFor="soOrderType"/>
+                                    <ComboBox id="soOrderType" width="100%" selectedKey="{so>/form/orderType}" selectionChange=".onFormChange" items="{so>/orderTypes}">
+                                        <core:Item key="{so>key}" text="{so>text}"/>
+                                    </ComboBox>
+                                </VBox>
+                                <VBox renderType="Bare">
+                                    <Label text="{i18n>endUseSegment}" required="true" labelFor="soEndUseSegment"/>
+                                    <Input id="soEndUseSegment" value="{so>/form/endUseSegment}" showValueHelp="true" valueHelpRequest=".onValueHelp" change=".onFormChange"/>
+                                </VBox>
+                                <VBox renderType="Bare">
+                                    <Label text="{i18n>convertingPartner}" required="true" labelFor="soConvertingPartner"/>
+                                    <Input id="soConvertingPartner" value="{so>/form/convertingPartner}" placeholder="{i18n>selectPartner}" showValueHelp="true" valueHelpRequest=".onValueHelp" change=".onFormChange"/>
+                                </VBox>
+                                <VBox renderType="Bare">
+                                    <Label text="{i18n>orderMethod}" required="true" labelFor="soOrderMethod"/>
+                                    <ComboBox id="soOrderMethod" width="100%" selectedKey="{so>/form/orderMethod}" selectionChange=".onFormChange" items="{so>/orderMethods}">
+                                        <core:Item key="{so>key}" text="{so>text}"/>
+                                    </ComboBox>
+                                </VBox>
+                                <VBox renderType="Bare">
+                                    <Label text="{i18n>loadingPattern}" required="true" labelFor="soLoadingPattern"/>
+                                    <ComboBox id="soLoadingPattern" width="100%" placeholder="{i18n>selectPattern}" selectedKey="{so>/form/loadingPattern}" selectionChange=".onFormChange" items="{so>/loadingPatterns}">
+                                        <core:Item key="{so>key}" text="{so>text}"/>
+                                    </ComboBox>
+                                </VBox>
+                                <VBox renderType="Bare">
+                                    <Label text="{i18n>consignee}" required="true" labelFor="soConsignee"/>
+                                    <Input id="soConsignee" value="{so>/form/consignee}" placeholder="{i18n>selectConsignee}" showValueHelp="true" valueHelpRequest=".onValueHelp" change=".onFormChange"/>
+                                </VBox>
+                                <VBox renderType="Bare">
+                                    <Label text="{i18n>poNumber}" required="true" labelFor="soPONumber"/>
+                                    <Input id="soPONumber" value="{so>/form/poNumber}" placeholder="{i18n>enterPONumber}" change=".onFormChange"/>
+                                </VBox>
+                                <VBox renderType="Bare">
+                                    <Label text="{i18n>poDate}" required="true" labelFor="soPODate"/>
+                                    <DatePicker id="soPODate" width="100%" value="{so>/form/poDate}" valueFormat="yyyy-MM-dd" displayFormat="dd/MM/yyyy" change=".onFormChange"/>
+                                </VBox>
+                                <VBox renderType="Bare">
+                                    <Label text="{i18n>fullTruck}" required="true" labelFor="soFullTruck"/>
+                                    <ComboBox id="soFullTruck" width="100%" selectedKey="{so>/form/fullTruck}" selectionChange=".onFormChange" items="{so>/yesNoOptions}">
+                                        <core:Item key="{so>key}" text="{so>text}"/>
+                                    </ComboBox>
+                                </VBox>
+                                <VBox renderType="Bare">
+                                    <Label text="{i18n>vehiclePreference}" required="true" labelFor="soVehiclePreference"/>
+                                    <ComboBox id="soVehiclePreference" width="100%" selectedKey="{so>/form/vehiclePreference}" selectionChange=".onFormChange" items="{so>/vehiclePreferences}">
+                                        <core:Item key="{so>key}" text="{so>text}"/>
+                                    </ComboBox>
+                                </VBox>
+                            </grid:CSSGrid>
+
+                            <HBox class="dpCsoFormActions sapUiSmallMarginTop" alignItems="Center" justifyContent="SpaceBetween" wrap="Wrap">
+                                <Button text="{i18n>saveAsFavourite}" icon="sap-icon://unfavorite" press=".onSaveFavourite"/>
+                                <HBox alignItems="Center">
+                                    <Button text="{i18n>reset}" type="Transparent" press=".onReset"/>
+                                    <Button class="sapUiTinyMarginBegin" text="{i18n>proceed}" type="Emphasized" press=".onProceed"/>
+                                </HBox>
+                            </HBox>
+                        </VBox>
+                    </content>
+                </Panel>
+
+                <Panel class="dpCsoPanel sapUiSmallMarginTop sapUiNoContentPadding" expandable="false" visible="{so>/showOrderLines}">
+                    <headerToolbar>
+                        <OverflowToolbar>
+                            <Title text="{i18n>orderLines}" titleStyle="H6"/>
+                            <ToolbarSpacer/>
+                            <Input width="6rem" placeholder="{i18n>placeholder}">
+                                <layoutData>
+                                    <OverflowToolbarLayoutData priority="Low"/>
+                                </layoutData>
+                            </Input>
+                            <Button text="{i18n>copy}" icon="sap-icon://copy" press=".onCopyLines"/>
+                            <Button text="{i18n>downloadTemplate}" icon="sap-icon://download" press=".onDownloadTemplate"/>
+                            <Button text="{i18n>upload}" icon="sap-icon://upload" press=".onUpload"/>
+                            <Button text="{i18n>delete}" icon="sap-icon://delete" enabled="{so>/hasSelectedLine}" press=".onDeleteLines"/>
+                        </OverflowToolbar>
+                    </headerToolbar>
+                    <content>
+                        <ScrollContainer class="dpCsoLineScroll" horizontal="true" vertical="false" width="100%">
+                            <Table class="dpSalesOrderLineTable sapUiSizeCompact" width="100%" fixedLayout="false" items="{so>/lines}">
+                                <columns>
+                                    <Column width="3rem" hAlign="Center"><CheckBox select=".onSelectAllLines" selected="{so>/allLinesSelected}"/></Column>
+                                    <Column width="5rem"><Text text="{i18n>itemNumber}"/></Column>
+                                    <Column width="9rem"><Label text="{i18n>materialNumberShort}" required="true"/></Column>
+                                    <Column width="11rem"><Text text="{i18n>materialDescription}"/></Column>
+                                    <Column width="7rem"><Label text="{i18n>orderQty}" required="true"/></Column>
+                                    <Column width="5rem"><Text text="{i18n>uom}"/></Column>
+                                    <Column width="9rem"><Label text="{i18n>billingLocation}" required="true"/></Column>
+                                    <Column width="10rem"><Label text="{i18n>requiredDeliveryDate}" required="true"/></Column>
+                                    <Column width="10rem"><Label text="{i18n>deliveryAddress}" required="true"/></Column>
+                                    <Column width="9rem"><Text text="{i18n>endUse}"/></Column>
+                                    <Column width="9rem"><Label text="{i18n>packingType}" required="true"/></Column>
+                                    <Column width="8rem"><Text text="{i18n>conversionPacking}"/></Column>
+                                </columns>
+                                <items>
+                                    <ColumnListItem vAlign="Middle">
+                                        <cells>
+                                            <CheckBox selected="{so>selected}" select=".onLineSelectionChange"/>
+                                            <Text text="{so>itemNumber}"/>
+                                            <Input value="{so>materialNumber}" placeholder="{i18n>materialSelect}" showValueHelp="true" valueHelpRequest=".onValueHelp" change=".onLineChange"/>
+                                            <Input value="{so>materialDescription}" placeholder="{i18n>placeholder}" change=".onLineChange"/>
+                                            <Input value="{so>orderQuantity}" placeholder="{i18n>enterQuantity}" type="Number" change=".onLineChange"/>
+                                            <Text text="{so>uom}"/>
+                                            <ComboBox width="100%" placeholder="{i18n>selectLocation}" selectedKey="{so>billingLocation}" selectionChange=".onLineChange" items="{so>/billingLocations}">
+                                                <core:Item key="{so>key}" text="{so>text}"/>
+                                            </ComboBox>
+                                            <DatePicker width="100%" placeholder="{i18n>datePlaceholder}" value="{so>requiredDeliveryDate}" valueFormat="yyyy-MM-dd" displayFormat="dd/MM/yyyy" change=".onLineChange"/>
+                                            <Input value="{so>deliveryAddress}" placeholder="{i18n>select}" showValueHelp="true" valueHelpRequest=".onValueHelp" change=".onLineChange"/>
+                                            <Input value="{so>endUse}" placeholder="{i18n>placeholder}" change=".onLineChange"/>
+                                            <ComboBox width="100%" placeholder="{i18n>select}" selectedKey="{so>packingType}" selectionChange=".onLineChange" items="{so>/packingTypes}">
+                                                <core:Item key="{so>key}" text="{so>text}"/>
+                                            </ComboBox>
+                                            <ComboBox width="100%" placeholder="{i18n>select}" selectedKey="{so>conversionPacking}" items="{so>/conversionPackingOptions}">
+                                                <core:Item key="{so>key}" text="{so>text}"/>
+                                            </ComboBox>
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+                        </ScrollContainer>
+                        <Button class="sapUiSmallMargin" text="{i18n>addRow}" icon="sap-icon://add" press=".onAddRow"/>
+                    </content>
+                </Panel>
+            </VBox>
+        </content>
+        <footer>
+            <OverflowToolbar>
+                <ToolbarSpacer/>
+                <Button text="{i18n>cancel}" type="Transparent" press=".onBack"/>
+                <Button text="{i18n>createOrder}" type="Emphasized" enabled="{so>/canCreateOrder}" press=".onCreateOrder"/>
+            </OverflowToolbar>
+        </footer>
+        <dependents>
+            <Dialog id="manageSalesOrderFavouritesDialog" contentWidth="31rem" stretchOnPhone="true" draggable="true" resizable="false">
+                <customHeader>
+                    <Bar>
+                        <contentLeft><Title text="{i18n>manageFavouritesTitle}" titleStyle="H5"/></contentLeft>
+                        <contentRight><Button icon="sap-icon://decline" type="Transparent" tooltip="{i18n>close}" press=".onCloseFavourites"/></contentRight>
+                    </Bar>
+                </customHeader>
+                <content>
+                    <VBox class="sapUiSmallMargin">
+                        <Table items="{so>/favorites}" growing="false">
+                            <columns>
+                                <Column width="8.5rem"><Text text="{i18n>favouriteName}"/></Column>
+                                <Column width="9.5rem"><Text text="{i18n>customer}"/></Column>
+                                <Column width="7rem"><Text text="{i18n>lastUpdatedLabel}"/></Column>
+                                <Column width="3.5rem" hAlign="Center"><Text text=""/></Column>
+                            </columns>
+                            <items>
+                                <ColumnListItem vAlign="Middle">
+                                    <cells>
+                                        <Link text="{so>name}" press=".onFavouriteSelect"/>
+                                        <Text text="{so>customerName}"/>
+                                        <Text text="{so>lastUpdated}"/>
+                                        <HBox justifyContent="Center" renderType="Bare">
+                                            <Button icon="sap-icon://edit" type="Transparent" tooltip="{i18n>editFavourite}" press=".onEditFavourite"/>
+                                            <Button icon="sap-icon://delete" type="Transparent" tooltip="{i18n>deleteFavourite}" press=".onDeleteFavourite"/>
+                                        </HBox>
+                                    </cells>
+                                </ColumnListItem>
+                            </items>
+                        </Table>
+                        <MessageStrip class="sapUiSmallMarginTop sapUiSmallMarginBottom" text="{i18n>salesOrderFavouriteInfo}" showIcon="true" type="Information"/>
+                    </VBox>
+                </content>
+                <buttons><Button text="{i18n>close}" press=".onCloseFavourites"/></buttons>
+            </Dialog>
+        </dependents>
+    </Page>
+</mvc:View>

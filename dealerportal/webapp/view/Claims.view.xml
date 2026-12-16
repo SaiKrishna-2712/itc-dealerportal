@@ -3,7 +3,9 @@
     xmlns:mvc="sap.ui.core.mvc"
     xmlns:core="sap.ui.core"
     xmlns:f="sap.f"
+    xmlns:card="sap.f.cards"
     xmlns:grid="sap.ui.layout.cssgrid"
+    xmlns:u="sap.ui.unified"
     xmlns="sap.m"
     core:require="{ formatter: 'com/itc/dealerportal/model/formatter', DateType: 'sap/ui/model/type/Date' }">
 
@@ -12,15 +14,17 @@
             <grid:CSSGrid class="dpBody" gridTemplateColumns="minmax(0, 1fr)" gridGap="0.5rem">
 
                 <Toolbar class="dpPageTitle">
-                    <Title text="{i18n>claimTitle}" titleStyle="H3"/>
+                    <Title text="{i18n>claimTitle}" titleStyle="H5"/>
                 </Toolbar>
 
                 <HBox class="dpClaimStepper" justifyContent="Center" alignItems="Center" renderType="Bare">
                     <HBox class="dpClaimStep" alignItems="Center" renderType="Bare">
                         <customData>
                             <core:CustomData key="active" value="{= ${ui>/step} === 1 ? 'true' : 'false' }" writeToDom="true"/>
+                            <core:CustomData key="done" value="{= ${ui>/step} === 2 ? 'true' : 'false' }" writeToDom="true"/>
                         </customData>
-                        <Text class="dpClaimStepNumber" text="1"/>
+                        <Text class="dpClaimStepNumber" text="1" visible="{= ${ui>/step} === 1 }"/>
+                        <core:Icon class="dpClaimStepNumber" src="sap-icon://accept" visible="{= ${ui>/step} === 2 }"/>
                         <Text class="dpClaimStepLabel" text="{i18n>claimStepOne}"/>
                     </HBox>
                     <HBox class="dpClaimStepLine" renderType="Bare"/>
@@ -35,25 +39,25 @@
 
                 <f:Card class="dpFilterPanel" visible="{= ${ui>/step} === 1 }">
                     <f:content>
-                        <VBox class="dpClaimFilterShell" renderType="Bare" width="100%">
+                        <VBox renderType="Bare" width="100%">
                         <VBox class="dpClaimFilterContent" renderType="Bare" width="100%" visible="{= ${ui>/filtersVisible} }">
                             <HBox class="dpClaimFilterHeader" alignItems="Center" justifyContent="SpaceBetween">
                                 <Title text="{i18n>searchCriteria}" titleStyle="H6"/>
                                 <Button text="{i18n>hideFilters}" type="Transparent" press=".onToggleFilters"/>
                             </HBox>
                             <grid:CSSGrid class="dpClaimFilterGrid" gridTemplateColumns="repeat(4, minmax(0, 1fr))" gridGap="0.75rem 1rem">
-                                <VBox><Label text="{i18n>customer}" required="true"/><ComboBox width="100%" placeholder="{i18n>select}" selectedKey="{filter>/customer}" items="{filter>/customers}"><core:Item key="{filter>key}" text="{filter>name}"/></ComboBox></VBox>
-                                <VBox><Label text="{i18n>claimType}" required="true"/><ComboBox width="100%" placeholder="{i18n>select}" selectedKey="{filter>/claimType}" items="{filter>/claimTypes}"><core:Item key="{filter>key}" text="{filter>name}"/></ComboBox></VBox>
-                                <VBox visible="{= ${filter>/claimType} !== 'Offline Cash Discount' }"><Label text="{i18n>subClaimType}" required="true"/><ComboBox width="100%" placeholder="{i18n>select}" selectedKey="{filter>/subClaimType}" items="{filter>/subClaimTypes}"><core:Item key="{filter>key}" text="{filter>name}"/></ComboBox></VBox>
-                                <VBox><Label text="{i18n>businessArea}" required="true"/><ComboBox width="100%" placeholder="{i18n>select}" selectedKey="{filter>/businessArea}" items="{filter>/businessAreas}"><core:Item key="{filter>key}" text="{filter>name}"/></ComboBox></VBox>
-                                <VBox><Label text="{i18n>consignee}"/><Input width="100%" placeholder="{i18n>consigneePlaceholder}" value="{filter>/consignee}"/></VBox>
-                                <VBox><Label text="{i18n>docDateFrom}"/><DatePicker width="100%" displayFormat="dd/MM/yyyy" valueFormat="yyyy-MM-dd" value="{filter>/docDateFrom}"/></VBox>
-                                <VBox><Label text="{i18n>docDateTo}"/><DatePicker width="100%" displayFormat="dd/MM/yyyy" valueFormat="yyyy-MM-dd" value="{filter>/docDateTo}"/></VBox>
-                                <VBox><Label text="{i18n>invoiceNumber}" required="true"/><Input width="100%" placeholder="{i18n>invoiceNumberPlaceholder}" value="{filter>/invoiceNumber}"/></VBox>
-                                <VBox><Label text="{i18n>gstInvoiceNumber}" required="true"/><Input width="100%" placeholder="{i18n>gstInvoiceNumber}" value="{filter>/gstInvoiceNumber}"/></VBox>
-                                <VBox><Label text="{i18n>invoicingLocation}"/><ComboBox width="100%" placeholder="{i18n>invoicingLocation}" selectedKey="{filter>/invoicingLocation}" items="{filter>/invoicingLocations}"><core:Item key="{filter>key}" text="{filter>name}"/></ComboBox></VBox>
-                                <VBox><Label text="{i18n>product}"/><Input width="100%" placeholder="{i18n>product}" value="{filter>/product}"/></VBox>
-                                <HBox class="dpClaimInProcess" alignItems="Center"><CheckBox selected="{filter>/inProcess}"/><Text text="{i18n>inProcessClaims}" class="sapUiTinyMarginBegin"/></HBox>
+                                <VBox><Label text="{i18n>customer}" required="true" labelFor="claimCustomer"/><ComboBox id="claimCustomer" width="100%" placeholder="{i18n>select}" selectedKey="{filter>/customer}" items="{filter>/customers}"><core:Item key="{filter>key}" text="{filter>name}"/></ComboBox></VBox>
+                                <VBox><Label text="{i18n>claimType}" required="true" labelFor="claimType"/><ComboBox id="claimType" width="100%" placeholder="{i18n>select}" selectedKey="{filter>/claimType}" items="{filter>/claimTypes}"><core:Item key="{filter>key}" text="{filter>name}"/></ComboBox></VBox>
+                                <VBox visible="{= ${filter>/claimType} !== 'Offline Cash Discount' }"><Label text="{i18n>subClaimType}" required="true" labelFor="subClaimType"/><ComboBox id="subClaimType" width="100%" placeholder="{i18n>select}" selectedKey="{filter>/subClaimType}" items="{filter>/subClaimTypes}"><core:Item key="{filter>key}" text="{filter>name}"/></ComboBox></VBox>
+                                <VBox><Label text="{i18n>businessArea}" required="true" labelFor="claimBusinessArea"/><ComboBox id="claimBusinessArea" width="100%" placeholder="{i18n>select}" selectedKey="{filter>/businessArea}" items="{filter>/businessAreas}"><core:Item key="{filter>key}" text="{filter>name}"/></ComboBox></VBox>
+                                <VBox><Label text="{i18n>consignee}" labelFor="claimConsignee"/><Input id="claimConsignee" width="100%" placeholder="{i18n>consigneePlaceholder}" value="{filter>/consignee}"/></VBox>
+                                <VBox><Label text="{i18n>docDateFrom}" labelFor="claimDocDateFrom"/><DatePicker id="claimDocDateFrom" width="100%" displayFormat="dd/MM/yyyy" valueFormat="yyyy-MM-dd" value="{filter>/docDateFrom}"/></VBox>
+                                <VBox><Label text="{i18n>docDateTo}" labelFor="claimDocDateTo"/><DatePicker id="claimDocDateTo" width="100%" displayFormat="dd/MM/yyyy" valueFormat="yyyy-MM-dd" value="{filter>/docDateTo}"/></VBox>
+                                <VBox><Label text="{i18n>invoiceNumber}" required="true" labelFor="claimInvoiceNumber"/><Input id="claimInvoiceNumber" width="100%" placeholder="{i18n>invoiceNumberPlaceholder}" value="{filter>/invoiceNumber}"/></VBox>
+                                <VBox><Label text="{i18n>gstInvoiceNumber}" required="true" labelFor="claimGstInvoiceNumber"/><Input id="claimGstInvoiceNumber" width="100%" placeholder="{i18n>gstInvoiceNumber}" value="{filter>/gstInvoiceNumber}"/></VBox>
+                                <VBox><Label text="{i18n>invoicingLocation}" labelFor="claimInvoicingLocation"/><ComboBox id="claimInvoicingLocation" width="100%" placeholder="{i18n>invoicingLocation}" selectedKey="{filter>/invoicingLocation}" items="{filter>/invoicingLocations}"><core:Item key="{filter>key}" text="{filter>name}"/></ComboBox></VBox>
+                                <VBox><Label text="{i18n>product}" labelFor="claimProduct"/><Input id="claimProduct" width="100%" placeholder="{i18n>product}" value="{filter>/product}"/></VBox>
+                                <HBox class="dpClaimInProcess" alignItems="Center"><CheckBox text="{i18n>inProcessClaims}" selected="{filter>/inProcess}"/></HBox>
                             </grid:CSSGrid>
                             <HBox class="dpClaimSearchActions" justifyContent="End"><Button text="{i18n>search}" type="Emphasized" press=".onSearch"/></HBox>
                         </VBox>
@@ -67,11 +71,14 @@
                 <f:Card class="dpTableCard" visible="{= ${ui>/step} === 1 &amp;&amp; ${ui>/searched} }">
                     <f:content>
                         <VBox class="dpClaimsResultsBox" renderType="Bare" width="100%">
-                            <Table
+                                <Table
                                 id="idClaimsTable"
-                                class="dpPaymentsTable dpClaimsResultTable"
-                                fixedLayout="true"
-                                items="{claims>/claims}">
+                                class="dpPaymentsTable"
+                                    growing="true"
+                                    growingThreshold="20"
+                                    growingScrollToLoad="true"
+                                    selectionChange=".onClaimSelectionChange"
+                                    items="{claims>/claims}">
                                 <headerToolbar>
                                     <OverflowToolbar class="dpTableToolbar">
                                         <Title text="{i18n>searchResults}" titleStyle="H6"/>
@@ -82,26 +89,26 @@
                                     </OverflowToolbar>
                                 </headerToolbar>
                                 <columns>
-                                    <Column width="4%"><Text text="{i18n>select}"/></Column>
-                                    <Column width="7%"><Text text="{i18n>colBusinessArea}"/></Column>
-                                    <Column width="11%"><Text text="{i18n>invoicingLocation}"/></Column>
-                                    <Column width="8%"><Text text="{i18n>colDocNo}"/></Column>
-                                    <Column width="6%"><Text text="{i18n>colDeliveryOrder}"/></Column>
-                                    <Column width="4%"><Text text="{i18n>colItem}"/></Column>
-                                    <Column width="8%"><Text text="{i18n>colComplaintRef}"/></Column>
-                                    <Column width="7%"><Text text="{i18n>colDocDate}"/></Column>
-                                    <Column width="6%"><Text text="{i18n>colPaymentStatus}"/></Column>
-                                    <Column width="5%"><Text text="{i18n>colConsignee}"/></Column>
-                                    <Column width="7%"><Text text="{i18n>product}"/></Column>
-                                    <Column width="5%"><Text text="{i18n>colSTaxType}"/></Column>
-                                    <Column width="9%"><Text text="{i18n>colClaimStatus}"/></Column>
-                                    <Column width="5%"><Text text="{i18n>reLaunch}"/></Column>
-                                    <Column width="8%"><Text text="{i18n>recentRejectedClaim}"/></Column>
+                                    <Column width="4rem"><Text text="{i18n>select}"/></Column>
+                                    <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colBusinessArea}"/></Column>
+                                    <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>invoicingLocation}"/></Column>
+                                    <Column><Text text="{i18n>colDocNo}"/></Column>
+                                    <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colDeliveryOrder}"/></Column>
+                                    <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colItem}"/></Column>
+                                    <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colComplaintRef}"/></Column>
+                                    <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colDocDate}"/></Column>
+                                    <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colPaymentStatus}"/></Column>
+                                    <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colConsignee}"/></Column>
+                                    <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>product}"/></Column>
+                                    <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colSTaxType}"/></Column>
+                                    <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colClaimStatus}"/></Column>
+                                    <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>reLaunch}"/></Column>
+                                    <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>recentRejectedClaim}"/></Column>
                                 </columns>
                                 <items>
                                     <ColumnListItem vAlign="Middle">
                                         <cells>
-                                            <CheckBox selected="{claims>selected}"/>
+                                            <CheckBox selected="{claims>selected}" select=".onClaimSelectionChange"/>
                                             <Text text="{claims>businessArea}"/>
                                             <Text text="{claims>invoicingLocation}"/>
                                             <Link text="{claims>docNo}"/>
@@ -120,23 +127,117 @@
                                     </ColumnListItem>
                                 </items>
                             </Table>
-                            <HBox class="dpClaimsTableFooter" alignItems="Center" justifyContent="SpaceBetween">
-                                <Text text="{= ${ui>/resultCount} + ' ' + ${i18n>items} }"/>
-                                <HBox alignItems="Center">
-                                    <Button icon="sap-icon://slim-arrow-left" type="Transparent" enabled="false"/>
-                                    <Button text="1" type="Transparent" class="dpCurrentPage"/>
-                                    <Button icon="sap-icon://slim-arrow-right" type="Transparent" enabled="false"/>
-                                </HBox>
-                            </HBox>
+                            <Text class="dpItemCount" text="{= ${ui>/resultCount} + ' ' + ${i18n>items} }"/>
                         </VBox>
                     </f:content>
                 </f:Card>
 
-                <f:Card class="dpClaimStepTwoCard" visible="{= ${ui>/step} === 2 }">
+                <f:Card class="dpTableCard" visible="{= ${ui>/step} === 2 }">
                     <f:content>
-                        <VBox class="dpClaimStepTwoContent" renderType="Bare">
-                            <Title text="{i18n>claimStepTwo}" titleStyle="H5"/>
-                            <Text text="{i18n>claimStepTwoPlaceholder}"/>
+                        <VBox class="dpClaimsResultsBox" renderType="Bare" width="100%">
+                            <OverflowToolbar class="dpTableToolbar">
+                                <Title text="{i18n>selectedInvoiceClaim}" titleStyle="H6"/>
+                                <ToolbarSpacer/>
+                                <Button text="{i18n>removeAll}" press=".onRemoveAllClaims"/>
+                                <Button text="{i18n>adjust}" press=".onAdjustClaims"/>
+                                <Button text="{i18n>modify}" enabled="false"/>
+                            </OverflowToolbar>
+                            <ScrollContainer horizontal="true" vertical="false" width="100%" height="auto">
+                                <Table
+                                    id="idSelectedClaimsTable"
+                                    class="dpPaymentsTable"
+                                    fixedLayout="false"
+                                    width="130rem"
+                                    items="{ui>/selectedClaims}">
+                                    <columns>
+                                        <Column width="5rem" hAlign="Center"><Text text="{i18n>deselect}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>invoiceShortNumber}"/></Column>
+                                        <Column width="6rem"><Text text="{i18n>colDeliveryOrder}"/></Column>
+                                        <Column width="5rem"><Text text="{i18n>colItem}"/></Column>
+                                        <Column width="7rem"><Text text="{i18n>invoiceDate}"/></Column>
+                                        <Column width="7rem" hAlign="End"><Text text="{i18n>invoiceAmount}"/></Column>
+                                        <Column width="7rem" hAlign="End"><Text text="{i18n>invoiceQuantity}"/></Column>
+                                        <Column width="7rem"><Text text="{i18n>claimHistory}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>product}"/></Column>
+                                        <Column width="7rem" hAlign="End"><Text text="{i18n>claimQuantity}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>claimType}"/></Column>
+                                        <Column width="7rem"><Text text="{i18n>amount}"/></Column>
+                                        <Column width="7rem"><Text text="{i18n>consignee}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>crmReferenceNumber}"/></Column>
+                                        <Column width="6rem" hAlign="Center"><Text text="{i18n>cenvat}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>otherCharges}"/></Column>
+                                        <Column width="7rem" hAlign="End"><Text text="{i18n>colClaimValue}"/></Column>
+                                        <Column width="7rem"><Text text="{i18n>freight}"/></Column>
+                                        <Column width="9rem"><Text text="{i18n>remarks}"/></Column>
+                                    </columns>
+                                    <items>
+                                        <ColumnListItem vAlign="Middle">
+                                            <cells>
+                                                <CheckBox selected="{ui>selected}" select=".onSelectedClaimToggle"/>
+                                                <Link text="{ui>invoiceNumber}"/>
+                                                <Text text="{ui>deliveryOrder}"/>
+                                                <Text text="{ui>item}"/>
+                                                <Text text="{path:'ui>docDate', type:'DateType', formatOptions:{source:{pattern:'yyyy-MM-dd'}, pattern:'M/d/yyyy'}}"/>
+                                                <Text text="{path:'ui>invoiceAmount', formatter:'formatter.amount'}"/>
+                                                <Text text="{ui>invoiceQuantity}"/>
+                                                <Text text="{ui>claimHistory}"/>
+                                                <Text text="{ui>product}"/>
+                                                <Text text="{ui>claimQuantity}"/>
+                                                <Text text="{ui>claimType}"/>
+                                                <Input value="{ui>amount}" placeholder="{i18n>placeAmount}" width="6rem"/>
+                                                <Text text="{ui>consignee}"/>
+                                                <Text text="{ui>crmReferenceNumber}"/>
+                                                <CheckBox selected="{ui>cenvat}"/>
+                                                <Input value="{ui>otherCharges}" placeholder="{i18n>placeAmount}" width="6rem"/>
+                                                <Text text="{path:'ui>claimValue', formatter:'formatter.amount'}"/>
+                                                <Input value="{ui>freight}" placeholder="{i18n>placeAmount}" width="6rem"/>
+                                                <Input value="{ui>remarks}" placeholder="{i18n>remarksPlaceholder}" width="8rem"/>
+                                            </cells>
+                                        </ColumnListItem>
+                                    </items>
+                                </Table>
+                            </ScrollContainer>
+                            <Text class="dpItemCount" text="{= ${ui>/selectedClaimCount} + ' ' + ${i18n>items} }"/>
+                        </VBox>
+                    </f:content>
+                </f:Card>
+
+                <f:Card visible="{= ${ui>/step} === 2 }">
+                    <f:content>
+                        <VBox class="dpClaimTotalAmount" renderType="Bare">
+                            <Label text="{i18n>totalAmount}" labelFor="claimTotalAmount"/>
+                            <Input id="claimTotalAmount" value="{ui>/totalAmount}" editable="false" width="11rem"/>
+                        </VBox>
+                    </f:content>
+                </f:Card>
+
+                <f:Card visible="{= ${ui>/step} === 2 }">
+                    <f:content>
+                        <VBox class="dpClaimDebitNote" renderType="Bare" width="100%">
+                            <Title text="{i18n>debitNoteDetails}" titleStyle="H6"/>
+                            <grid:CSSGrid class="dpClaimDebitNoteGrid" gridTemplateColumns="repeat(4, minmax(0, 1fr))" gridGap="0.75rem">
+                                <VBox><Label text="{i18n>debitNoteNumber}" labelFor="claimDebitNoteNumber"/><Input id="claimDebitNoteNumber" value="{claimEntry>/debitNoteNumber}"/></VBox>
+                                <VBox><Label text="{i18n>debitNoteDate}" labelFor="claimDebitNoteDate"/><DatePicker id="claimDebitNoteDate" value="{claimEntry>/debitNoteDate}" valueFormat="yyyy-MM-dd" displayFormat="dd/MM/yyyy"/></VBox>
+                                <VBox><Label text="{i18n>debitNoteAmount}" labelFor="claimDebitNoteAmount"/><Input id="claimDebitNoteAmount" type="Number" value="{claimEntry>/debitNoteAmount}"/></VBox>
+                                <VBox><Label text="{i18n>debitNoteGstAmount}" labelFor="claimDebitNoteGstAmount"/><Input id="claimDebitNoteGstAmount" type="Number" value="{claimEntry>/debitNoteGstAmount}"/></VBox>
+                            </grid:CSSGrid>
+                            <Label text="{i18n>attachments}" class="sapUiTinyMarginTop"/>
+                            <VBox class="dpClaimAttachments" renderType="Bare">
+                                <FlexBox alignItems="Center" wrap="Wrap">
+                                    <u:FileUploader width="12rem" buttonText="{i18n>chooseFile}"/>
+                                    <Button text="{i18n>uploadFile}" icon="sap-icon://upload" type="Transparent"/>
+                                </FlexBox>
+                                <FlexBox alignItems="Center" wrap="Wrap">
+                                    <u:FileUploader width="12rem" buttonText="{i18n>chooseFile}"/>
+                                    <Button text="{i18n>uploadFile}" icon="sap-icon://upload" type="Transparent"/>
+                                </FlexBox>
+                                <FlexBox alignItems="Center" wrap="Wrap">
+                                    <u:FileUploader width="12rem" buttonText="{i18n>chooseFile}"/>
+                                    <Button text="{i18n>uploadFile}" icon="sap-icon://upload" type="Transparent"/>
+                                </FlexBox>
+                            </VBox>
+                            <Label text="{i18n>remarks}" class="sapUiTinyMarginTop" labelFor="claimRemarks"/>
+                            <TextArea id="claimRemarks" value="{claimEntry>/remarks}" rows="3" width="100%" placeholder="{i18n>enterRemarks}"/>
                         </VBox>
                     </f:content>
                 </f:Card>
@@ -147,7 +248,7 @@
             <OverflowToolbar>
                 <ToolbarSpacer/>
                 <Button text="{i18n>cancel}" type="Transparent" press=".onCancel"/>
-                <Button icon="sap-icon://navigation-right-arrow" text="{i18n>next}" press=".onNext" visible="{= ${ui>/step} === 1 }"/>
+                <Button icon="sap-icon://navigation-right-arrow" text="{i18n>next}" press=".onNext" visible="{= ${ui>/step} === 1 }" enabled="{= ${ui>/selectedCount} > 0 }"/>
                 <Button text="{i18n>back}" type="Transparent" press=".onBack" visible="{= ${ui>/step} === 2 }"/>
                 <Button text="{i18n>submit}" type="Emphasized" enabled="{= ${ui>/step} === 2 }" press=".onSubmit"/>
             </OverflowToolbar>

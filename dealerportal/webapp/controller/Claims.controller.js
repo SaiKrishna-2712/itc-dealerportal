@@ -11,7 +11,8 @@ sap.ui.define([
 
         onInit: function () {
             this.getView().setModel(new JSONModel(this._getDefaultFilters()), "filter");
-            this.getView().setModel(new JSONModel({ step: 1, searched: false, filtersVisible: true, resultCount: 0 }), "ui");
+            this.getView().setModel(new JSONModel(this._getDefaultUi()), "ui");
+            this.getView().setModel(new JSONModel(this._getDefaultClaimEntry()), "claimEntry");
 
             this.getOwnerComponent().getRouter()
                 .getRoute("RouteClaims")
@@ -19,8 +20,32 @@ sap.ui.define([
         },
 
         _onRouteMatched: function () {
-            this.getView().getModel("ui").setData({ step: 1, searched: false, filtersVisible: true, resultCount: 0 });
+            this.getView().getModel("ui").setData(this._getDefaultUi());
             this.getView().getModel("filter").setData(this._getDefaultFilters());
+            this.getView().getModel("claimEntry").setData(this._getDefaultClaimEntry());
+        },
+
+        _getDefaultUi: function () {
+            return {
+                step: 1,
+                searched: false,
+                filtersVisible: true,
+                resultCount: 0,
+                selectedCount: 0,
+                selectedClaimCount: 0,
+                selectedClaims: [],
+                totalAmount: 0
+            };
+        },
+
+        _getDefaultClaimEntry: function () {
+            return {
+                debitNoteNumber: "",
+                debitNoteDate: "",
+                debitNoteAmount: "",
+                debitNoteGstAmount: "",
+                remarks: ""
+            };
         },
 
         _getDefaultFilters: function () {
@@ -86,6 +111,7 @@ sap.ui.define([
                 this.getView().getModel("ui").setProperty("/resultCount", oBinding.getLength());
             }
             this.getView().getModel("ui").setProperty("/searched", true);
+            this._updateSelectedCount();
         },
 
         onToggleFilters: function () {
@@ -94,7 +120,7 @@ sap.ui.define([
         },
 
         onNext: function () {
-            this.getView().getModel("ui").setProperty("/step", 2);
+            this.onMoveToClaims();
         },
 
         onBack: function () {
@@ -113,15 +139,47 @@ sap.ui.define([
                 MessageToast.show("Select at least one item");
                 return;
             }
-            this.getView().getModel("ui").setProperty("/step", 2);
+            var oUi = this.getView().getModel("ui");
+            oUi.setProperty("/selectedClaims", aSelected.map(function (oClaim) {
+                return Object.assign({
+                    _sourceIndex: (this.getView().getModel("claims").getProperty("/claims") || []).indexOf(oClaim),
+                    invoiceAmount: 0,
+                    invoiceQuantity: "",
+                    claimHistory: "0",
+                    claimQuantity: "",
+                    amount: "",
+                    crmReferenceNumber: "",
+                    cenvat: false,
+                    otherCharges: "",
+                    freight: "",
+                    remarks: ""
+                }, oClaim);
+            }.bind(this)));
+            oUi.setProperty("/selectedClaimCount", aSelected.length);
+            oUi.setProperty("/totalAmount", aSelected.reduce(function (nTotal, oClaim) {
+                return nTotal + Number(oClaim.claimValue || 0);
+            }, 0));
+            oUi.setProperty("/step", 2);
         },
 
         onSelectAll: function () {
             this._setAllResultsSelected(true);
+            this._updateSelectedCount();
         },
 
         onDeselectAll: function () {
             this._setAllResultsSelected(false);
+            this._updateSelectedCount();
+        },
+
+        onClaimSelectionChange: function () {
+            this._updateSelectedCount();
+        },
+
+        _updateSelectedCount: function () {
+            var aClaims = this.getView().getModel("claims").getProperty("/claims") || [];
+            var iCount = aClaims.filter(function (oClaim) { return oClaim.selected; }).length;
+            this.getView().getModel("ui").setProperty("/selectedCount", iCount);
         },
 
         _setAllResultsSelected: function (bSelected) {
@@ -135,6 +193,38 @@ sap.ui.define([
 
         onSubmit: function () {
             MessageToast.show("Claim submitted");
+        },
+
+        onRemoveAllClaims: function () {
+            this._setAllResultsSelected(false);
+            this.getView().getModel("ui").setProperty("/selectedClaims", []);
+            this.getView().getModel("ui").setProperty("/selectedClaimCount", 0);
+            this.getView().getModel("ui").setProperty("/totalAmount", 0);
+            this._updateSelectedCount();
+        },
+
+        onSelectedClaimToggle: function (oEvent) {
+            var oContext = oEvent.getSource().getBindingContext("ui");
+            var oSelectedClaim = oContext.getObject();
+            var bSelected = oEvent.getParameter("selected");
+            var oClaimsModel = this.getView().getModel("claims");
+
+            oContext.getModel().setProperty(oContext.getPath() + "/selected", bSelected);
+            if (oSelectedClaim._sourceIndex >= 0) {
+                oClaimsModel.setProperty("/claims/" + oSelectedClaim._sourceIndex + "/selected", bSelected);
+            }
+            this._updateSelectedCount();
+            var aSelected = (oClaimsModel.getProperty("/claims") || []).filter(function (oClaim) {
+                return oClaim.selected;
+            });
+            this.getView().getModel("ui").setProperty("/selectedClaimCount", aSelected.length);
+            this.getView().getModel("ui").setProperty("/totalAmount", aSelected.reduce(function (nTotal, oClaim) {
+                return nTotal + Number(oClaim.claimValue || 0);
+            }, 0));
+        },
+
+        onAdjustClaims: function () {
+            MessageToast.show("Adjust selected claims in the table");
         },
 
         onNewClaim: function () {

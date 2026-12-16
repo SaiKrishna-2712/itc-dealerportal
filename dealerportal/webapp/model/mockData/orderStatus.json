@@ -1,0 +1,8 @@
+{
+  "data": [
+    { "label": "Open",         "value": 129, "tone": "open" },
+    { "label": "Acknowledged", "value": 59,  "tone": "ack" },
+    { "label": "In Dispatch",  "value": 40,  "tone": "dispatch" },
+    { "label": "Completed",    "value": 20,  "tone": "done" }
+  ]
+}

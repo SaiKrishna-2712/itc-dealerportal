@@ -70,7 +70,8 @@
         "sap.f": {},
         "sap.ui.layout": {},
         "sap.ui.comp": {},
-        "sap.ui.table": {}
+        "sap.ui.table": {},
+        "sap.viz": {}
       }
     },
     "contentDensities": {
@@ -114,6 +115,9 @@
       "claims": {
         "type": "sap.ui.model.json.JSONModel",
         "uri": "model/mockData/claims.json"
+      },
+      "userModel": {
+        "type": "sap.ui.model.json.JSONModel"
       }
     },
     "resources": {

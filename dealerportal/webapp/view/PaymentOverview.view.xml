@@ -82,7 +82,7 @@
                             <ScrollContainer
                                 class="dpOverviewTableScroll"
                                 width="100%"
-                                height="14rem"
+                                height="auto"
                                 horizontal="true"
                                 vertical="true">
                                 <Table

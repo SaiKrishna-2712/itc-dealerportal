@@ -1,0 +1,18 @@
+{
+  "data": [{
+        "Label": "Dispatch Created",
+        "Count": 86
+    },
+    {
+        "Label": "Dispatched",
+        "Count": 72
+    },
+    {
+        "Label": "In Transit",
+        "Count": 58
+    },
+    {
+        "Label": "Delivered",
+        "Count": 54
+    }]
+}

@@ -1,0 +1,167 @@
+<mvc:View
+    controllerName="com.itc.dealerportal.controller.DealerFGStock"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.f"
+    xmlns:grid="sap.ui.layout.cssgrid"
+    xmlns="sap.m">
+
+    <Page id="idDealerFGStockPage" class="dpPayments" showHeader="false" backgroundDesign="Transparent">
+        <content>
+            <grid:CSSGrid class="dpBody" gridTemplateColumns="minmax(0, 1fr)" gridGap="0.5rem">
+                <Toolbar class="dpPageTitle">
+                    <Title text="{i18n>dealerFGStockTitle}" titleStyle="H3"/>
+                    <ToolbarSpacer/>
+                    <Button text="{i18n>manageEmailScheduler}" icon="sap-icon://action-settings" press=".onManageEmailScheduler"/>
+                </Toolbar>
+
+                <f:Card class="dpFilterPanel">
+                    <f:content>
+                        <VBox renderType="Bare" width="100%">
+                            <OverflowToolbar class="dpTableToolbar">
+                                <Title text="{i18n>searchCriteria}" titleStyle="H6"/>
+                                <ToolbarSpacer/>
+                                <Button text="{fg>/filterToggleText}" type="Transparent" press=".onToggleFilters"/>
+                            </OverflowToolbar>
+                            <VBox class="sapUiSmallMargin" renderType="Bare" visible="{fg>/filtersVisible}">
+                                <grid:CSSGrid gridTemplateColumns="repeat(auto-fit, minmax(12rem, 1fr))" gridGap="0.75rem">
+                                    <VBox renderType="Bare">
+                                        <Label text="{i18n>customer}" required="true" labelFor="fgCustomer"/>
+                                        <ComboBox id="fgCustomer" width="100%" placeholder="{i18n>select}" selectedKey="{fgFilter>/customer}" items="{fg>/customers}">
+                                            <core:Item key="{fg>key}" text="{fg>text}"/>
+                                        </ComboBox>
+                                    </VBox>
+                                    <VBox renderType="Bare">
+                                        <Label text="{i18n>orderFromToDate}" required="true" labelFor="fgOrderDateRange"/>
+                                        <DateRangeSelection id="fgOrderDateRange" width="100%" delimiter=" - " dateValue="{fgFilter>/dateFrom}" secondDateValue="{fgFilter>/dateTo}" displayFormat="dd/MM/yyyy"/>
+                                    </VBox>
+                                    <VBox renderType="Bare">
+                                        <Label text="{i18n>plant}" required="true" labelFor="fgPlant"/>
+                                        <ComboBox id="fgPlant" width="100%" placeholder="{i18n>select}" selectedKey="{fgFilter>/plant}" items="{fg>/plants}">
+                                            <core:Item key="{fg>key}" text="{fg>text}"/>
+                                        </ComboBox>
+                                    </VBox>
+                                    <VBox renderType="Bare">
+                                        <Label text="{i18n>stocksAsOn}"/>
+                                        <Text text="{fg>/stocksAsOn}"/>
+                                    </VBox>
+                                </grid:CSSGrid>
+                                <HBox class="sapUiSmallMarginTop" alignItems="Center" justifyContent="SpaceBetween" wrap="Wrap">
+                                    <Button text="{i18n>emailScheduler}" icon="sap-icon://email" enabled="false"/>
+                                    <HBox alignItems="Center" justifyContent="End">
+                                        <Button width="4rem" text="{i18n>search}" type="Emphasized" press=".onSearch"/>
+                                        <Button class="sapUiTinyMarginBegin" width="4rem" text="{i18n>reset}" press=".onReset"/>
+                                    </HBox>
+                                </HBox>
+                            </VBox>
+                        </VBox>
+                    </f:content>
+                </f:Card>
+
+                <f:Card class="dpTableCard" visible="{fg>/showResults}">
+                    <f:content>
+                        <VBox class="dpTableBox" renderType="Bare" width="100%">
+                            <OverflowToolbar class="dpTableToolbar">
+                                <ToolbarSpacer/>
+                                <Button text="{i18n>export}" icon="sap-icon://download" press=".onExport"/>
+                            </OverflowToolbar>
+                            <ScrollContainer class="dpScroll" width="100%" height="auto" horizontal="true" vertical="false">
+                                <Table id="idDealerFGStockTable" width="293rem" fixedLayout="true" items="{fg>/pagedRows}">
+                                    <columns>
+                                        <Column width="3rem" hAlign="Center"><CheckBox tooltip="{i18n>selectAll}" selected="{fg>/allSelected}" select=".onSelectAll"/></Column>
+                                        <Column width="7rem"><Text text="{i18n>fgMachineId}"/></Column>
+                                        <Column width="7rem"><Text text="{i18n>fgStorageLoc}"/></Column>
+                                        <Column width="12rem"><Text text="{i18n>fgStorageLocDesc}"/></Column>
+                                        <Column width="7rem"><Text text="{i18n>fgFinishMill}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>fgCustPo}"/></Column>
+                                        <Column width="9rem"><Text text="{i18n>fgCustPoItem}"/></Column>
+                                        <Column width="12rem"><Text text="{i18n>fgCustReqstdDate}"/></Column>
+                                        <Column width="9rem"><Text text="{i18n>fgOrderNo}"/></Column>
+                                        <Column width="6rem"><Text text="{i18n>fgItem}"/></Column>
+                                        <Column width="10rem"><Text text="{i18n>fgMatlCode}"/></Column>
+                                        <Column width="16rem"><Text text="{i18n>fgMatlDesc}"/></Column>
+                                        <Column width="7rem"><Text text="{i18n>fgPutup}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>fgPkgType}"/></Column>
+                                        <Column width="6rem" hAlign="End"><Text text="{i18n>fgGsm}"/></Column>
+                                        <Column width="6rem" hAlign="End"><Text text="{i18n>fgWidth}"/></Column>
+                                        <Column width="7rem" hAlign="End"><Text text="{i18n>fgLength}"/></Column>
+                                        <Column width="6rem" hAlign="End"><Text text="{i18n>fgRmWeight}"/></Column>
+                                        <Column width="6rem" hAlign="End"><Text text="{i18n>fgOd}"/></Column>
+                                        <Column width="8rem" hAlign="End"><Text text="{i18n>fgRollsPack}"/></Column>
+                                        <Column width="12rem" hAlign="End"><Text text="{i18n>fgNumberUnits}"/></Column>
+                                        <Column width="8rem" hAlign="End"><Text text="{i18n>fgNettWeight}"/></Column>
+                                        <Column width="9rem" hAlign="End"><Text text="{i18n>fgShippedQty}"/></Column>
+                                        <Column width="9rem" hAlign="End"><Text text="{i18n>fgBalanceQty}"/></Column>
+                                        <Column width="10rem"><Text text="{i18n>fgConsigneeCo}"/></Column>
+                                        <Column width="12rem"><Text text="{i18n>fgConsigneeName}"/></Column>
+                                        <Column width="16rem"><Text text="{i18n>fgDeliveryNameDestination}"/></Column>
+                                        <Column width="5rem" hAlign="End"><Text text="{i18n>fgAge}"/></Column>
+                                        <Column width="10rem"><Text text="{i18n>fgReportGenerated}"/></Column>
+                                        <Column width="7rem" hAlign="End"><Text text="{i18n>fgCoreDia}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>fgCoreType}"/></Column>
+                                        <Column width="5rem" hAlign="End"><Text text="{i18n>fgPly}"/></Column>
+                                        <Column width="12rem"><Text text="{i18n>fgGrainDirection}"/></Column>
+                                        <Column width="10rem" hAlign="End"><Text text="{i18n>fgGrossWeight}"/></Column>
+                                    </columns>
+                                    <items>
+                                        <ColumnListItem vAlign="Middle">
+                                            <cells>
+                                                <CheckBox selected="{fg>selected}" select=".onStockRowSelectionChange"/>
+                                                <Text text="{fg>machineId}"/>
+                                                <Text text="{fg>storageLoc}"/>
+                                                <Text text="{fg>storageLocDesc}"/>
+                                                <Text text="{fg>finishMill}"/>
+                                                <Text text="{fg>custPo}"/>
+                                                <Text text="{fg>custPoItem}"/>
+                                                <Text text="{fg>custReqstdDate}"/>
+                                                <Text text="{fg>orderNo}"/>
+                                                <Text text="{fg>item}"/>
+                                                <Text text="{fg>matlCode}"/>
+                                                <Text text="{fg>matlDesc}"/>
+                                                <Text text="{fg>putup}"/>
+                                                <Text text="{fg>pkgType}"/>
+                                                <Text text="{fg>gsm}"/>
+                                                <Text text="{fg>width}"/>
+                                                <Text text="{fg>length}"/>
+                                                <Text text="{fg>rmWeight}"/>
+                                                <Text text="{fg>od}"/>
+                                                <Text text="{fg>rollsPack}"/>
+                                                <Text text="{fg>numberUnits}"/>
+                                                <Text text="{fg>nettWeight}"/>
+                                                <Text text="{fg>shippedQty}"/>
+                                                <Text text="{fg>balanceQty}"/>
+                                                <Text text="{fg>consigneeCo}"/>
+                                                <Text text="{fg>consigneeName}"/>
+                                                <Text text="{fg>deliveryNameDestination}"/>
+                                                <Text text="{fg>age}"/>
+                                                <Text text="{fg>reportGenerated}"/>
+                                                <Text text="{fg>coreDia}"/>
+                                                <Text text="{fg>coreType}"/>
+                                                <Text text="{fg>ply}"/>
+                                                <Text text="{fg>grainDirection}"/>
+                                                <Text text="{fg>grossWeight}"/>
+                                            </cells>
+                                        </ColumnListItem>
+                                    </items>
+                                </Table>
+                            </ScrollContainer>
+                            <OverflowToolbar>
+                                <Text text="{fg>/itemCount}"/>
+                                <ToolbarSpacer/>
+                                <Button icon="sap-icon://navigation-left-arrow" enabled="{fg>/hasPreviousPage}" press=".onPreviousPage"/>
+                                <Button text="{fg>/pageLabel}" enabled="false" tooltip="{fg>/pageCountLabel}"/>
+                                <Button icon="sap-icon://navigation-right-arrow" enabled="{fg>/hasNextPage}" press=".onNextPage"/>
+                                <Select width="4rem" selectedKey="{fg>/pageSize}" change=".onPageSizeChange">
+                                    <core:Item key="10" text="10"/>
+                                    <core:Item key="20" text="20"/>
+                                    <core:Item key="50" text="50"/>
+                                </Select>
+                                <Text text="{i18n>itemsPerPage}"/>
+                            </OverflowToolbar>
+                        </VBox>
+                    </f:content>
+                </f:Card>
+            </grid:CSSGrid>
+        </content>
+    </Page>
+</mvc:View>

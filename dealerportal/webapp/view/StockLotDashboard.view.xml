@@ -1,0 +1,127 @@
+<mvc:View
+    controllerName="com.itc.dealerportal.controller.StockLotDashboard"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.f"
+    xmlns:grid="sap.ui.layout.cssgrid"
+    xmlns="sap.m"
+>
+    <Page
+        id="idStockLotDashboardPage"
+        class="dpPayments"
+        showHeader="false"
+        backgroundDesign="Transparent"
+    >
+        <content>
+            <grid:CSSGrid
+                class="dpBody"
+                gridTemplateColumns="minmax(0, 1fr)"
+                gridGap="0.5rem"
+            >
+                <Toolbar class="dpPageTitle">
+                    <Title
+                        text="Stock lot Creation"
+                        titleStyle="H3"
+                    />
+                    <ToolbarSpacer />
+                    <Button
+                        text="Create Stock lot"
+                        icon="sap-icon://add"
+                        type="Emphasized"
+                        press="onCreateStockLot"
+                    />
+                </Toolbar>
+
+                <!-- KPI tiles: 4 equal columns across the full page width -->
+                <grid:CSSGrid
+                    gridTemplateColumns="repeat(4, minmax(0, 1fr))"
+                    gridGap="1rem"
+                    class="sapUiTinyMarginBottom"
+                    items="{dash>/dashboardKPI}"
+                >
+                    <VBox class="dpKpiTile">
+                        <customData>
+                            <core:CustomData
+                                key="tone"
+                                value="{dash>tone}"
+                                writeToDom="true"
+                            />
+                        </customData>
+                        <Label text="{dash>label}" design="Bold" />
+                        <Title text="{dash>value}" titleStyle="H4" />
+                    </VBox>
+                </grid:CSSGrid>
+
+                <!-- Table -->
+                <f:Card class="dpSalesFilterCard dpStockLotCard">
+                    <f:content>
+                        <ScrollContainer
+                            width="100%"
+                            horizontal="true"
+                            vertical="false"
+                        >
+                            <Table
+                                id="stockLotTable"
+                                items="{dash>/dashboardAuctions}"
+                                fixedLayout="false"
+                                growing="true"
+                                growingThreshold="20"
+                                noDataText="No stock lots found"
+                            >
+                                <headerToolbar>
+                                    <OverflowToolbar>
+                                        <ToolbarSpacer />
+                                        <SearchField
+                                            width="14rem"
+                                            placeholder="Search"
+                                            search="onSearch"
+                                            liveChange="onSearch"
+                                        />
+                                        <Button
+                                            text="Export"
+                                            icon="sap-icon://download"
+                                            type="Transparent"
+                                            press="onExport"
+                                        />
+                                    </OverflowToolbar>
+                                </headerToolbar>
+                                <columns>
+                                     <Column width="16%" minScreenWidth="Tablet"><Text text="Lot/Reference No." wrapping="false" /></Column>
+                                    <Column width="12%"><Text text="Uploaded On" wrapping="false" /></Column>
+                                    <Column width="28%"><Text text="Bidding Period" wrapping="false" /></Column>
+                                    <Column width="14%"><Text text="Invited Dealers" wrapping="false" /></Column>
+                                    <Column width="14%"><Text text="Bids Received" wrapping="false" /></Column>
+                                    <Column width="16%"><Text text="Status" wrapping="false" /></Column>
+                                </columns>
+                                <items>
+                                    <ColumnListItem class="dpStockLotRow">
+                                        <cells>
+                                            <Link
+                                                text="{dash>lotNo}"
+                                                wrapping="false"
+                                                press="onLotPress"
+                                            />
+                                            <Text text="{dash>uploadedOn}" wrapping="false" />
+                                            <Text
+                                                text="{dash>biddingStart} - {dash>biddingEnd}"
+                                                wrapping="false"
+                                            />
+                                            <Text text="{dash>invitedDealers}" wrapping="false" />
+                                            <Text text="{dash>bidsReceived}" wrapping="false" />
+                                            <ObjectStatus
+                                                class="dpStatusBadge"
+                                                text="{dash>status}"
+                                                inverted="true"
+                                                state="{path: 'dash>status', formatter: '.formatStatusState'}"
+                                            />
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+                        </ScrollContainer>
+                    </f:content>
+                </f:Card>
+            </grid:CSSGrid>
+        </content>
+    </Page>
+</mvc:View>
