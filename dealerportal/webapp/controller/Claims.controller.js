@@ -1,10 +1,8 @@
 sap.ui.define([
     "sap/ui/core/mvc/Controller",
     "sap/ui/model/json/JSONModel",
-    "sap/ui/model/Filter",
-    "sap/ui/model/FilterOperator",
     "sap/m/MessageToast"
-], function (Controller, JSONModel, Filter, FilterOperator, MessageToast) {
+], function (Controller, JSONModel, MessageToast) {
     "use strict";
 
     return Controller.extend("com.itc.dealerportal.controller.Claims", {
@@ -198,38 +196,52 @@ sap.ui.define([
         },
 
         onSearch: function (oEvent) {
-            var oFilter = this.getView().getModel("filter").getData();
-            var aFilters = [];
-
-            var oSelectedClaimType = (oFilter.claimTypes || []).find(function (oType) {
-                return oType.key === oFilter.claimType;
-            });
-            var oSelectedSubClaimType = (oFilter.subClaimTypes || []).find(function (oType) {
-                return oType.key === oFilter.subClaimType;
-            });
-            [["claimType", oSelectedClaimType ? oSelectedClaimType.name : oFilter.claimType], ["subClaimType", oSelectedSubClaimType ? oSelectedSubClaimType.name : oFilter.subClaimType], ["businessArea", oFilter.businessArea]]
-                .forEach(function (aEntry) {
-                    if (aEntry[1]) {
-                        aFilters.push(new Filter(aEntry[0], FilterOperator.EQ, aEntry[1]));
-                    }
+            var oView = this.getView();
+            var oRequest = new JSONModel();
+            oView.setBusy(true);
+            oRequest.loadData(
+                "/pspd_routing/odata/v4/finance/getClaims",
+                null,
+                true,
+                "GET",
+                false,
+                false,
+                { Accept: "application/json" }
+            ).then(function () {
+                var oData = oRequest.getData();
+                var aClaims = (Array.isArray(oData) ? oData : (oData.value || [])).map(function (oClaim) {
+                    return Object.assign({}, oClaim, {
+                        selected: !!oClaim.selected,
+                        claimYear: String(oClaim.claimYear || ""),
+                        invoiceNumber: oClaim.invoiceNumber || "",
+                        docNo: oClaim.docNo || oClaim.invoiceNumber || "",
+                        docDate: oClaim.docDate ? String(oClaim.docDate).slice(0, 10) : "",
+                        businessArea: oClaim.businessArea || "",
+                        claimValue: Number(oClaim.claimValue) || 0,
+                        claimStatus: oClaim.status || "",
+                        subClaimType: oClaim.subClaimType || "",
+                        consignee: oClaim.consignee || "",
+                        deliveryOrder: oClaim.deliveryOrder || "",
+                        item: oClaim.item || "",
+                        complaintRef: oClaim.complaintRef || "",
+                        paymentStatus: oClaim.paymentStatus || "",
+                        invoicingLocation: oClaim.invoicingLocation || "",
+                        product: oClaim.product || "",
+                        sTaxType: oClaim.sTaxType || "",
+                        reLaunch: !!oClaim.reLaunch,
+                        recentRejectedClaim: oClaim.recentRejectedClaim || ""
+                    });
                 });
-            [["invoiceNumber", oFilter.invoiceNumber], ["consignee", oFilter.consignee]]
-                .forEach(function (aEntry) {
-                    if (aEntry[1]) {
-                        aFilters.push(new Filter(aEntry[0], FilterOperator.Contains, aEntry[1]));
-                    }
-                });
-            if (oFilter.docDateFrom && oFilter.docDateTo) {
-                aFilters.push(new Filter("docDate", FilterOperator.BT, oFilter.docDateFrom, oFilter.docDateTo));
-            }
-
-            var oBinding = this.byId("idClaimsTable").getBinding("items");
-            if (oBinding) {
-                oBinding.filter(aFilters);
-                this.getView().getModel("ui").setProperty("/resultCount", oBinding.getLength());
-            }
-            this.getView().getModel("ui").setProperty("/searched", true);
-            this._updateSelectedCount();
+                oView.getModel("claims").setProperty("/claims", aClaims);
+                oView.getModel("ui").setProperty("/searched", true);
+                oView.getModel("ui").setProperty("/resultCount", aClaims.length);
+                this._updateSelectedCount();
+            }.bind(this)).catch(function (oError) {
+                console.error("Unable to load claims", oError);
+                MessageToast.show("Unable to load claims");
+            }).finally(function () {
+                oView.setBusy(false);
+            });
         },
 
         onToggleFilters: function () {

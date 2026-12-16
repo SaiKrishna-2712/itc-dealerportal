@@ -71,39 +71,39 @@
                 <f:Card class="dpTableCard" visible="{= ${ui>/step} === 1 &amp;&amp; ${ui>/searched} }">
                     <f:content>
                         <VBox class="dpClaimsResultsBox" renderType="Bare" width="100%">
+                            <OverflowToolbar class="dpTableToolbar">
+                                <Title text="{i18n>searchResults}" titleStyle="H6"/>
+                                <ToolbarSpacer/>
+                                <Button text="{i18n>selectAll}" press=".onSelectAll"/>
+                                <Button text="{i18n>deselectAll}" press=".onDeselectAll"/>
+                                <Button text="{i18n>moveToClaims}" type="Emphasized" press=".onMoveToClaims"/>
+                            </OverflowToolbar>
+                            <ScrollContainer class="dpScroll dpClaimsSearchScroll" horizontal="true" vertical="false" width="100%">
                                 <Table
-                                id="idClaimsTable"
-                                class="dpPaymentsTable"
+                                    id="idClaimsTable"
+                                    class="dpPaymentsTable dpClaimsSearchTable"
+                                    width="126rem"
                                     growing="true"
                                     growingThreshold="20"
                                     growingScrollToLoad="true"
                                     selectionChange=".onClaimSelectionChange"
                                     items="{claims>/claims}">
-                                <headerToolbar>
-                                    <OverflowToolbar class="dpTableToolbar">
-                                        <Title text="{i18n>searchResults}" titleStyle="H6"/>
-                                        <ToolbarSpacer/>
-                                        <Button text="{i18n>selectAll}" press=".onSelectAll"/>
-                                        <Button text="{i18n>deselectAll}" press=".onDeselectAll"/>
-                                        <Button text="{i18n>moveToClaims}" type="Emphasized" press=".onMoveToClaims"/>
-                                    </OverflowToolbar>
-                                </headerToolbar>
                                 <columns>
                                     <Column width="4rem"><Text text="{i18n>select}"/></Column>
-                                    <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colBusinessArea}"/></Column>
-                                    <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>invoicingLocation}"/></Column>
-                                    <Column><Text text="{i18n>colDocNo}"/></Column>
-                                    <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colDeliveryOrder}"/></Column>
-                                    <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colItem}"/></Column>
-                                    <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colComplaintRef}"/></Column>
-                                    <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colDocDate}"/></Column>
-                                    <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colPaymentStatus}"/></Column>
-                                    <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colConsignee}"/></Column>
-                                    <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>product}"/></Column>
-                                    <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colSTaxType}"/></Column>
-                                    <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colClaimStatus}"/></Column>
-                                    <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>reLaunch}"/></Column>
-                                    <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>recentRejectedClaim}"/></Column>
+                                    <Column width="9rem"><Text text="{i18n>colBusinessArea}"/></Column>
+                                    <Column width="10rem"><Text text="{i18n>invoicingLocation}"/></Column>
+                                    <Column width="9rem"><Text text="{i18n>colDocNo}"/></Column>
+                                    <Column width="9rem"><Text text="{i18n>colDeliveryOrder}"/></Column>
+                                    <Column width="6rem"><Text text="{i18n>colItem}"/></Column>
+                                    <Column width="10rem"><Text text="{i18n>colComplaintRef}"/></Column>
+                                    <Column width="7rem"><Text text="{i18n>colDocDate}"/></Column>
+                                    <Column width="8rem"><Text text="{i18n>colPaymentStatus}"/></Column>
+                                    <Column width="10rem"><Text text="{i18n>colConsignee}"/></Column>
+                                    <Column width="10rem"><Text text="{i18n>product}"/></Column>
+                                    <Column width="7rem"><Text text="{i18n>colSTaxType}"/></Column>
+                                    <Column width="8rem"><Text text="{i18n>colClaimStatus}"/></Column>
+                                    <Column width="7rem"><Text text="{i18n>reLaunch}"/></Column>
+                                    <Column width="12rem"><Text text="{i18n>recentRejectedClaim}"/></Column>
                                 </columns>
                                 <items>
                                     <ColumnListItem vAlign="Middle">
@@ -127,6 +127,7 @@
                                     </ColumnListItem>
                                 </items>
                             </Table>
+                            </ScrollContainer>
                             <Text class="dpItemCount" text="{= ${ui>/resultCount} + ' ' + ${i18n>items} }"/>
                         </VBox>
                     </f:content>

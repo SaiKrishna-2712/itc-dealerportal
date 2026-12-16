@@ -2,9 +2,40 @@ sap.ui.define([
   "com/itc/dealerportal/controller/BaseController",
   "sap/ui/model/json/JSONModel",
   "sap/ui/model/Filter",
-  "sap/ui/model/FilterOperator"
-], (BaseController, JSONModel, Filter, FilterOperator) => {
+  "sap/ui/model/FilterOperator",
+  "sap/m/MessageToast"
+], (BaseController, JSONModel, Filter, FilterOperator, MessageToast) => {
   "use strict";
+
+  function toDate(value) {
+    return value ? String(value).slice(0, 10) : "";
+  }
+
+  function mapPayment(payment) {
+    var documents = Array.isArray(payment.documents) ? payment.documents : [];
+    var submittedOn = toDate(payment.submittedOn);
+    var paymentDate = toDate(payment.paymentDate);
+    var status = payment.status || "";
+    return Object.assign({}, payment, {
+      id: payment.refNo || payment.ID || payment.id || "",
+      customer: payment.customer || payment.customerName || "",
+      submittedOn: submittedOn,
+      submittedAt: payment.submittedOn || "",
+      paymentDate: paymentDate,
+      paymentDateDisplay: paymentDate,
+      instrumentNo: payment.instrumentUtrNo || payment.instrumentNo || "",
+      amount: Number(payment.amount) || 0,
+      docCount: payment.documentCount == null ? documents.length : Number(payment.documentCount),
+      linkedInvoices: documents.length + (documents.length === 1 ? " document" : " documents"),
+      instrumentDetails: [payment.instrumentType, payment.instrumentUtrNo || payment.instrumentNo].filter(Boolean).join(" · "),
+      detailStatus: status === "Pending" ? "Pending ITC Finance" : status,
+      detailStatusState: status === "Approved" ? "Success" : (status === "Rejected" ? "Error" : "Warning"),
+      lastUpdated: toDate(payment.lastUpdated),
+      attachment: documents.map(function (document) { return document.fileName; }).filter(Boolean).join(", "),
+      documents: documents,
+      invoices: Array.isArray(payment.invoices) ? payment.invoices : []
+    });
+  }
 
   function createInvoiceItems() {
     return [
@@ -119,29 +150,14 @@ sap.ui.define([
 
   return BaseController.extend("com.itc.dealerportal.controller.Payments", {
     onInit() {
-      var aPayments = [
-        createMockPayment(0, "Approved"),
-        createMockPayment(1, "Pending"),
-        createMockPayment(2, "Rejected"),
-        createMockPayment(3, "Approved"),
-        createMockPayment(4, "Pending"),
-        createMockPayment(5, "Approved"),
-        createMockPayment(6, "Rejected"),
-        createMockPayment(7, "Pending"),
-        createMockPayment(8, "Approved"),
-        createMockPayment(9, "Pending")
-      ];
       this.getView().setModel(new JSONModel({
-        payments: aPayments,
+        payments: [],
         selectedPayment: null,
         detailTitle: "",
         previewTitle: "",
         previewSource: "",
-        customers: [{ key: "CH_JAVA", name: "CH.Java & Company" }],
-        paymentTypes: [
-          { key: "Settlement with Payment", name: "Settlement with Payment" },
-          { key: "Settlement without Payment", name: "Settlement without Payment" }
-        ],
+        customers: [],
+        paymentTypes: [],
         statuses: [
           { key: "Approved", name: "Approved" },
           { key: "Pending", name: "Pending" },
@@ -153,7 +169,38 @@ sap.ui.define([
     },
 
     _onRouteMatched() {
+      this._loadPayments();
       this._applyFilters();
+    },
+
+    _loadPayments() {
+      var oView = this.getView();
+      var oRequest = new JSONModel();
+      oView.setBusy(true);
+      oRequest.loadData(
+        "/pspd_routing/odata/v4/finance/getPayments",
+        null,
+        true,
+        "GET",
+        false,
+        false,
+        { Accept: "application/json" }
+      ).then(function () {
+        var data = oRequest.getData();
+        var aRows = (Array.isArray(data) ? data : (data.value || [])).map(mapPayment);
+        var aCustomers = Array.from(new Set(aRows.map(function (row) { return row.customer; }).filter(Boolean)));
+        var aPaymentTypes = Array.from(new Set(aRows.map(function (row) { return row.paymentType; }).filter(Boolean)));
+        var oModel = oView.getModel("payments");
+        oModel.setProperty("/payments", aRows);
+        oModel.setProperty("/customers", aCustomers.map(function (customer) { return { key: customer, name: customer }; }));
+        oModel.setProperty("/paymentTypes", aPaymentTypes.map(function (type) { return { key: type, name: type }; }));
+        this._applyFilters();
+      }.bind(this))
+        .catch(function (error) {
+          console.error("Failed to load payments", error);
+          MessageToast.show("Unable to load payments");
+        })
+        .finally(function () { oView.setBusy(false); });
     },
 
     onCreatePayment() {
