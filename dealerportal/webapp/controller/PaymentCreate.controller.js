@@ -20,6 +20,7 @@ sap.ui.define([
         .attachPatternMatched(this._onRouteMatched, this);
 
       this._loadOptions();
+      this._loadCustomers();
       this._loadPaymentTypes();
     },
 
@@ -85,6 +86,32 @@ sap.ui.define([
           oOptions.setProperty("/paymentTypes", []);
         })
         .catch(() => MessageToast.show("Unable to load payment options"));
+    },
+
+    _loadCustomers() {
+      const oRequest = new JSONModel();
+      return oRequest.loadData(
+        "/pspd_routing/odata/v4/zdealerportal/Customers",
+        null,
+        true,
+        "GET",
+        false,
+        false,
+        { Accept: "application/json" }
+      ).then(() => {
+        const oData = oRequest.getData();
+        const aCustomers = (Array.isArray(oData) ? oData : (oData.value || []))
+          .map((oCustomer) => {
+            const sId = String(oCustomer.Customer_ID || "").trim();
+            const sName = String(oCustomer.Customer_Name || "").trim();
+            return sId && sName ? { key: sId, name: sName } : null;
+          })
+          .filter(Boolean);
+        this.getView().getModel("options").setProperty("/customers", aCustomers);
+      }).catch((oError) => {
+        console.error("Unable to load customers", oError);
+        MessageToast.show("Unable to load customers");
+      });
     },
 
     _loadPaymentTypes() {

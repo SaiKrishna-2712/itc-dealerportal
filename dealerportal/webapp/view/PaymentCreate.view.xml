@@ -60,6 +60,7 @@
                                     <ComboBox
                                         id="idCustomer"
                                         width="100%"
+                                        maxPickerHeight="25rem"
                                         placeholder="{i18n>select}"
                                         selectedKey="{form>/customer}"
                                         items="{options>/customers}">

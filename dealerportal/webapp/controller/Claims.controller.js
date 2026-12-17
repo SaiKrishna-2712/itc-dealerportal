@@ -9,6 +9,7 @@ sap.ui.define([
 
         onInit: function () {
             this._aClaimTypes = this._getDefaultClaimTypes();
+            this._aCustomers = [];
             this._mClaimSubTypes = {};
             this.getView().setModel(new JSONModel(this._getDefaultFilters()), "filter");
             this.getView().setModel(new JSONModel(this._getDefaultUi()), "ui");
@@ -16,6 +17,7 @@ sap.ui.define([
 
             this._loadClaimTypes();
             this._loadSubClaimTypes();
+            this._loadCustomers();
 
             this.getOwnerComponent().getRouter()
                 .getRoute("RouteClaims")
@@ -54,7 +56,7 @@ sap.ui.define([
         _getDefaultFilters: function () {
             return {
                 customer: "",
-                customers: [{ key: "CH_JAVA", name: "CH.Java & Company" }],
+                customers: this._aCustomers || [],
                 claimType: "",
                 claimTypes: this._aClaimTypes || this._getDefaultClaimTypes(),
                 subClaimType: "",
@@ -99,6 +101,33 @@ sap.ui.define([
                 return oType.key === "02";
             });
             return oQuality ? oQuality.subTypes : [];
+        },
+
+        _loadCustomers: function () {
+            var oRequest = new JSONModel();
+            oRequest.loadData(
+                "/pspd_routing/odata/v4/zdealerportal/Customers",
+                null,
+                true,
+                "GET",
+                false,
+                false,
+                { Accept: "application/json" }
+            ).then(function () {
+                var oData = oRequest.getData();
+                var aCustomers = (Array.isArray(oData) ? oData : (oData.value || []))
+                    .map(function (oCustomer) {
+                        var sId = String(oCustomer.Customer_ID || "").trim();
+                        var sName = String(oCustomer.Customer_Name || "").trim();
+                        return sId && sName ? { key: sId, name: sName } : null;
+                    })
+                    .filter(Boolean);
+                this._aCustomers = aCustomers;
+                this.getView().getModel("filter").setProperty("/customers", aCustomers);
+            }.bind(this)).catch(function (oError) {
+                console.error("Unable to load customers", oError);
+                MessageToast.show("Unable to load customers");
+            });
         },
 
         _loadClaimTypes: function () {
