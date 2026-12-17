@@ -20,20 +20,36 @@ sap.ui.define([
 
         _getAllLocks: function () {
             var oDataModel = this.getOwnerComponent().getModel("portalLockOdataModel");
-            var that = this;
-            var sUrl = "/getAllLocks";
             var oClaimFlagModel = this.getView().getModel("claimFlagModel");
 
-            oDataModel.read(sUrl, {
+            oDataModel.read("/getAllLocks", {
                 success: function (oData) {
-                    oClaimFlagModel.setProperty("/claimFlags", oData.results);
-                },
+                    var aLocks = oData.results || [];
+
+                    var aLocked = aLocks.filter(function (oLock) {
+                        return oLock.Status === "LOCKED";
+                    });
+
+                    var aReleased = aLocks.filter(function (oLock) {
+                        return oLock.Status === "RELEASED";
+                    });
+
+                    oClaimFlagModel.setProperty("/claimFlags", aLocks);
+                    oClaimFlagModel.setProperty("/locked", aLocked);
+                    oClaimFlagModel.setProperty("/released", aReleased);
+
+                    oClaimFlagModel.setProperty("/lockedCount", aLocked.length);
+                    oClaimFlagModel.setProperty("/releasedCount", aReleased.length);
+
+                    oClaimFlagModel.setProperty("/selectedTab", "active");
+                    oClaimFlagModel.setProperty("/displayRows", aLocked);
+                }.bind(this),
+
                 error: function (oError) {
+                    console.error("Error fetching portal locks:", oError);
                 }
             });
-        },
-
-        onScheduleNewClaimFlag: function () {
+        }, onScheduleNewClaimFlag: function () {
             if (!this._oCreateClaimFlagDialog) {
 
                 this._oCreateClaimFlagDialog =
@@ -57,6 +73,19 @@ sap.ui.define([
             var oClaimFlagModel = this.getView().getModel("claimFlagModel");
             var sUrl = "/createLock";
             var oDate = oClaimFlagModel.getProperty("/EndDateTime");
+
+            if (!oDate) {
+                MessageToast.show("Please select a valid End Date & Time.");
+                return;
+            }
+
+            var currentDateTime = new Date();
+            if (oDate <= currentDateTime) {
+                MessageToast.show("End Date & Time must be in the future.");
+                oClaimFlagModel.setProperty("/EndDateTime", null);
+                return;
+            }
+
             var sDateTime = oDate.toISOString();
 
             var oPayload = {
@@ -159,6 +188,25 @@ sap.ui.define([
                     }.bind(this)
                 }
             );
+        },
+
+        onFilterSelect: function (oEvent) {
+            var sSelectedKey = oEvent.getParameter("key");
+            var oClaimFlagModel = this.getView().getModel("claimFlagModel");
+
+            oClaimFlagModel.setProperty("/selectedTab", sSelectedKey);
+
+            if (sSelectedKey === "history") {
+                oClaimFlagModel.setProperty(
+                    "/displayRows",
+                    oClaimFlagModel.getProperty("/released")
+                );
+            } else {
+                oClaimFlagModel.setProperty(
+                    "/displayRows",
+                    oClaimFlagModel.getProperty("/locked")
+                );
+            }
         }
 
     });

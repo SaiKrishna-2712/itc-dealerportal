@@ -6,8 +6,12 @@
     xmlns:card="sap.f.cards"
     xmlns:grid="sap.ui.layout.cssgrid"
     xmlns:u="sap.ui.unified"
+    xmlns:table="sap.ui.table"
     xmlns="sap.m"
-    core:require="{ formatter: 'com/itc/dealerportal/model/formatter', DateType: 'sap/ui/model/type/Date' }"
+    core:require="{
+        formatter: 'com/itc/dealerportal/utils/formatter',
+        DateType: 'sap/ui/model/type/Date'
+    }"
 >
     <Page
         id="idClaimFlag"
@@ -22,119 +26,189 @@
                     gridTemplateColumns="minmax(0, 1fr)"
                     gridGap="0.5rem"
                 >
+                    <!-- Page Header -->
                     <Toolbar class="dpPageTitle">
                         <Title
                             text="{i18n>claimFlagPortalLockUnLock}"
                             titleStyle="H3"
                         />
+
                         <ToolbarSpacer />
+
                         <Button
                             text="{i18n>scdlClmFlg}"
                             icon="sap-icon://add"
                             type="Emphasized"
+                            enabled="{= !${authorizationModel>/claimsLocked} }"
                             press=".onScheduleNewClaimFlag"
                             visible="{authorizationModel>/permissions/canViewClaimFlag}"
                         />
                     </Toolbar>
 
+                    <!-- Portal Lock Table -->
                     <f:Card class="dpTableCard">
                         <f:content>
                             <VBox>
-                                <HBox
-                                    wrap="Wrap"
-                                    justifyContent="End"
+                                <!-- Tabs -->
+                                <IconTabBar
+                                    id="idClaimFlagTabBar"
+                                    selectedKey="active"
+                                    expandable="false"
+                                    select=".onFilterSelect"
+                                    class="dpClaimFlagTabs"
                                 >
-                                    <SearchField
-                                        id="idClaimsSearchField"
-                                        width="22rem"
-                                        placeholder="{i18n>search}"
-                                        liveChange=""
-                                        search=".onClaimSearch"
-                                        class="sapUiTinyMarginBottom sapUiTinyMarginEnd"
-                                    />
-                                </HBox>
-                                <ScrollContainer
-                                    class="dpScroll"
-                                    width="100%"
-                                    height="auto"
-                                    horizontal="true"
-                                    vertical="false"
-                                >
-                                    <Table
-                                        id="idClaimFlagTable"
-                                        items="{claimFlagModel>/claimFlags}"
-                                    >
-                                        <columns>
-                                            <Column>
-                                                <Text
+                                    <items>
+                                        <IconTabFilter
+                                            key="active"
+                                            icon="sap-icon://locked"
+                                            iconColor="Negative"
+                                            text="Active Portal Lock"
+                                            count="{claimFlagModel>/lockedCount}"
+                                        />
+
+                                        <IconTabSeparator />
+
+                                        <IconTabFilter
+                                            key="history"
+                                            icon="sap-icon://history"
+                                            text="History"
+                                            count="{claimFlagModel>/releasedCount}"
+                                        />
+                                    </items>
+
+                                    <content>
+                                        <!-- SAP UI Table -->
+                                        <table:Table
+                                            id="idClaimFlagTable"
+                                            rows="{claimFlagModel>/displayRows}"
+                                            visibleRowCount="8"
+                                            selectionMode="None"
+                                            enableColumnReordering="false"
+                                            enableSelectAll="false"
+                                            alternateRowColors="false"
+                                            width="100%"
+                                        >
+                                            <!-- Start Date -->
+                                            <table:Column
+                                                width="12rem"
+                                                sortProperty="StartDateTime"
+                                            >
+                                                <Label
                                                     text="Start Date &amp; Time"
                                                 />
-                                            </Column>
-                                            <Column>
-                                                <Text
+
+                                                <table:template>
+                                                    <Text
+                                                        text="{
+                                        path: 'claimFlagModel>StartDateTime',
+                                        formatter: '.formatter.formatDateTime'
+                                    }"
+                                                    />
+                                                </table:template>
+                                            </table:Column>
+
+                                            <!-- End Date -->
+                                            <table:Column
+                                                width="12rem"
+                                                sortProperty="EndDateTime"
+                                            >
+                                                <Label
                                                     text="End Date &amp; Time"
                                                 />
-                                            </Column>
-                                            <Column>
-                                                <Text text="Reason / Remarks" />
-                                            </Column>
-                                            <Column>
-                                                <Text text="Updated By" />
-                                            </Column>
-                                            <Column>
-                                                <Text text="Last Updated On" />
-                                            </Column>
-                                            <Column>
-                                                <Text text="Status" />
-                                            </Column>
-                                            <Column>
-                                                <Text text="Action" />
-                                            </Column>
-                                        </columns>
-                                        <items>
-                                            <ColumnListItem>
-                                                <cells>
+
+                                                <table:template>
                                                     <Text
                                                         text="{
-                                                            path: 'claimFlagModel>StartDateTime',
-                                                            formatter: '.formatter.formatDateTime'
-                                                        }"
+                                        path: 'claimFlagModel>EndDateTime',
+                                        formatter: '.formatter.formatDateTime'
+                                    }"
                                                     />
-                                                    <Text
-                                                        text="{
-                                                            path: 'claimFlagModel>EndDateTime',
-                                                            formatter: '.formatter.formatDateTime'
-                                                        }"
-                                                    />
+                                                </table:template>
+                                            </table:Column>
+
+                                            <!-- Remarks -->
+                                            <table:Column
+                                                width="18rem"
+                                                sortProperty="Remarks"
+                                            >
+                                                <Label
+                                                    text="Reason / Remarks"
+                                                />
+
+                                                <table:template>
                                                     <Text
                                                         text="{claimFlagModel>Remarks}"
+                                                        wrapping="true"
                                                     />
+                                                </table:template>
+                                            </table:Column>
+
+                                            <!-- Updated By -->
+                                            <table:Column
+                                                width="18rem"
+                                                sortProperty="modifiedBy"
+                                            >
+                                                <Label text="Updated By" />
+
+                                                <table:template>
                                                     <Text
                                                         text="{claimFlagModel>modifiedBy}"
                                                     />
+                                                </table:template>
+                                            </table:Column>
+
+                                            <!-- Last Updated -->
+                                            <table:Column
+                                                width="12rem"
+                                                sortProperty="modifiedAt"
+                                            >
+                                                <Label text="Last Updated On" />
+
+                                                <table:template>
                                                     <Text
                                                         text="{
-                                                            path: 'claimFlagModel>modifiedAt',
-                                                            formatter: '.formatter.formatDateTime'
-                                                        }"
+                                        path: 'claimFlagModel>modifiedAt',
+                                        formatter: '.formatter.formatDateTime'
+                                    }"
                                                     />
+                                                </table:template>
+                                            </table:Column>
+
+                                            <!-- Status -->
+                                            <table:Column
+                                                width="9rem"
+                                                visible="{= ${claimFlagModel>/selectedTab} === 'active' }"
+                                            >
+                                                <Label text="Status" />
+
+                                                <table:template>
                                                     <ObjectStatus
                                                         text="{claimFlagModel>Status}"
-                                                        state="{= ${claimFlagModel>Status} === 'LOCKED' ? 'Indication11' : 'None'}"
+                                                        state="Indication11"
                                                         inverted="true"
-                                                        visible="{= ${claimFlagModel>Status} === 'LOCKED'}"
                                                     />
+                                                </table:template>
+                                            </table:Column>
+
+                                            <!-- Action -->
+                                            <table:Column
+                                                width="9rem"
+                                                hAlign="Center"
+                                                visible="{= ${claimFlagModel>/selectedTab} === 'active' }"
+                                            >
+                                                <Label text="Action" />
+
+                                                <table:template>
                                                     <Button
                                                         text="Release"
                                                         type="Emphasized"
                                                         press=".onStatusRelease"
-                                                        visible="{= ${claimFlagModel>Status} === 'LOCKED'}"
                                                     />
-                                                </cells>
-                                            </ColumnListItem>
-                                        </items>
-                                    </Table>
-                                </ScrollContainer>
+                                                </table:template>
+                                            </table:Column>
+                                        </table:Table>
+                                    </content>
+                                </IconTabBar>
                             </VBox>
                         </f:content>
                     </f:Card>

@@ -11,7 +11,7 @@
         <content>
             <VBox>
                 <l:VerticalLayout>
-                    <Label text="End Date &amp; Time:" class="sapUiTinyMarginBottom" />
+                    <Label text="End Date &amp; Time:" class="sapUiTinyMarginBottom" required="true"/>
                     <DateTimePicker dateValue="{claimFlagModel>/EndDateTime}" width="100%" class="sapUiTinyMarginBottom"/>
                 </l:VerticalLayout>
 

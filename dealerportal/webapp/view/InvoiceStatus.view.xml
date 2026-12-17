@@ -5,7 +5,7 @@
     xmlns:f="sap.f"
     xmlns:grid="sap.ui.layout.cssgrid"
     xmlns="sap.m"
-    core:require="{ formatter: 'com/itc/dealerportal/model/formatter', DateType: 'sap/ui/model/type/Date' }">
+    core:require="{ formatter: 'com/itc/dealerportal/utils/formatter', DateType: 'sap/ui/model/type/Date' }">
 
     <Page id="idInvoiceStatusPage" class="dpPayments" showHeader="false" backgroundDesign="Transparent">
         <content>

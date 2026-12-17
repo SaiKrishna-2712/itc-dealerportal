@@ -58,7 +58,6 @@
                         source="{tc>/previewSource}"
                         title="{tc>/previewTitle}"
                         displayType="Embedded"
-                        mode="Embedded"
                         width="100%"
                         height="100%"
                         isTrustedSource="true"

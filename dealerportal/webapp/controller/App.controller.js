@@ -165,11 +165,18 @@ sap.ui.define([
                 success: function (oData) {
 
                     var bClaimsLocked =
-                        oData && oData.getLockedStatus === true;
+                        oData && oData.getLockedStatus && oData.getLockedStatus.isLocked === true;
 
                     oAuthorizationModel.setProperty(
                         "/claimsLocked",
                         bClaimsLocked
+                    );
+                    oAuthorizationModel.setProperty(
+                        "/portalLock",
+                        {
+                            startDateTime: oData.getLockedStatus && oData.getLockedStatus.startDateTime,
+                            endDateTime: oData.getLockedStatus && oData.getLockedStatus.endDateTime
+                        }
                     );
 
                     console.log(
