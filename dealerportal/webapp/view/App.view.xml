@@ -165,7 +165,7 @@
                     =
                     ${authorizationModel>/permissions/canViewSalesOrderManagement}
                     ||
-                    ${authorizationModel>/permissions/canViewOrderEnquiry}
+                    ${authorizationModel>/permissions/canCreateOrderEnquiry}
                     ||
                     ${authorizationModel>/permissions/canCreateSalesOrder}
                     ||
@@ -185,7 +185,7 @@
                         <tnt:NavigationListItem
                             key="RouteOrderEnquiry"
                             text="{i18n>createOrderEnquiry}"
-                            visible="{authorizationModel>/permissions/canViewOrderEnquiry}"
+                            visible="{authorizationModel>/permissions/canCreateOrderEnquiry}"
                         />
 
                         <tnt:NavigationListItem
@@ -290,6 +290,19 @@
                             key="RouteStockBidReport"
                             text="{i18n>bidReport}"
                             visible="{authorizationModel>/permissions/canViewStockBidReport}"
+                        />
+                    </tnt:NavigationListItem>
+                    <tnt:NavigationListItem
+                        key="adminConfig"
+                        text="{i18n>adminConfig}"
+                        icon="sap-icon://action-settings"
+                        selectable="false"
+                        visible="{=${authorizationModel>/permissions/canViewClaimFlag}}"
+                    >
+                        <tnt:NavigationListItem
+                            key="RouteClaimFlag"
+                            text="{i18n>claimFlag}"
+                            visible="{authorizationModel>/permissions/canViewClaimFlag}"
                         />
                     </tnt:NavigationListItem>
                 </tnt:NavigationList>

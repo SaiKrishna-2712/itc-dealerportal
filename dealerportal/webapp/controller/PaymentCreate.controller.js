@@ -18,12 +18,15 @@ sap.ui.define([
       this.getRouter()
         .getRoute("RoutePaymentCreate")
         .attachPatternMatched(this._onRouteMatched, this);
+
+      this._loadOptions();
+      this._loadCustomers();
+      this._loadPaymentTypes();
     },
 
     _onRouteMatched() {
       this._resetForm();
       this._resetUi();
-      this._loadOptions();
     },
 
     _getDefaultForm() {
@@ -76,9 +79,86 @@ sap.ui.define([
     },
 
     _loadOptions() {
-      this.getView().getModel("options")
+      const oOptions = this.getView().getModel("options");
+      return oOptions
         .loadData(sap.ui.require.toUrl("com/itc/dealerportal/model/mockData/paymentCreate.json"))
+        .then(() => {
+          oOptions.setProperty("/paymentTypes", []);
+        })
         .catch(() => MessageToast.show("Unable to load payment options"));
+    },
+
+    _loadCustomers() {
+      const oRequest = new JSONModel();
+      return oRequest.loadData(
+        "/pspd_routing/odata/v4/zdealerportal/Customers",
+        null,
+        true,
+        "GET",
+        false,
+        false,
+        { Accept: "application/json" }
+      ).then(() => {
+        const oData = oRequest.getData();
+        const aCustomers = (Array.isArray(oData) ? oData : (oData.value || []))
+          .map((oCustomer) => {
+            const sId = String(oCustomer.Customer_ID || "").trim();
+            const sName = String(oCustomer.Customer_Name || "").trim();
+            return sId && sName ? { key: sId, name: sName } : null;
+          })
+          .filter(Boolean);
+        this.getView().getModel("options").setProperty("/customers", aCustomers);
+      }).catch((oError) => {
+        console.error("Unable to load customers", oError);
+        MessageToast.show("Unable to load customers");
+      });
+    },
+
+    _loadPaymentTypes() {
+      const oODataModel = this.getOwnerComponent().getModel("paymentFinanceOdataModel");
+      if (!oODataModel) {
+        return this._loadPaymentTypesV4();
+      }
+
+      return new Promise((resolve) => {
+        oODataModel.read("/PaymentTypes", {
+          success: (oData) => {
+            const aResults = oData.results || (oData.d && oData.d.results) || [];
+            this._setPaymentTypes(aResults);
+            resolve();
+          },
+          error: (oError) => {
+            console.warn("Finance V2 PaymentTypes request failed; trying V4", oError);
+            this._loadPaymentTypesV4().then(resolve);
+          }
+        });
+      });
+    },
+
+    _loadPaymentTypesV4() {
+      const oRequest = new JSONModel();
+      return oRequest.loadData(
+        "/pspd_routing/odata/v4/finance/PaymentTypes",
+        null,
+        true,
+        "GET",
+        false,
+        false,
+        { Accept: "application/json" }
+      ).then(() => {
+        const oData = oRequest.getData();
+        this._setPaymentTypes(oData.value || []);
+      }).catch((oError) => {
+        console.error("Unable to load finance payment types", oError);
+        MessageToast.show("Unable to load payment types");
+      });
+    },
+
+    _setPaymentTypes(aPaymentTypes) {
+      const aActivePaymentTypes = aPaymentTypes
+        .filter((oType) => oType.active === true)
+        .map((oType) => ({ key: String(oType.code), name: oType.description }));
+      this.getView().getModel("options").setProperty("/paymentTypes", aActivePaymentTypes);
     },
 
     _toIso(oDate) {
@@ -152,14 +232,15 @@ sap.ui.define([
       const sType = oEvent.getSource().getSelectedKey();
       const oUi = this.getView().getModel("ui");
       const oOptions = this.getView().getModel("options");
-      const bSettlement = sType === "SETTLEMENT_WITH_PAYMENT" || sType === "SETTLEMENT_WITHOUT_PAYMENT";
+      const bSettlement = sType === "SETTLE_WITH_PAY" || sType === "SETTLE_WITHOUT_PAY";
+      const sDocumentTypeKey = sType === "RESIDUAL_ADV" ? "RESIDUAL_ADVANCE" : sType;
       const aDocumentTypes = bSettlement
         ? oOptions.getProperty("/settlementDocumentTypes") || []
-        : oOptions.getProperty(`/documentTypesByPaymentType/${sType}`) || [];
+        : oOptions.getProperty(`/documentTypesByPaymentType/${sDocumentTypeKey}`) || [];
 
       oOptions.setProperty("/documentTypes", aDocumentTypes);
       this.getView().getModel("form").setProperty("/documentTypes", []);
-      const bAdvancePayment = ["ADVANCE", "RESIDUAL_ADVANCE"].includes(sType);
+      const bAdvancePayment = this._isAdvancePayment(sType);
       oUi.setProperty("/showSettlementCriteria", bSettlement);
       oUi.setProperty("/showStandardPaymentFields", !bAdvancePayment);
       oUi.setProperty("/showAdvancePaymentFields", bAdvancePayment);
@@ -169,6 +250,10 @@ sap.ui.define([
       oUi.setProperty("/selectedCount", 0);
     },
 
+    _isAdvancePayment(sType) {
+      return sType === "ADVANCE" || sType === "RESIDUAL_ADV";
+    },
+
     onSelectionChange(oEvent) {
       const iCount = oEvent.getSource().getSelectedContexts().length;
 
@@ -176,7 +261,7 @@ sap.ui.define([
     },
 
     onNext() {
-      const bAdvancePayment = ["ADVANCE", "RESIDUAL_ADVANCE"].includes(
+      const bAdvancePayment = this._isAdvancePayment(
         this.getView().getModel("form").getProperty("/paymentType")
       );
       const aItems = bAdvancePayment ? [] : this.byId("idOpenItemsTable")

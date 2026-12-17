@@ -52,7 +52,7 @@ sap.ui.define([
                     canViewClaimsOverview: false,
 
                     canViewSalesOrderManagement: false,
-                    canViewOrderEnquiry: false,
+                    canCreateOrderEnquiry: false,
                     canCreateSalesOrder: false,
                     canViewDispatch: false,
                     canViewDeliveryConfirmation: false,
@@ -63,7 +63,9 @@ sap.ui.define([
                     canViewComplaintStatus: false,
 
                     canViewStockLotDashboard: false,
-                    canViewStockBidReport: false
+                    canViewStockBidReport: false,
+
+                    canViewClaimFlag: false
                 }
             });
 

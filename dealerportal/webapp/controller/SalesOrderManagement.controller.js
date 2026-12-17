@@ -195,7 +195,10 @@ sap.ui.define([
         },
 
         onSalesOrderPress: function (oEvent) {
-            MessageToast.show(oEvent.getSource().getText());
+            var oOrder = oEvent.getSource().getBindingContext("ui").getObject();
+            this.getOwnerComponent().getRouter().navTo("RouteSalesOrderDetails", {
+                orderId: oOrder.id
+            });
         },
 
         onCopyOrder: function () {

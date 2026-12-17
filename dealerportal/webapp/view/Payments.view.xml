@@ -94,11 +94,11 @@
                                     width="100%"
                                     placeholder="{i18n>customer}"
                                     selectedKey="{filter>/customer}"
-                                    items="{filter>/customers}">
+                                    items="{payments>/customers}">
 
                                     <core:Item
-                                        key="{filter>key}"
-                                        text="{filter>name}"/>
+                                        key="{payments>key}"
+                                        text="{payments>name}"/>
                                 </ComboBox>
 
                                 <!-- Payment Type -->
@@ -106,11 +106,11 @@
                                     width="100%"
                                     placeholder="{i18n>paymentType}"
                                     selectedKey="{filter>/paymentType}"
-                                    items="{filter>/paymentTypes}">
+                                    items="{payments>/paymentTypes}">
 
                                     <core:Item
-                                        key="{filter>key}"
-                                        text="{filter>name}"/>
+                                        key="{payments>key}"
+                                        text="{payments>name}"/>
                                 </ComboBox>
 
                                 <!-- Submitted Date -->
@@ -134,11 +134,11 @@
                                     width="100%"
                                     placeholder="{i18n>status}"
                                     selectedKey="{filter>/status}"
-                                    items="{filter>/statuses}">
+                                    items="{payments>/statuses}">
 
                                     <core:Item
-                                        key="{filter>key}"
-                                        text="{filter>name}"/>
+                                        key="{payments>key}"
+                                        text="{payments>name}"/>
                                 </ComboBox>
 
                                 <!-- Filter Action Buttons -->
@@ -183,6 +183,7 @@
                                 <ToolbarSpacer/>
 
                                 <SearchField
+                                    id="idPaymentsSearch"
                                     width="14rem"
                                     placeholder="{i18n>search}"
                                     liveChange=".onSearch">
@@ -197,7 +198,8 @@
 
                                 <Button
                                     icon="sap-icon://download"
-                                    text="{i18n>export}"/>
+                                    text="{i18n>export}"
+                                    press=".onExport"/>
 
                             </OverflowToolbar>
 
@@ -282,7 +284,8 @@
 
                                                 <Link
                                                     text="{payments>id}"
-                                                    emphasized="true"/>
+                                                    emphasized="true"
+                                                    press=".onPaymentReferencePress"/>
 
                                                 <Text
                                                     text="{path:'payments>submittedOn', type:'DateType', formatOptions:{source:{pattern:'yyyy-MM-dd'}, pattern:'dd MMM yyyy'}}"/>
@@ -331,5 +334,168 @@
 
             </grid:CSSGrid>
         </content>
+        <dependents>
+            <Dialog
+                id="paymentDetailsDialog"
+                class="dpPaymentDetailsDialog"
+                title="{payments>/detailTitle}"
+                contentWidth="90%"
+                contentHeight="76%"
+                stretchOnPhone="true"
+                verticalScrolling="true"
+                draggable="true"
+                resizable="true">
+                <content>
+                    <VBox class="dpPaymentDialogContent" renderType="Bare" width="100%">
+                        <f:Card class="dpTableCard dpPaymentDetailCard">
+                            <f:content>
+                                <VBox class="dpPaymentCardContent" renderType="Bare" width="100%">
+                                    <OverflowToolbar class="dpPaymentCardHeader">
+                                        <core:Icon src="sap-icon://payment-approval"/>
+                                        <Title text="{i18n>paymentDetails}" titleStyle="H6"/>
+                                    </OverflowToolbar>
+                                    <HBox class="dpPaymentSummary" justifyContent="SpaceBetween" alignItems="Center" wrap="Wrap">
+                                        <VBox>
+                                            <Label text="{i18n>totalAmount}"/>
+                                            <Title text="{path:'payments>/selectedPayment/amount', formatter:'formatter.rupeeIN'}" titleStyle="H5"/>
+                                        </VBox>
+                                        <ObjectStatus text="{payments>/selectedPayment/detailStatus}" state="{payments>/selectedPayment/detailStatusState}" inverted="true"/>
+                                    </HBox>
+                                    <grid:CSSGrid class="dpPaymentDetailsGrid sapUiSmallMarginTop" gridTemplateColumns="repeat(4, minmax(0, 1fr))" gridGap="1rem">
+                                        <VBox><Label text="{i18n>paymentId}"/><Text text="{payments>/selectedPayment/id}"/></VBox>
+                                        <VBox><Label text="{i18n>paymentDate}"/><Text text="{payments>/selectedPayment/paymentDateDisplay}"/></VBox>
+                                        <VBox><Label text="{i18n>submittedBy}"/><Text text="{payments>/selectedPayment/submittedBy}"/></VBox>
+                                        <VBox><Label text="{i18n>submittedDate}"/><Text text="{payments>/selectedPayment/submittedAt}"/></VBox>
+                                        <VBox><Label text="{i18n>paymentType}"/><Text text="{payments>/selectedPayment/paymentType}"/></VBox>
+                                        <VBox><Label text="{i18n>instrumentDetails}"/><Text text="{payments>/selectedPayment/instrumentDetails}"/></VBox>
+                                        <VBox><Label text="{i18n>linkedInvoices}"/><Text text="{payments>/selectedPayment/linkedInvoices}"/></VBox>
+                                        <VBox><Label text="{i18n>attachment}"/><Link text="{payments>/selectedPayment/attachment}" icon="sap-icon://attachment" press=".onAttachmentPress"/></VBox>
+                                    </grid:CSSGrid>
+                                </VBox>
+                            </f:content>
+                        </f:Card>
+
+                        <f:Card class="dpTableCard dpPaymentDetailCard sapUiSmallMarginTop">
+                            <f:content>
+                                <VBox class="dpPaymentCardContent" renderType="Bare" width="100%">
+                                    <OverflowToolbar class="dpPaymentCardHeader">
+                                        <core:Icon src="sap-icon://activity-items"/>
+                                        <Title text="{i18n>requestStatus}" titleStyle="H6"/>
+                                    </OverflowToolbar>
+                                    <VBox class="sapUiTinyMarginTop" renderType="Bare">
+                                        <HBox alignItems="Start" class="dpPaymentTimelineEntry sapUiTinyMarginBottom">
+                                            <core:Icon src="sap-icon://circle-task" color="#3478f6"/>
+                                            <VBox class="sapUiSmallMarginBegin">
+                                                <Text text="{i18n>paymentSubmitted}"/>
+                                                <Text text="{payments>/selectedPayment/submittedAt}"/>
+                                                <Text text="{i18n>paymentSubmittedDescription}"/>
+                                            </VBox>
+                                        </HBox>
+                                        <HBox alignItems="Start" class="dpPaymentTimelineEntry sapUiTinyMarginBottom">
+                                            <core:Icon src="sap-icon://circle-task" color="#3478f6"/>
+                                            <VBox class="sapUiSmallMarginBegin">
+                                                <Text text="{i18n>paymentSentToFinance}"/>
+                                                <Text text="{i18n>paymentSentToFinanceDescription}"/>
+                                            </VBox>
+                                        </HBox>
+                                        <HBox alignItems="Start" class="dpPaymentTimelineEntry">
+                                            <core:Icon src="sap-icon://circle-task" color="#b7bec8"/>
+                                            <VBox class="sapUiSmallMarginBegin">
+                                                <Text text="{i18n>paymentFinanceApproval}"/>
+                                                <Text text="{i18n>paymentFinanceApprovalDescription}"/>
+                                            </VBox>
+                                        </HBox>
+                                    </VBox>
+                                </VBox>
+                            </f:content>
+                        </f:Card>
+
+                        <f:Card class="dpTableCard dpPaymentDetailCard sapUiSmallMarginTop">
+                            <f:content>
+                                <VBox class="dpTableBox" renderType="Bare" width="100%">
+                                    <OverflowToolbar class="dpTableToolbar dpPaymentCardHeader">
+                                        <Title text="{i18n>invoiceItems}" titleStyle="H6"/>
+                                    </OverflowToolbar>
+                                    <ScrollContainer class="dpScroll" horizontal="true" vertical="false" width="100%" height="10rem">
+                                        <Table width="137rem" fixedLayout="true" items="{payments>/selectedPayment/invoices}">
+                                            <columns>
+                                                <Column width="8rem"><Text text="{i18n>docTypeName}"/></Column>
+                                                <Column width="8rem"><Text text="{i18n>docNo}"/></Column>
+                                                <Column width="6rem"><Text text="{i18n>docType}"/></Column>
+                                                <Column width="8rem"><Text text="{i18n>invoiceNumber}"/></Column>
+                                                <Column width="8rem"><Text text="{i18n>invoiceDate}"/></Column>
+                                                <Column width="8rem"><Text text="{i18n>dueDate}"/></Column>
+                                                <Column width="7rem"><Text text="{i18n>paymentTerm}"/></Column>
+                                                <Column width="9rem" hAlign="End"><Text text="{i18n>docAmount}"/></Column>
+                                                <Column width="9rem" hAlign="End"><Text text="{i18n>balanceAmount}"/></Column>
+                                                <Column width="7rem" hAlign="Center"><Text text="{i18n>overdueFlag}"/></Column>
+                                                <Column width="14rem"><Text text="{i18n>referenceNumber}"/></Column>
+                                                <Column width="12rem"><Text text="{i18n>remarks}"/></Column>
+                                                <Column width="6rem" hAlign="End"><Text text="{i18n>tds}"/></Column>
+                                                <Column width="9rem" hAlign="End"><Text text="{i18n>baseForTds}"/></Column>
+                                                <Column width="8rem" hAlign="End"><Text text="{i18n>tdsAmount}"/></Column>
+                                                <Column width="10rem" hAlign="End"><Text text="{i18n>balancePayable}"/></Column>
+                                            </columns>
+                                            <items>
+                                                <ColumnListItem vAlign="Middle">
+                                                    <cells>
+                                                        <Text text="{payments>docTypeName}"/>
+                                                        <Text text="{payments>docNo}"/>
+                                                        <Text text="{payments>docType}"/>
+                                                        <Text text="{payments>invoiceNo}"/>
+                                                        <Text text="{payments>docDate}"/>
+                                                        <Text text="{payments>dueDate}"/>
+                                                        <Text text="{payments>paymentTerm}"/>
+                                                        <Text text="{path:'payments>docAmount', formatter:'formatter.amountIN'}"/>
+                                                        <Text text="{path:'payments>balanceAmount', formatter:'formatter.amountIN'}"/>
+                                                        <CheckBox selected="{payments>overdue}" enabled="false" visible="{= !${payments>isTotal} }"/>
+                                                        <Text text="{payments>referenceNo}"/>
+                                                        <Input value="{payments>remarks}" placeholder="{i18n>remarksPlaceholder}" visible="{= !${payments>isTotal} }"/>
+                                                        <Text text="{path:'payments>tds', formatter:'formatter.amountIN'}"/>
+                                                        <Text text="{path:'payments>baseForTds', formatter:'formatter.amountIN'}"/>
+                                                        <Text text="{path:'payments>tdsAmount', formatter:'formatter.amountIN'}"/>
+                                                        <Text text="{path:'payments>balancePayable', formatter:'formatter.amountIN'}"/>
+                                                    </cells>
+                                                </ColumnListItem>
+                                            </items>
+                                        </Table>
+                                    </ScrollContainer>
+                                </VBox>
+                            </f:content>
+                        </f:Card>
+
+                        <MessageStrip class="sapUiSmallMarginTop" text="{i18n>paymentDocumentsLocked}" type="Information" showIcon="true" showCloseButton="false"/>
+                    </VBox>
+                </content>
+                <buttons>
+                    <Button text="{i18n>close}" press=".onClosePaymentDetails"/>
+                    <Button text="{i18n>downloadPaymentReference}" icon="sap-icon://download" type="Emphasized" press=".onDownloadPaymentReference"/>
+                </buttons>
+            </Dialog>
+
+            <Dialog
+                id="paymentReferencePreviewDialog"
+                title="{payments>/previewTitle}"
+                contentWidth="60rem"
+                contentHeight="42rem"
+                stretchOnPhone="true"
+                draggable="true"
+                resizable="true">
+                <content>
+                    <PDFViewer
+                        source="{payments>/previewSource}"
+                        title="{payments>/previewTitle}"
+                        displayType="Embedded"
+                        mode="Embedded"
+                        width="100%"
+                        height="100%"
+                        isTrustedSource="true"
+                        showDownloadButton="true"/>
+                </content>
+                <buttons>
+                    <Button text="{i18n>close}" press=".onClosePaymentReference"/>
+                </buttons>
+            </Dialog>
+        </dependents>
     </Page>
 </mvc:View>

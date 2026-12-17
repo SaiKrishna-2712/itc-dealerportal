@@ -33,6 +33,20 @@
         "settings": {
           "odataVersion": "2.0"
         }
+      },
+      "paymentFinanceService": {
+        "uri": "/pspd_routing/odata/v2/finance/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "2.0"
+        }
+      },
+      "portalLockService": {
+        "uri": "/pspd_routing/odata/v2/portal-lock/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "2.0"
+        }
       }
     }
   },
@@ -89,6 +103,22 @@
       },
       "customerOdataModel": {
         "dataSource": "customerlookupService",
+        "type": "sap.ui.model.odata.v2.ODataModel",
+        "preload": true,
+        "settings": {
+          "useBatch": true
+        }
+      },
+      "paymentFinanceOdataModel": {
+        "dataSource": "paymentFinanceService",
+        "type": "sap.ui.model.odata.v2.ODataModel",
+        "preload": true,
+        "settings": {
+          "useBatch": false
+        }
+      },
+      "portalLockOdataModel": {
+        "dataSource": "portalLockService",
         "type": "sap.ui.model.odata.v2.ODataModel",
         "preload": true,
         "settings": {
@@ -179,6 +209,13 @@
           "pattern": "sales/orders",
           "target": [
             "TargetSalesOrderManagement"
+          ]
+        },
+        {
+          "name": "RouteSalesOrderDetails",
+          "pattern": "sales/orders/{orderId}",
+          "target": [
+            "TargetSalesOrderDetails"
           ]
         },
         {
@@ -280,6 +317,13 @@
           ]
         },
         {
+          "name": "RouteClaimFlag",
+          "pattern": "claimflag",
+          "target": [
+            "TargetClaimFlag"
+          ]
+        },
+        {
           "pattern": "not-authorized",
           "name": "RouteNotAuthorized",
           "target": "TargetNotAuthorized"
@@ -317,6 +361,10 @@
         "TargetSalesOrderManagement": {
           "id": "idSalesOrderManagementPage",
           "name": "SalesOrderManagement"
+        },
+        "TargetSalesOrderDetails": {
+          "id": "idSalesOrderDetailsPage",
+          "name": "SalesOrderDetails"
         },
         "TargetOrderEnquiry": {
           "id": "idOrderEnquiryPage",
@@ -373,6 +421,10 @@
         "TargetStockLotApplication": {
           "id": "idStockLotApplicationPage",
           "name": "StockLotApplication"
+        },
+        "TargetClaimFlag": {
+          "id": "idClaimFlag",
+          "name": "ClaimFlag"
         },
         "TargetNotAuthorized": {
           "id": "idNotAuthorizedPage",
