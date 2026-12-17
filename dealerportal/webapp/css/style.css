@@ -1177,6 +1177,7 @@
 
 .dpClaimCreate .dpClaimSearchActions {
   margin-top: 0.75rem;
+  gap: 0.5rem;
 }
 
 .dpClaimCreate .dpClaimShowFilters {
@@ -2375,3 +2376,148 @@
 .dpStatusBadge .sapMObjStatusText { white-space: nowrap; }
 .dpStockLotCard { min-height: 60vh; }
 .dpStockLotRow, .dpStockLotRow > td { height: 3.5rem; }
+
+/* Claims overview: claim details */
+.dpClaimsOverview .dpClaimDetails {
+  width: 100%;
+  min-width: 0;
+  gap: 0.75rem;
+  padding: 0 0.25rem 1rem;
+  box-sizing: border-box;
+}
+.dpClaimsOverview .dpClaimDetailsHeader.sapMTB {
+  min-height: 3rem;
+  padding: 0 0.75rem;
+  border-bottom: 1px solid var(--sapList_BorderColor);
+  background: var(--sapGroup_ContentBackground);
+}
+.dpClaimsOverview .dpClaimDetailsHeader .sapMTitle {
+  color: var(--sapTextColor);
+  font-weight: 700;
+}
+.dpClaimsOverview .dpClaimDetailsHeader .sapMBtn .sapMBtnIcon {
+  color: var(--sapSelectedColor);
+}
+.dpClaimsOverview .dpClaimDetailsSummary {
+  align-items: start;
+  min-height: 4.5rem;
+  padding: 0.25rem 1.25rem 0.75rem;
+  background: var(--sapGroup_ContentBackground);
+  border-bottom: 1px solid var(--sapList_BorderColor);
+}
+.dpClaimsOverview .dpClaimDetailsSummary > .sapMVBox,
+.dpClaimsOverview .dpClaimDetailsPanel .sapUiLayoutCSSGrid > .sapMVBox,
+.dpClaimsOverview .dpClaimDetailsPanel .sapUiCSSGrid > .sapMVBox {
+  min-width: 0;
+  gap: 0.2rem;
+}
+.dpClaimsOverview .dpClaimDetailsSummary .dpClaimIdentity {
+  gap: 0.3rem;
+}
+.dpClaimsOverview .dpClaimDetailsSummary .dpClaimIdentity > .sapMHBox {
+  align-items: baseline;
+  gap: 0.45rem;
+}
+.dpClaimsOverview .dpClaimDetailsSummary .dpClaimIdentity .sapMLabel {
+  flex: 0 0 auto;
+}
+.dpClaimsOverview .dpClaimDetailsSummary .dpClaimIdentity .sapMText {
+  font-weight: 600;
+}
+.dpClaimsOverview .dpClaimStatusBadge.sapMObjStatus {
+  display: inline-flex;
+  width: max-content;
+  max-width: 100%;
+  padding: 0.15rem 0.45rem;
+  border-radius: 0.35rem;
+  color: #fff;
+  background: #df6b0b;
+}
+.dpClaimsOverview .dpClaimStatusBadge .sapMObjStatusText,
+.dpClaimsOverview .dpClaimStatusBadge .sapMObjStatusIcon {
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.dpClaimsOverview .dpClaimDetailsSummary .sapMLabel,
+.dpClaimsOverview .dpClaimDetailsPanel .sapMLabel {
+  color: var(--sapField_PlaceholderTextColor);
+  font-size: 0.75rem;
+}
+.dpClaimsOverview .dpClaimDetailsSummary .sapMText,
+.dpClaimsOverview .dpClaimDetailsPanel .sapMText {
+  color: var(--sapTextColor);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.dpClaimsOverview .dpClaimDetailsTabs.sapMITB {
+  background: var(--sapGroup_ContentBackground);
+  border: 1px solid var(--sapList_BorderColor);
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+.dpClaimsOverview .dpClaimDetailsTabs .sapMITBHead {
+  margin: 0 0.75rem;
+}
+.dpClaimsOverview .dpClaimDetailsContent {
+  gap: 0.75rem;
+}
+.dpClaimsOverview .dpClaimDetailsPanel.sapMPanel {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--sapList_BorderColor);
+  border-radius: 0.4rem;
+  background: var(--sapGroup_ContentBackground);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+.dpClaimsOverview .dpClaimDetailsPanel > .sapMPanelHdr {
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  color: var(--sapTitleColor);
+  font-weight: 700;
+  line-height: 2.5rem;
+  border-bottom: 1px solid var(--sapList_BorderColor);
+  background: var(--sapGroup_ContentBackground);
+}
+.dpClaimsOverview .dpClaimDetailsPanel .sapMPanelExpandableIcon {
+  color: var(--sapTextColor);
+}
+.dpClaimsOverview .dpClaimDetailsPanel > .sapMPanelContent {
+  padding: 1.125rem 1.25rem;
+  background: var(--sapGroup_ContentBackground);
+}
+.dpClaimsOverview .dpClaimDetailsPanel .sapUiLayoutCSSGrid,
+.dpClaimsOverview .dpClaimDetailsPanel .sapUiCSSGrid {
+  row-gap: 0.9rem;
+}
+.dpClaimsOverview .dpClaimDetailsPanel .dpClaimTotalCell {
+  min-height: 3rem;
+  justify-content: center;
+  padding: 0.45rem 0.625rem;
+  box-sizing: border-box;
+}
+.dpClaimsOverview .dpClaimDetailsPanel .dpClaimGrandTotal {
+  background: var(--sapList_HighlightBackground);
+}
+.dpClaimsOverview .dpClaimDetailsPanel .dpClaimTotalCell .sapMText {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.dpClaimsOverview .dpClaimDetailsPanel .sapMListTblHeaderCell,
+.dpClaimsOverview .dpClaimDetailsPanel .sapMListTblCell {
+  padding: 0.5rem 0.625rem;
+}
+.dpClaimsOverview .dpClaimDetailsPanel tr.sapMListTblRow { height: 2.5rem; }
+
+@media (max-width: 900px) {
+  .dpClaimsOverview .dpClaimDetailsSummary { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .dpClaimsOverview .dpClaimDetailsPanel .sapUiLayoutCSSGrid,
+  .dpClaimsOverview .dpClaimDetailsPanel .sapUiCSSGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 600px) {
+  .dpClaimsOverview .dpClaimDetailsSummary { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; padding-inline: 0.5rem; }
+  .dpClaimsOverview .dpClaimDetailsPanel > .sapMPanelContent { padding: 0.75rem; }
+  .dpClaimsOverview .dpClaimDetailsPanel .sapUiLayoutCSSGrid,
+  .dpClaimsOverview .dpClaimDetailsPanel .sapUiCSSGrid { grid-template-columns: minmax(0, 1fr) !important; }
+}

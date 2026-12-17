@@ -59,7 +59,10 @@
                                 <VBox><Label text="{i18n>product}" labelFor="claimProduct"/><Input id="claimProduct" width="100%" placeholder="{i18n>product}" value="{filter>/product}"/></VBox>
                                 <HBox class="dpClaimInProcess" alignItems="Center"><CheckBox text="{i18n>inProcessClaims}" selected="{filter>/inProcess}"/></HBox>
                             </grid:CSSGrid>
-                            <HBox class="dpClaimSearchActions" justifyContent="End"><Button text="{i18n>search}" type="Emphasized" press=".onSearch"/></HBox>
+                            <HBox class="dpClaimSearchActions" justifyContent="End" renderType="Bare">
+                                <Button text="{i18n>reset}" press=".onResetFilters"/>
+                                <Button text="{i18n>search}" type="Emphasized" press=".onSearch"/>
+                            </HBox>
                         </VBox>
                         <HBox class="dpClaimShowFilters" justifyContent="End" visible="{= !${ui>/filtersVisible} }">
                             <Button text="{i18n>showFilters}" type="Transparent" press=".onToggleFilters"/>

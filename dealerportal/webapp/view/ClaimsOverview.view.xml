@@ -12,8 +12,80 @@
         <content>
             <grid:CSSGrid class="dpBody" gridTemplateColumns="minmax(0, 1fr)" gridGap="1rem">
 
-                <Toolbar class="dpPageTitle">
-                    <Title text="{i18n>claimsOverviewTitle}" titleStyle="H3"/>
+                <VBox class="dpClaimDetails" visible="{= !!${claims>/selectedClaim} }">
+                    <Toolbar class="dpClaimDetailsHeader">
+                        <Button icon="sap-icon://nav-back" type="Transparent" press=".onClaimDetailsBack"/>
+                        <Title text="{= 'Claim Details - ' + ${claims>/selectedClaim/claimNumber} }" titleStyle="H4"/>
+                    </Toolbar>
+                    <grid:CSSGrid class="dpClaimDetailsSummary" gridTemplateColumns="minmax(15rem, 2fr) repeat(4, minmax(0, 1fr))" gridGap="1rem">
+                        <VBox class="dpClaimIdentity">
+                            <HBox><Label text="{i18n>claimNumber}"/><Text text="{claims>/selectedClaim/claimNumber}"/></HBox>
+                            <HBox><Label text="{i18n>claimType}"/><Text text="{claims>/selectedClaim/claimType}"/></HBox>
+                            <HBox><Label text="{i18n>subClaimType}"/><Text text="{claims>/selectedClaim/subClaimType}"/></HBox>
+                        </VBox>
+                        <VBox><Label text="{i18n>claimStatus}"/><ObjectStatus class="dpClaimStatusBadge" text="{claims>/selectedClaim/claimStatus}" state="Warning"/></VBox>
+                        <VBox><Label text="{i18n>colClaimValue}"/><Text text="{path:'claims>/selectedClaim/claimValue', formatter:'formatter.amountIN'}"/></VBox>
+                        <VBox><Label text="{i18n>colSubmittedOn}"/><Text text="{claims>/selectedClaim/submittedOn}"/></VBox>
+                        <VBox><Label text="{i18n>colCustomer}"/><Text text="{= ${claims>/selectedClaim/customerName} || ${claims>/selectedClaim/customer} }"/></VBox>
+                    </grid:CSSGrid>
+                    <IconTabBar class="dpClaimDetailsTabs" expandable="false" selectedKey="{claims>/selectedClaimTab}" select=".onClaimDetailsTab">
+                        <items>
+                            <IconTabFilter key="information" text="{i18n>claimInformation}"/>
+                            <IconTabFilter key="attachments" text="{i18n>attachments}"/>
+                        </items>
+                    </IconTabBar>
+                    <VBox visible="{= ${claims>/selectedClaimTab} === 'information' }" class="dpClaimDetailsContent">
+                        <Panel headerText="{i18n>basicDetails}" class="dpClaimDetailsPanel" expandable="true" expanded="true">
+                            <grid:CSSGrid gridTemplateColumns="repeat(5, minmax(0, 1fr))" gridGap="1rem">
+                                <VBox><Label text="{i18n>colCustomer}"/><Text text="{= ${claims>/selectedClaim/customerName} || ${claims>/selectedClaim/customer} }"/></VBox>
+                                <VBox><Label text="{i18n>businessArea}"/><Text text="{claims>/selectedClaim/businessArea}"/></VBox>
+                                <VBox><Label text="{i18n>consignee}"/><Text text="{claims>/selectedClaim/consignee}"/></VBox>
+                                <VBox><Label text="{i18n>claimYear}"/><Text text="{claims>/selectedClaim/claimYear}"/></VBox>
+                                <VBox><Label text="{i18n>documentDate}"/><Text text="{claims>/selectedClaim/docDate}"/></VBox>
+                                <VBox><Label text="{i18n>invoiceNumber}"/><Text text="{claims>/selectedClaim/invoiceNumber}"/></VBox>
+                                <VBox><Label text="{i18n>product}"/><Text text="{claims>/selectedClaim/product}"/></VBox>
+                            </grid:CSSGrid>
+                        </Panel>
+                        <Panel headerText="{i18n>claimParameters}" class="dpClaimDetailsPanel" expandable="true" expanded="true">
+                            <grid:CSSGrid gridTemplateColumns="repeat(4, minmax(0, 1fr))" gridGap="1rem">
+                                <VBox><Label text="{i18n>reasonCode}"/><Text text="{claims>/selectedClaim/reasonCode}"/></VBox>
+                                <VBox><Label text="{i18n>claimQuantity}"/><Text text="{claims>/selectedClaim/claimQuantity}"/></VBox>
+                                <VBox><Label text="{i18n>colClaimValue}"/><Text text="{path:'claims>/selectedClaim/claimValue', formatter:'formatter.amountIN'}"/></VBox>
+                                <VBox><Label text="{i18n>remarks}"/><Text text="{claims>/selectedClaim/remarks}"/></VBox>
+                            </grid:CSSGrid>
+                        </Panel>
+                        <Panel headerText="{i18n>amountSummary}" class="dpClaimDetailsPanel" expandable="true" expanded="true">
+                            <grid:CSSGrid gridTemplateColumns="repeat(4, minmax(0, 1fr))" gridGap="1rem">
+                                <VBox class="dpClaimTotalCell"><Label text="{i18n>otherCharges}"/><Text text="{path:'claims>/selectedClaim/otherCharges', formatter:'formatter.amountIN'}"/></VBox>
+                                <VBox class="dpClaimTotalCell"><Label text="{i18n>invoiceAmount}"/><Text text="{path:'claims>/selectedClaim/invoiceAmount', formatter:'formatter.amountIN'}"/></VBox>
+                                <VBox class="dpClaimTotalCell"><Label text="{i18n>freight}"/><Text text="{path:'claims>/selectedClaim/freight', formatter:'formatter.amountIN'}"/></VBox>
+                                <VBox class="dpClaimTotalCell dpClaimGrandTotal"><Label text="{i18n>colClaimValue}"/><Text text="{path:'claims>/selectedClaim/claimValue', formatter:'formatter.amountIN'}"/></VBox>
+                            </grid:CSSGrid>
+                        </Panel>
+                        <Panel headerText="{i18n>claimItems}" class="dpClaimDetailsPanel" expandable="true" expanded="true">
+                            <Table class="dpPaymentsTable" items="{claims>/selectedClaim/claimItems}">
+                                <columns>
+                                    <Column><Text text="{i18n>doNumber}"/></Column>
+                                    <Column><Text text="{i18n>item}"/></Column>
+                                    <Column><Text text="{i18n>description}"/></Column>
+                                    <Column><Text text="{i18n>invoiceQuantity}"/></Column>
+                                    <Column hAlign="End"><Text text="{i18n>invoiceAmount}"/></Column>
+                                    <Column hAlign="End"><Text text="{i18n>claimAmount}"/></Column>
+                                </columns>
+                                <items><ColumnListItem><cells>
+                                    <Text text="{claims>doNumber}"/><Text text="{claims>item}"/><Text text="{claims>description}"/>
+                                    <Text text="{claims>invoiceQuantity}"/><Text text="{claims>invoiceAmount}"/><Text text="{claims>claimAmount}"/>
+                                </cells></ColumnListItem></items>
+                            </Table>
+                        </Panel>
+                    </VBox>
+                    <Panel visible="{= ${claims>/selectedClaimTab} === 'attachments' }" headerText="{i18n>attachments}" class="dpClaimDetailsPanel">
+                        <List items="{claims>/selectedClaim/attachments}"><StandardListItem title="{claims>fileName}" description="{claims>name}" icon="sap-icon://attachment"/></List>
+                    </Panel>
+                </VBox>
+
+                <Toolbar class="dpPageTitle" visible="{= !${claims>/selectedClaim} }">
+                    <Title text="{= ${filter>/tab} === 'overview' ? ${i18n>claimsOverviewTitle} : ${i18n>claimsTitle} }" titleStyle="H3"/>
                     <ToolbarSpacer/>
                     <VBox alignItems="End" class="dpLastUpdated">
                         <Text text="{i18n>lastUpdated}"/>
@@ -22,7 +94,7 @@
                     <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
                 </Toolbar>
 
-                <f:Card class="dpFilterPanel">
+                <f:Card class="dpFilterPanel" visible="{= !${claims>/selectedClaim} }">
                     <f:content>
                         <VBox renderType="Bare">
 
@@ -49,7 +121,7 @@
                                 gridGap="1rem"
                             >
                                 <Select
-                                    forceSelection="true"
+                                    forceSelection="false"
                                     selectedKey="{filter>/customer}"
                                     items="{claims>/filterOptions/customers}">
                                     <core:Item key="{claims>key}" text="{claims>name}"/>
@@ -72,7 +144,7 @@
                     </f:content>
                 </f:Card>
 
-                <grid:CSSGrid class="dpClaimsKpiGrid" gridTemplateColumns="repeat(4, minmax(0, 1fr))" gridGap="1rem">
+                <grid:CSSGrid class="dpClaimsKpiGrid" visible="{= !${claims>/selectedClaim} &amp;&amp; ${filter>/tab} === 'overview' }" gridTemplateColumns="repeat(4, minmax(0, 1fr))" gridGap="1rem">
                     <f:Card class="dpKpi dpTintInfo">
                         <f:header>
                             <card:NumericHeader
@@ -112,7 +184,63 @@
                     </f:Card>
                 </grid:CSSGrid>
 
-                <f:Card class="dpTableCard">
+                <f:Card class="dpTableCard" visible="{= !${claims>/selectedClaim} &amp;&amp; ${filter>/tab} !== 'overview' }">
+                    <f:content>
+                        <VBox class="dpTableBox" renderType="Bare" width="100%">
+                            <OverflowToolbar class="dpTableToolbar">
+                                <Title text="{= ${filter>/tab} + ' ' + ${i18n>claimsTitle} }" titleStyle="H5"/>
+                                <ToolbarSpacer/>
+                                <SearchField
+                                    width="14rem"
+                                    placeholder="{i18n>search}"
+                                    value="{filter>/search}"
+                                    liveChange=".onDetailSearch"/>
+                            </OverflowToolbar>
+                            <ScrollContainer class="dpScroll" horizontal="true" vertical="false" width="100%">
+                                <Table
+                                    id="idClaimsStatusTable"
+                                    class="dpPaymentsTable dpWideTable"
+                                    width="115rem"
+                                    growing="true"
+                                    growingThreshold="20"
+                                    items="{claims>/detailRows}">
+                                    <columns>
+                                        <Column width="8rem"><Text text="{i18n>claimNumber}"/></Column>
+                                        <Column width="6rem"><Text text="{i18n>claimYear}"/></Column>
+                                        <Column width="9rem"><Text text="{i18n>claimType}"/></Column>
+                                        <Column width="11rem"><Text text="{i18n>subClaimType}"/></Column>
+                                        <Column width="10rem"><Text text="{i18n>invoiceNumber}"/></Column>
+                                        <Column width="8rem"><Text text="{i18n>colDocDate}"/></Column>
+                                        <Column width="10rem"><Text text="{i18n>businessArea}"/></Column>
+                                        <Column width="12rem"><Text text="{i18n>consignee}"/></Column>
+                                        <Column width="9rem" hAlign="End"><Text text="{i18n>colClaimValue}"/></Column>
+                                        <Column width="14rem"><Text text="{i18n>status}"/></Column>
+                                        <Column width="9rem"><Text text="{i18n>lastUpdated}"/></Column>
+                                    </columns>
+                                    <items>
+                                        <ColumnListItem vAlign="Middle">
+                                            <cells>
+                                                <Link text="{claims>claimNumber}" emphasized="true" press=".onClaimNumberPress"/>
+                                                <Text text="{claims>claimYear}"/>
+                                                <Text text="{claims>claimType}"/>
+                                                <Text text="{claims>subClaimType}"/>
+                                                <Text text="{claims>invoiceNumber}"/>
+                                                <Text text="{claims>docDate}"/>
+                                                <Text text="{claims>businessArea}"/>
+                                                <Text text="{claims>consignee}"/>
+                                                <Text text="{path:'claims>claimValue', formatter:'formatter.amountIN'}"/>
+                                                <Text text="{claims>status}"/>
+                                                <Text text="{claims>lastUpdated}"/>
+                                            </cells>
+                                        </ColumnListItem>
+                                    </items>
+                                </Table>
+                            </ScrollContainer>
+                        </VBox>
+                    </f:content>
+                </f:Card>
+
+                <f:Card class="dpTableCard" visible="{= !${claims>/selectedClaim} &amp;&amp; ${filter>/tab} === 'overview' }">
                     <f:content>
                         <Table
                             id="idClaimsOverviewTable"
@@ -133,7 +261,7 @@
                             <items>
                                 <ColumnListItem vAlign="Middle">
                                     <cells>
-                                        <Link text="{claims>description}"/>
+                                        <Link text="{claims>description}" press=".onClaimDescriptionPress"/>
                                         <ObjectNumber number="{path:'claims>customerValue', formatter:'formatter.amount'}"/>
                                         <Link text="{claims>flag}" emphasized="true"/>
                                     </cells>

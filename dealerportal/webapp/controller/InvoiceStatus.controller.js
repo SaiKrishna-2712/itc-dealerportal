@@ -18,6 +18,9 @@ sap.ui.define([
     const partialSettlement = invoice.partialSettlement === true || invoice.partialSettlement === "true" || invoice.partialSettlement === "Yes";
     return Object.assign({}, invoice, {
       invoiceNo: invoice.invoiceNo || invoice.ID || "",
+      customer: invoice.customer || invoice.customerName || "",
+      customerId: invoice.customerId || invoice.customer_ID || invoice.Customer_ID || "",
+      customerRaw: invoice.customerId || invoice.customer_ID || invoice.Customer_ID || invoice.customer || invoice.customerName || "",
       docDate: toDate(invoice.docDate),
       dueDate: toDate(invoice.dueDate),
       partialSettlement: partialSettlement ? "Yes" : "No",
@@ -38,8 +41,12 @@ sap.ui.define([
   return BaseController.extend("com.itc.dealerportal.controller.InvoiceStatus", {
 
     onInit() {
-      this.getView().setModel(new JSONModel({}), "invoice");
+      this.getView().setModel(new JSONModel({
+        invoices: [],
+        filterOptions: { customers: [], settlements: [], periods: [], statuses: [] }
+      }), "invoice");
       this.getView().setModel(new JSONModel(this._getDefaultFilters()), "filter");
+      this._aCustomerOptions = [];
 
       this.getRouter()
         .getRoute("RouteInvoiceStatus")
@@ -48,6 +55,7 @@ sap.ui.define([
 
     _onRouteMatched() {
       this._loadData();
+      this._loadCustomers();
     },
 
     _getDefaultFilters() {
@@ -76,14 +84,17 @@ sap.ui.define([
         { Accept: "application/json" }
       ).then(() => {
         const data = oRequest.getData();
-        const aInvoices = (Array.isArray(data) ? data : (data.value || [])).map(mapInvoice);
+        const aInvoiceData = Array.isArray(data)
+          ? data
+          : (data.value || data.results || (data.d && data.d.results) || []);
+        const aInvoices = aInvoiceData.map(mapInvoice);
         const uniqueOptions = (sField) => Array.from(new Set(aInvoices.map((invoice) => invoice[sField]).filter(Boolean)))
           .map((value) => ({ key: value, name: value }));
         const oModel = oView.getModel("invoice");
         oModel.setData({
           invoices: aInvoices,
           filterOptions: {
-            customers: uniqueOptions("customer"),
+            customers: this._aCustomerOptions,
             settlements: [
               { key: "Yes", name: "Partially settled" },
               { key: "No", name: "Not partially settled" }
@@ -97,6 +108,7 @@ sap.ui.define([
             statuses: uniqueOptions("status")
           }
         });
+        this._applyCustomerLookup();
         this._applyFilters();
       })
         .catch((error) => {
@@ -104,6 +116,57 @@ sap.ui.define([
           MessageToast.show("Unable to load customer ledger");
         })
         .finally(() => oView.setBusy(false));
+    },
+
+    _loadCustomers() {
+      const oRequest = new JSONModel();
+      oRequest.loadData(
+        "/pspd_routing/odata/v4/zdealerportal/Customers",
+        null,
+        true,
+        "GET",
+        false,
+        false,
+        { Accept: "application/json" }
+      ).then(() => {
+        const oData = oRequest.getData();
+        const aCustomers = Array.isArray(oData)
+          ? oData
+          : (oData.value || oData.results || (oData.d && oData.d.results) || []);
+        this._aCustomerOptions = aCustomers.map((oCustomer) => {
+          const sId = String(oCustomer.Customer_ID || "").trim();
+          const sName = String(oCustomer.Customer_Name || "").trim();
+          return sId && sName ? { key: sId, name: sName } : null;
+        }).filter(Boolean);
+        const oInvoiceModel = this.getView().getModel("invoice");
+        oInvoiceModel.setProperty("/filterOptions/customers", this._aCustomerOptions);
+        this._applyCustomerLookup();
+        this._applyFilters();
+      }).catch((oError) => {
+        console.error("Unable to load ledger customers", oError);
+        MessageToast.show("Unable to load customers");
+      });
+    },
+
+    _applyCustomerLookup() {
+      const oInvoiceModel = this.getView().getModel("invoice");
+      const aInvoices = oInvoiceModel.getProperty("/invoices");
+      if (!Array.isArray(aInvoices)) {
+        return;
+      }
+      const aNormalizedInvoices = aInvoices.map((oInvoice) => {
+        const sCustomer = String(oInvoice.customerRaw || "").trim();
+        const oCustomer = this._aCustomerOptions.find((oOption) =>
+          oOption.key.toLowerCase() === sCustomer.toLowerCase()
+          || oOption.name.toLowerCase() === sCustomer.toLowerCase()
+        );
+        return Object.assign({}, oInvoice, {
+          customerId: oCustomer ? oCustomer.key : String(oInvoice.customerId || sCustomer),
+          customerName: oCustomer ? oCustomer.name : (oInvoice.customerName || oInvoice.customer || sCustomer),
+          customer: oCustomer ? oCustomer.name : (oInvoice.customer || oInvoice.customerName || sCustomer)
+        });
+      });
+      oInvoiceModel.setProperty("/invoices", aNormalizedInvoices);
     },
 
     _getPeriodStart(sPeriod) {
@@ -122,7 +185,7 @@ sap.ui.define([
       const aFilters = [];
 
       [
-        ["customer", oData.customer],
+        ["customerId", oData.customer],
         ["partialSettlement", oData.settlement],
         ["docDate", oData.submittedDate],
         ["status", oData.status]
@@ -137,7 +200,10 @@ sap.ui.define([
       }
 
       if (oData.search) {
-        aFilters.push(new Filter("invoiceNo", FilterOperator.Contains, oData.search));
+        aFilters.push(new Filter([
+          new Filter("invoiceNo", FilterOperator.Contains, oData.search),
+          new Filter("docNo", FilterOperator.Contains, oData.search)
+        ], false));
       }
 
       const oBinding = this.byId("idInvoiceTable").getBinding("items");
@@ -158,6 +224,41 @@ sap.ui.define([
     onResetFilter() {
       this.getView().getModel("filter").setData(this._getDefaultFilters());
       this._applyFilters();
+    },
+
+    onExport() {
+      const oTable = this.byId("idInvoiceTable");
+      const aSelectedItems = oTable ? oTable.getSelectedItems() : [];
+      if (!aSelectedItems.length) {
+        MessageToast.show("Select at least one ledger entry to export");
+        return;
+      }
+
+      const aHeaders = [
+        "Invoice No.", "Customer", "Document No.", "Document Type Name", "Partial Settlement",
+        "Document Type", "Document Date", "Due Date", "Payment Term", "Document Amount",
+        "Balance Amount", "Overdue Days", "Reference No.", "Remarks", "TDS", "Base for TDS",
+        "TDS Amount", "Balance Payable", "Status"
+      ];
+      const aRows = aSelectedItems.map((oItem) => {
+        const oInvoice = oItem.getBindingContext("invoice").getObject();
+        return [
+          oInvoice.invoiceNo, oInvoice.customer, oInvoice.docNo, oInvoice.docTypeName,
+          oInvoice.partialSettlement, oInvoice.docType, oInvoice.docDate, oInvoice.dueDate,
+          oInvoice.paymentTerm, oInvoice.docAmount, oInvoice.balanceAmount, oInvoice.overdueDays,
+          oInvoice.referenceNo, oInvoice.remarks, oInvoice.tds, oInvoice.baseForTds,
+          oInvoice.tdsAmount, oInvoice.balancePayable, oInvoice.status
+        ];
+      });
+      const sCsv = [aHeaders].concat(aRows).map((aRow) =>
+        aRow.map((sValue) => '"' + String(sValue == null ? "" : sValue).replace(/"/g, '""') + '"').join(",")
+      ).join("\r\n");
+      const sUrl = URL.createObjectURL(new Blob([sCsv], { type: "text/csv;charset=utf-8" }));
+      const oLink = document.createElement("a");
+      oLink.href = sUrl;
+      oLink.download = "customer-ledger.csv";
+      oLink.click();
+      URL.revokeObjectURL(sUrl);
     }
   });
 });
