@@ -172,6 +172,8 @@
                     ${authorizationModel>/permissions/canViewDispatch}
                     ||
                     ${authorizationModel>/permissions/canViewDeliveryConfirmation}
+                    ||
+                    ${authorizationModel>/permissions/canViewStockLotApplication}
                 }"
                     >
                         <tnt:NavigationListItem
@@ -202,6 +204,12 @@
                             key="RouteDeliveryConfirmation"
                             text="{i18n>deliveryConfirmationTitle}"
                             visible="{authorizationModel>/permissions/canViewDeliveryConfirmation}"
+                        />
+
+                        <tnt:NavigationListItem
+                            key="RouteStockLotApplication"
+                            text="{i18n>stockLotApplicationTitle}"
+                            visible="{authorizationModel>/permissions/canViewStockLotApplication}"
                         />
                     </tnt:NavigationListItem>
 

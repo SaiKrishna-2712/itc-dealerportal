@@ -255,6 +255,10 @@ sap.ui.define([
 
         RouteStockBidReport: [
           "StockLot.Bid"
+        ],
+
+        RouteStockLotApplication: [
+          "StockLot.Bid"
         ]
       };
 

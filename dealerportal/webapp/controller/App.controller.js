@@ -190,6 +190,7 @@ sap.ui.define([
                         canCreateSalesOrder: false,
                         canViewDispatch: false,
                         canViewDeliveryConfirmation: false,
+                        canViewStockLotApplication: false,
 
                         canViewFinance: false,
                         canViewPayments: false,
@@ -255,6 +256,11 @@ sap.ui.define([
                 canViewDeliveryConfirmation:
                     AuthorizationService.hasScope(
                         "DeliveryConfirmation.Read"
+                    ),
+
+                canViewStockLotApplication:
+                    AuthorizationService.hasScope(
+                        "StockLot.Bid"
                     ),
 
                 /*

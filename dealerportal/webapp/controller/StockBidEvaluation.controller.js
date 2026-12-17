@@ -13,6 +13,15 @@ sap.ui.define([
 
         onInit() {
             this.getView().setModel(new JSONModel(this._getInitialState()), "ui");
+            this.getOwnerComponent().getRouter()
+                .getRoute("RouteStockBidEvaluation")
+                .attachPatternMatched(this._onRouteMatched, this);
+        },
+
+        _onRouteMatched() {
+            this._resetSelection();
+            this._clearTableSearch();
+            this.getView().getModel("ui").setData(this._getInitialState());
             this._loadReferences();
             this._loadCustomers();
         },
@@ -125,27 +134,39 @@ sap.ui.define([
                 .then((oData) => {
                     console.log("getReviewerAuctionBids", oData);
                     const aBids = Array.isArray(oData) ? oData : (oData.value || oData.bids || []);
-                    let aRows = aBids.map((o) => ({
-                        gsm: fNum(o.gsm),
-                        width: fNum(o.width),
-                        length: fNum(o.length),
-                        roll: pick(o, ["roll_od", "roll"]),
-                        net: fNum(pick(o, ["net_wt", "net"])),
-                        floorPrice: fNum(pick(o, ["floorPrice", "floor_price"])),
-                        dealerQuotation: fNum(pick(o, ["dealerQuotation", "quotedPrice", "bidPrice", "quotation"])),
-                        customer: pick(o, ["customerId", "customer_ID", "customer", "dealerId"]),
-                        customerName: pick(o, ["customerName", "dealerName"]),
-                        availableBidQty: fNum(pick(o, ["aval_qty", "availableBidQty"])),
-                        bidQty: fNum(pick(o, ["bidQty", "bidQuantity"])),
-                        maxQuote: pick(o, ["maxQuote", "maxQuoteCount"]),
-                        materialClass: pick(o, ["materialClass", "category"]),
-                        customerNumber: pick(o, ["customerId", "customer_ID", "customer", "dealerId"]),
-                        materialNumber: pick(o, ["materialNo", "materialNumber"]),
-                        productCode: pick(o, ["prod_code", "productCode"]),
-                        age: pick(o, ["age"]),
-                        paymentTerms: pick(o, ["paymentTerms"]),
-                        sloc: pick(o, ["sloc"])
-                    }));
+                    const aRows = [];
+                    aBids.forEach((oCust) => {
+                        (oCust.lots || []).forEach((o) => {
+                            aRows.push({
+                                gsm: fNum(o.gsm),
+                                width: fNum(o.width),
+                                length: fNum(o.length),
+                                roll: pick(o, ["roll_od", "roll"]),
+                                net: fNum(pick(o, ["net_wt", "net"])),
+                                floorPrice: fNum(pick(o, ["floorPrice", "floor_price"])),
+                                dealerQuotation: fNum(pick(o, ["bidPrice", "dealerQuotation", "quotedPrice"])),
+                                customer: oCust.customerId || "",
+                                customerName: oCust.customerName || "",
+                                availableBidQty: fNum(pick(o, ["aval_qty", "availableBidQty"])),
+                                bidQty: fNum(pick(o, ["bidQty", "bidQuantity"])),
+                                maxQuote: pick(o, ["maxQuote", "maxQuoteCount"]),
+                                materialClass: pick(o, ["category", "materialClass"]),
+                                customerNumber: oCust.customerId || "",
+                                materialNumber: pick(o, ["materialNo", "materialNumber"]),
+                                productCode: pick(o, ["prod_code", "productCode"]),
+                                sloc: pick(o, ["sloc"]),
+                                age: pick(o, ["age"]),
+                                materialClassic: pick(o, ["materialClassic", "description"]),
+                                divisionDescription: pick(o, ["divisionDescription", "division_desc"]),
+                                qualityDefect: pick(o, ["qualityDefect", "quality_defect"]),
+                                paymentTerms: pick(o, ["paymentTerms", "payment_terms"]),
+                                shipTo: pick(o, ["deliveryAddress", "shipTo"]),
+                                bidStatus: pick(o, ["bidStatus"]),
+                                lotNumber: pick(o, ["lotNumber"]),
+                                lotId: pick(o, ["ID"])
+                            });
+                        });
+                    });
                     BusyIndicator.hide();
                     if (!aRows.length) {
                         oUi.setProperty("/rows", []);
@@ -155,8 +176,9 @@ sap.ui.define([
                     }
                     oUi.setProperty("/summary", {
                         lotRefNo: sLot,
-                        stockType: oData.stockType || (aBids[0] && aBids[0].stockType) || "-",
-                        biddingPeriod: oData.biddingPeriod || "",
+                        stockType: oData.stockType || "-",
+                        biddingPeriod: oData.biddingPeriod ||
+                            ((oData.biddingStart && oData.biddingEnd) ? `${oData.biddingStart} - ${oData.biddingEnd}` : ""),
                         invitedDealers: oData.totalInvitedDealers !== undefined ? oData.totalInvitedDealers : "",
                         bidsReceived: oData.totalBidsReceived !== undefined ? oData.totalBidsReceived : aRows.length,
                         status: oData.status || ""
@@ -190,9 +212,67 @@ sap.ui.define([
 
         onConfirm() {
             const oUi = this.getView().getModel("ui");
-            MessageToast.show(`Bid approved for ${oUi.getProperty("/selected/customerName")}`);
-            oUi.setProperty("/mode", "list");
-            this._resetSelection();
+            const oSel = oUi.getProperty("/selected");
+            if (!oSel) {
+                MessageToast.show("Select a bid to approve");
+                return;
+            }
+
+            const oBody = {
+                referenceNo: oUi.getProperty("/summary/lotRefNo"),
+                customerId: oSel.customerNumber,
+                stockLotID: oSel.lotId
+            };
+            const sBase = this._getV4Base();
+            const sName = oSel.customerName;
+
+            BusyIndicator.show(0);
+
+            this._getCsrfToken(sBase)
+                .then((sToken) => fetch(sBase + "/approveBid", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Accept: "application/json",
+                        "X-CSRF-Token": sToken
+                    },
+                    credentials: "include",
+                    body: JSON.stringify(oBody)
+                }))
+                .then((oResp) => {
+                    if (oResp.ok) {
+                        return;
+                    }
+                    return oResp.json().catch(() => ({})).then((oErr) => {
+                        throw new Error((oErr.error && oErr.error.message) || oResp.status);
+                    });
+                })
+                .then(() => {
+                    BusyIndicator.hide();
+                    MessageToast.show(`Bid approved for ${sName}`);
+                    oUi.setProperty("/mode", "list");
+                    this._resetSelection();
+                    this.onSearch(); // refresh the list with the latest bid status
+                })
+                .catch((oErr) => {
+                    BusyIndicator.hide();
+                    MessageToast.show(`Unable to approve bid: ${oErr.message}`);
+                });
+        },
+
+        _getV4Base() {
+            const oModel = this.getOwnerComponent().getModel("stockLotOdataModel");
+            return oModel.sServiceUrl.replace("/odata/v2", "/odata/v4").replace(/\/$/, "");
+        },
+
+        _getCsrfToken(sBase) {
+            return fetch(sBase + "/", {
+                method: "HEAD",
+                headers: { "X-CSRF-Token": "Fetch" },
+                credentials: "include"
+            })
+                .then((oResp) => oResp.headers.get("X-CSRF-Token") || "")
+                .catch(() => "");
         },
 
         onNavBack() {
@@ -225,7 +305,8 @@ sap.ui.define([
             }
             const aFields = [
                 "gsm", "width", "length", "roll", "net", "floorPrice", "dealerQuotation",
-                "customer", "customerName", "availableBidQty", "bidQty", "maxQuote", "materialClass"
+                "customer", "customerName", "availableBidQty", "bidQty", "maxQuote", "materialClass",
+                "sloc", "age", "materialClassic", "divisionDescription", "qualityDefect", "paymentTerms", "shipTo"
             ];
             oBinding.filter(new Filter({
                 filters: aFields.map((sField) => new Filter(sField, FilterOperator.Contains, sQuery)),
@@ -248,7 +329,14 @@ sap.ui.define([
                 { label: "Available Bid Quantity", property: "availableBidQty" },
                 { label: "Bid Quantity", property: "bidQty" },
                 { label: "Max Quote by No. of Customers", property: "maxQuote" },
-                { label: "Material Class", property: "materialClass" }
+                { label: "Material Class", property: "materialClass" },
+                { label: "Sloc", property: "sloc" },
+                { label: "Age", property: "age" },
+                { label: "Material Classic", property: "materialClassic" },
+                { label: "Division Description", property: "divisionDescription" },
+                { label: "Quality Defect", property: "qualityDefect" },
+                { label: "Payment Terms", property: "paymentTerms" },
+                { label: "Ship To", property: "shipTo" }
             ];
             new Spreadsheet({
                 workbook: { columns: aCols },

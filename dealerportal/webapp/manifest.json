@@ -273,6 +273,13 @@
           ]
         },
         {
+          "name": "RouteStockLotApplication",
+          "pattern": "stock-lot-application",
+          "target": [
+            "TargetStockLotApplication"
+          ]
+        },
+        {
           "pattern": "not-authorized",
           "name": "RouteNotAuthorized",
           "target": "TargetNotAuthorized"
@@ -362,6 +369,10 @@
         "TargetStockBidReport": {
           "id": "idStockBidReportPage",
           "name": "StockBidReport"
+        },
+        "TargetStockLotApplication": {
+          "id": "idStockLotApplicationPage",
+          "name": "StockLotApplication"
         },
         "TargetNotAuthorized": {
           "id": "idNotAuthorizedPage",

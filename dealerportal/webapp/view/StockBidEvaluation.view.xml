@@ -112,79 +112,100 @@
                         </VBox>
                     </HBox>
 
-                    <!-- Results -->
-                    <Table
-                        id="idEvalTable"
+                    <!-- Table toolbar (outside scroll area so it stays in view) -->
+                    <OverflowToolbar visible="{ui>/searched}">
+                        <ToolbarSpacer />
+                        <SearchField
+                            id="idEvalTableSearch"
+                            width="14rem"
+                            placeholder="Search"
+                            liveChange=".onTableSearch"
+                            search=".onTableSearch"
+                        />
+                        <Button
+                            text="Export"
+                            icon="sap-icon://download"
+                            type="Transparent"
+                            press=".onExport"
+                        />
+                        <Button
+                            icon="sap-icon://action-settings"
+                            type="Transparent"
+                            press=".onSettings"
+                        />
+                    </OverflowToolbar>
+
+                    <!-- Results (horizontal scroll) -->
+                    <ScrollContainer
+                        width="100%"
+                        horizontal="true"
+                        vertical="false"
                         visible="{ui>/searched}"
-                        mode="SingleSelectLeft"
-                        selectionChange=".onRowSelect"
-                        items="{ui>/rows}"
-                        growing="true"
-                        growingThreshold="20"
-                        sticky="ColumnHeaders,HeaderToolbar"
-                        backgroundDesign="Solid"
-                        noDataText="No data"
                     >
-                        <headerToolbar>
-                            <OverflowToolbar>
-                                <ToolbarSpacer />
-                                <SearchField
-                                    id="idEvalTableSearch"
-                                    width="14rem"
-                                    placeholder="Search"
-                                    liveChange=".onTableSearch"
-                                    search=".onTableSearch"
-                                />
-                                <Button
-                                    text="Export"
-                                    icon="sap-icon://download"
-                                    type="Transparent"
-                                    press=".onExport"
-                                />
-                                <Button
-                                    icon="sap-icon://action-settings"
-                                    type="Transparent"
-                                    press=".onSettings"
-                                />
-                            </OverflowToolbar>
-                        </headerToolbar>
+                        <Table
+                            id="idEvalTable"
+                            class="bidEvalTable"
+                            width="160rem"
+                            fixedLayout="Strict"
+                            mode="SingleSelectLeft"
+                            selectionChange=".onRowSelect"
+                            items="{ui>/rows}"
+                            growing="true"
+                            growingThreshold="20"
+                            backgroundDesign="Solid"
+                            noDataText="No data"
+                        >
+                            <columns>
+                                <Column width="5rem"><Text text="GSM" /></Column>
+                                <Column width="5rem"><Text text="Width" /></Column>
+                                <Column width="5rem"><Text text="Length" /></Column>
+                                <Column width="5rem"><Text text="Roll" /></Column>
+                                <Column width="6rem"><Text text="Net" /></Column>
+                                <Column width="7rem"><Text text="Floor Price" /></Column>
+                                <Column width="8rem"><Text text="Dealer Quotation" /></Column>
+                                <Column width="7rem"><Text text="Customer" /></Column>
+                                <Column width="16rem"><Text text="Customer Name" /></Column>
+                                <Column width="8rem"><Text text="Available Bid Quantity" /></Column>
+                                <Column width="7rem"><Text text="Bid Quantity" /></Column>
+                                <Column width="9rem"><Text text="Max Quote by No. of Customers" /></Column>
+                                <Column width="7rem"><Text text="Material Class" /></Column>
+                                <Column width="6rem"><Text text="Sloc" /></Column>
+                                <Column width="5rem"><Text text="Age" /></Column>
+                                <Column width="10rem"><Text text="Material Classic" /></Column>
+                                <Column width="10rem"><Text text="Division Description" /></Column>
+                                <Column width="9rem"><Text text="Quality Defect" /></Column>
+                                <Column width="7rem"><Text text="Payment Terms" /></Column>
+                                <Column width="12rem"><Text text="Ship To" /></Column>
+                            </columns>
 
-                        <columns>
-                            <Column><Text text="GSM" /></Column>
-                            <Column><Text text="Width" /></Column>
-                            <Column><Text text="Length" /></Column>
-                            <Column><Text text="Roll" /></Column>
-                            <Column><Text text="Net" /></Column>
-                            <Column styleClass="bidEvalFloor"><Text text="Floor Price" /></Column>
-                            <Column styleClass="bidEvalQuote"><Text text="Dealer Quotation" /></Column>
-                            <Column styleClass="bidEvalQuote"><Text text="Customer" /></Column>
-                            <Column width="16rem" styleClass="bidEvalQuote"><Text text="Customer Name" /></Column>
-                            <Column><Text text="Available Bid Quantity" /></Column>
-                            <Column><Text text="Bid Quantity" /></Column>
-                            <Column><Text text="Max Quote by No. of Customers" /></Column>
-                            <Column><Text text="Material Class" /></Column>
-                        </columns>
-
-                        <items>
-                            <ColumnListItem>
-                                <cells>
-                                    <Text text="{ui>gsm}" />
-                                    <Text text="{ui>width}" />
-                                    <Text text="{ui>length}" />
-                                    <Text text="{ui>roll}" />
-                                    <Text text="{ui>net}" />
-                                    <Text text="{ui>floorPrice}" />
-                                    <Text text="{ui>dealerQuotation}" />
-                                    <Text text="{ui>customer}" />
-                                    <Text text="{ui>customerName}" />
-                                    <Text text="{ui>availableBidQty}" />
-                                    <Text text="{ui>bidQty}" />
-                                    <Text text="{ui>maxQuote}" />
-                                    <Text text="{ui>materialClass}" />
-                                </cells>
-                            </ColumnListItem>
-                        </items>
-                    </Table>
+                            <items>
+                                <ColumnListItem>
+                                    <cells>
+                                        <Text text="{ui>gsm}" />
+                                        <Text text="{ui>width}" />
+                                        <Text text="{ui>length}" />
+                                        <Text text="{ui>roll}" />
+                                        <Text text="{ui>net}" />
+                                        <Text text="{ui>floorPrice}" />
+                                        <Text text="{ui>dealerQuotation}" />
+                                        <Text text="{ui>customer}" />
+                                        <Text text="{ui>customerName}" />
+                                        <Text text="{ui>availableBidQty}" />
+                                        <Text text="{ui>bidQty}" />
+                                        <Text text="{ui>maxQuote}" />
+                                        <Text text="{ui>materialClass}" />
+                                        <Text text="{ui>sloc}" />
+                                        <Text text="{ui>age}" />
+                                        <Text text="{ui>materialClassic}" />
+                                        <Text text="{ui>divisionDescription}" />
+                                        <Text text="{ui>qualityDefect}" />
+                                        <Text text="{ui>paymentTerms}" />
+                                        <Text text="{ui>shipTo}" />
+                                    </cells>
+                                </ColumnListItem>
+                            </items>
+                        </Table>
+                    </ScrollContainer>
                 </VBox>
 
                 <!-- ============ DETAIL MODE ============ -->
