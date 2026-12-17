@@ -113,7 +113,7 @@
         "type": "sap.ui.model.odata.v2.ODataModel",
         "preload": true,
         "settings": {
-          "useBatch": true
+          "useBatch": false
         }
       },
       "portalLockOdataModel": {

@@ -19,7 +19,9 @@ sap.ui.define([
         .getRoute("RoutePaymentCreate")
         .attachPatternMatched(this._onRouteMatched, this);
 
-      this._loadOptions().then(() => this._loadPaymentTypes());
+      this._loadOptions();
+      this._loadCustomers();
+      this._loadPaymentTypes();
     },
 
     _onRouteMatched() {
@@ -86,17 +88,77 @@ sap.ui.define([
         .catch(() => MessageToast.show("Unable to load payment options"));
     },
 
-    _loadPaymentTypes() {
-      const oModel = this.getOwnerComponent().getModel("paymentFinanceOdataModel");
-      oModel.read("/PaymentTypes", {
-        success: (oData) => {
-          const aPaymentTypes = (oData.results || [])
-            .filter((oType) => oType.active)
-            .map((oType) => ({ key: oType.code, name: oType.description }));
-          this.getView().getModel("options").setProperty("/paymentTypes", aPaymentTypes);
-        },
-        error: () => MessageToast.show("Unable to load payment types")
+    _loadCustomers() {
+      const oRequest = new JSONModel();
+      return oRequest.loadData(
+        "/pspd_routing/odata/v4/zdealerportal/Customers",
+        null,
+        true,
+        "GET",
+        false,
+        false,
+        { Accept: "application/json" }
+      ).then(() => {
+        const oData = oRequest.getData();
+        const aCustomers = (Array.isArray(oData) ? oData : (oData.value || []))
+          .map((oCustomer) => {
+            const sId = String(oCustomer.Customer_ID || "").trim();
+            const sName = String(oCustomer.Customer_Name || "").trim();
+            return sId && sName ? { key: sId, name: sName } : null;
+          })
+          .filter(Boolean);
+        this.getView().getModel("options").setProperty("/customers", aCustomers);
+      }).catch((oError) => {
+        console.error("Unable to load customers", oError);
+        MessageToast.show("Unable to load customers");
       });
+    },
+
+    _loadPaymentTypes() {
+      const oODataModel = this.getOwnerComponent().getModel("paymentFinanceOdataModel");
+      if (!oODataModel) {
+        return this._loadPaymentTypesV4();
+      }
+
+      return new Promise((resolve) => {
+        oODataModel.read("/PaymentTypes", {
+          success: (oData) => {
+            const aResults = oData.results || (oData.d && oData.d.results) || [];
+            this._setPaymentTypes(aResults);
+            resolve();
+          },
+          error: (oError) => {
+            console.warn("Finance V2 PaymentTypes request failed; trying V4", oError);
+            this._loadPaymentTypesV4().then(resolve);
+          }
+        });
+      });
+    },
+
+    _loadPaymentTypesV4() {
+      const oRequest = new JSONModel();
+      return oRequest.loadData(
+        "/pspd_routing/odata/v4/finance/PaymentTypes",
+        null,
+        true,
+        "GET",
+        false,
+        false,
+        { Accept: "application/json" }
+      ).then(() => {
+        const oData = oRequest.getData();
+        this._setPaymentTypes(oData.value || []);
+      }).catch((oError) => {
+        console.error("Unable to load finance payment types", oError);
+        MessageToast.show("Unable to load payment types");
+      });
+    },
+
+    _setPaymentTypes(aPaymentTypes) {
+      const aActivePaymentTypes = aPaymentTypes
+        .filter((oType) => oType.active === true)
+        .map((oType) => ({ key: String(oType.code), name: oType.description }));
+      this.getView().getModel("options").setProperty("/paymentTypes", aActivePaymentTypes);
     },
 
     _toIso(oDate) {

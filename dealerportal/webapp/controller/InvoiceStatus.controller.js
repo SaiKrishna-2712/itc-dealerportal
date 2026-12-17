@@ -8,6 +8,33 @@ sap.ui.define([
 ], (BaseController, JSONModel, Filter, FilterOperator, DateFormat, MessageToast) => {
   "use strict";
 
+  function toDate(value) {
+    return value ? String(value).slice(0, 10) : "";
+  }
+
+  function mapInvoice(invoice) {
+    const balanceAmount = Number(invoice.balanceAmount) || 0;
+    const overdueDays = Number(invoice.overdue) || 0;
+    const partialSettlement = invoice.partialSettlement === true || invoice.partialSettlement === "true" || invoice.partialSettlement === "Yes";
+    return Object.assign({}, invoice, {
+      invoiceNo: invoice.invoiceNo || invoice.ID || "",
+      docDate: toDate(invoice.docDate),
+      dueDate: toDate(invoice.dueDate),
+      partialSettlement: partialSettlement ? "Yes" : "No",
+      overdueDays: overdueDays,
+      overdueFlag: overdueDays > 0,
+      docAmount: Number(invoice.docAmount) || 0,
+      balanceAmount: balanceAmount,
+      balancePayable: invoice.balancePayable == null ? balanceAmount : Number(invoice.balancePayable),
+      tds: Number(invoice.tds) || 0,
+      baseForTds: Number(invoice.baseForTds) || 0,
+      tdsAmount: Number(invoice.tdsAmount) || 0,
+      referenceNo: invoice.referenceNo || "",
+      remarks: invoice.remarks || "",
+      status: invoice.status || (overdueDays > 0 ? "Overdue" : (balanceAmount === 0 ? "Paid" : "Open"))
+    });
+  }
+
   return BaseController.extend("com.itc.dealerportal.controller.InvoiceStatus", {
 
     onInit() {
@@ -36,12 +63,46 @@ sap.ui.define([
 
     _loadData() {
       const oView = this.getView();
+      const oRequest = new JSONModel();
 
       oView.setBusy(true);
-      oView.getModel("invoice")
-        .loadData(sap.ui.require.toUrl("com/itc/dealerportal/model/mockData/invoiceStatus.json"))
-        .then(() => this._applyFilters())
-        .catch(() => MessageToast.show("Unable to load customer ledger"))
+      oRequest.loadData(
+        "/pspd_routing/odata/v4/finance/getInvoiceStatuses",
+        null,
+        true,
+        "GET",
+        false,
+        false,
+        { Accept: "application/json" }
+      ).then(() => {
+        const data = oRequest.getData();
+        const aInvoices = (Array.isArray(data) ? data : (data.value || [])).map(mapInvoice);
+        const uniqueOptions = (sField) => Array.from(new Set(aInvoices.map((invoice) => invoice[sField]).filter(Boolean)))
+          .map((value) => ({ key: value, name: value }));
+        const oModel = oView.getModel("invoice");
+        oModel.setData({
+          invoices: aInvoices,
+          filterOptions: {
+            customers: uniqueOptions("customer"),
+            settlements: [
+              { key: "Yes", name: "Partially settled" },
+              { key: "No", name: "Not partially settled" }
+            ],
+            periods: [
+              { key: "LAST_WEEK", name: "Last Week" },
+              { key: "LAST_MONTH", name: "Last Month" },
+              { key: "LAST_3_MONTHS", name: "Last 3 Months" },
+              { key: "LAST_6_MONTHS", name: "Last 6 Months" }
+            ],
+            statuses: uniqueOptions("status")
+          }
+        });
+        this._applyFilters();
+      })
+        .catch((error) => {
+          console.error("Failed to load customer ledger", error);
+          MessageToast.show("Unable to load customer ledger");
+        })
         .finally(() => oView.setBusy(false));
     },
 
@@ -79,7 +140,10 @@ sap.ui.define([
         aFilters.push(new Filter("invoiceNo", FilterOperator.Contains, oData.search));
       }
 
-      this.byId("idInvoiceTable").getBinding("items").filter(aFilters);
+      const oBinding = this.byId("idInvoiceTable").getBinding("items");
+      if (oBinding) {
+        oBinding.filter(aFilters);
+      }
     },
 
     onSearch(oEvent) {
