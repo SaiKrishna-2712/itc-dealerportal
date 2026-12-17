@@ -281,10 +281,12 @@ sap.ui.define([
       });
       this.getView().getModel("claims").setProperty("/selectedClaim", oClaim);
       this.getView().getModel("claims").setProperty("/selectedClaimTab", "information");
+      this.byId("idClaimsOverviewPage").scrollTo(0, 0);
     },
 
     onClaimDetailsBack() {
       this.getView().getModel("claims").setProperty("/selectedClaim", null);
+      this.byId("idClaimsOverviewPage").scrollTo(0, 0);
     },
 
     onClaimDetailsTab(oEvent) {
