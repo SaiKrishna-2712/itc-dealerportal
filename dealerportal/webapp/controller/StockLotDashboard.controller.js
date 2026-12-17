@@ -7,8 +7,9 @@ sap.ui.define([
     "sap/ui/model/FilterOperator",
     "sap/ui/core/BusyIndicator",
     "sap/ui/core/format/DateFormat",
-    "sap/ui/core/Locale"
-], (BaseController, Device, MessageToast, JSONModel, Filter, FilterOperator, BusyIndicator, DateFormat, Locale) => {
+    "sap/ui/core/Locale",
+    "sap/ui/core/Fragment"
+], (BaseController, Device, MessageToast, JSONModel, Filter, FilterOperator, BusyIndicator, DateFormat, Locale, Fragment) => {
     "use strict";
 
     return BaseController.extend("com.itc.dealerportal.controller.StockLotDashboard", {
@@ -69,6 +70,7 @@ sap.ui.define([
             var aRows = aAuctions.map(function (oAuction) {
                 return {
                     lotNo: oAuction.referenceNo,
+                    stockType: oAuction.stockType,
                     uploadedOn: this._formatServiceDate(oAuction.uploadedAt, oDateFormat),
                     biddingStart: this._formatServiceDate(oAuction.startDateTime, oDateTimeFormat),
                     biddingEnd: this._formatServiceDate(oAuction.validityEndDateTime, oDateTimeFormat),
@@ -172,8 +174,94 @@ sap.ui.define([
         },
 
         onLotPress: function (oEvent) {
-            // TODO: navigate to lot details once that page/design exists
-            MessageToast.show("Lot details: " + oEvent.getSource().getText());
+            var oLink = oEvent.getSource();
+            var oCtx = oLink.getBindingContext("dash");
+            var oRow = oCtx ? oCtx.getObject() : {};
+            var sRef = oRow.lotNo || oLink.getText();
+
+            this._openLotDialog().then(function (oDialog) {
+                var oDetail = oDialog.getModel("detail");
+                oDetail.setData({
+                    busy: true,
+                    header: {
+                        referenceNo: sRef,
+                        biddingPeriod: (oRow.biddingStart || "") + " - " + (oRow.biddingEnd || ""),
+                        stockType: oRow.stockType || "-",
+                        status: oRow.status || "",
+                        state: this.formatStatusState(oRow.status),
+                        totalInvitedDealers: oRow.invitedDealers,
+                        totalBidsReceived: oRow.bidsReceived
+                    },
+                    items: []
+                });
+                oDialog.open();
+                this._loadLotDetails(sRef, oDetail);
+            }.bind(this));
+        },
+
+        _openLotDialog: function () {
+            if (!this._pLotDialog) {
+                this._pLotDialog = Fragment.load({
+                    id: this.getView().getId(),
+                    name: "com.itc.dealerportal.view.fragments.StockLotDetails",
+                    controller: this
+                }).then(function (oDialog) {
+                    oDialog.setModel(new JSONModel({ busy: false, header: {}, items: [] }), "detail");
+                    this.getView().addDependent(oDialog);
+                    return oDialog;
+                }.bind(this));
+            }
+            return this._pLotDialog;
+        },
+
+        _loadLotDetails: function (sRef, oDetail) {
+            var oDataModel = this.getOwnerComponent().getModel("stockLotOdataModel");
+
+            oDataModel.read("/getAuctionStockLotDetails", {
+                urlParameters: { referenceNo: "'" + sRef + "'" },
+                success: function (oData) {
+                    var oRes = (oData && oData.getAuctionStockLotDetails) || oData || {};
+                    var aLots = Array.isArray(oRes.stockLots) ? oRes.stockLots : ((oRes.stockLots && oRes.stockLots.results) || []);
+                    var fNum = function (v) {
+                        return (v === null || v === undefined || v === "") ? "" : parseFloat(v);
+                    };
+
+                    oDetail.setProperty("/header/stockType", oRes.stockType || "-");
+                    oDetail.setProperty("/header/totalInvitedDealers", oRes.totalInvitedDealers);
+                    oDetail.setProperty("/header/totalBidsReceived", oRes.totalBidsReceived);
+                    oDetail.setProperty("/items", aLots.map(function (o) {
+                        return {
+                            lotNumber: o.lotNumber,
+                            machine: o.machine,
+                            materialNo: o.materialNo,
+                            prod_code: o.prod_code,
+                            packing: o.packing,
+                            gsm: fNum(o.gsm),
+                            width: fNum(o.width),
+                            length: fNum(o.length),
+                            roll_od: o.roll_od,
+                            coreType: o.coreType,
+                            age: o.age,
+                            net_wt: fNum(o.net_wt),
+                            plant: o.plant,
+                            sloc: o.sloc,
+                            orderId: o.orderId,
+                            item: o.item
+                        };
+                    }));
+                    oDetail.setProperty("/busy", false);
+                },
+                error: function () {
+                    oDetail.setProperty("/busy", false);
+                    MessageToast.show("Unable to load stock lot details");
+                }
+            });
+        },
+
+        onCloseDetails: function () {
+            this._pLotDialog.then(function (oDialog) {
+                oDialog.close();
+            });
         },
 
         onExport: function () {

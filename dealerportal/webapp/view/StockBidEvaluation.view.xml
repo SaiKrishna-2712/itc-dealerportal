@@ -48,12 +48,15 @@
                                 <HBox alignItems="End" wrap="Wrap">
                                     <VBox class="sapUiMediumMarginEnd">
                                         <Label text="Stock lot reference number" required="true" />
-                                        <Input
+                                        <ComboBox
                                             id="idEvalLotRef"
                                             width="22rem"
+                                            placeholder="Select lot reference number"
                                             value="{ui>/filters/lotRefNo}"
-                                            submit=".onSearch"
-                                        />
+                                            items="{ui>/references}"
+                                        >
+                                            <core:Item key="{ui>key}" text="{ui>text}" />
+                                        </ComboBox>
                                     </VBox>
                                     <VBox class="sapUiMediumMarginEnd">
                                         <Label text="Customer" />
@@ -61,9 +64,9 @@
                                             width="22rem"
                                             placeholder="Select customer"
                                             selectedKey="{ui>/filters/customer}"
-                                            items="{mock>/customers}"
+                                            items="{ui>/customers}"
                                         >
-                                            <core:Item key="{mock>key}" text="{mock>text}" />
+                                            <core:Item key="{ui>key}" text="{ui>text}" />
                                         </ComboBox>
                                     </VBox>
                                     <Button text="Search" type="Emphasized" press=".onSearch" />

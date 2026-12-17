@@ -12,8 +12,8 @@ sap.ui.define([
 
         onInit: function () {
             this.getView().setModel(new sap.ui.model.json.JSONModel({
-                stockType: "RB_ZPUC",
-                plant: "2000",
+                stockType: "",
+                plant: "",
                 invitedDealers: [
                     { customerId: "1", customerName: "ABC" }
                 ]
@@ -42,8 +42,8 @@ sap.ui.define([
                     console.log("Plants", oData.results);
                     var aPlants = (oData.results || []).map(function (oPlant) {
                         return {
-                            key: oPlant.plant,
-                            text: oPlant.plant + " - " + oPlant.plantName
+                            key: oPlant.Plant_ID,
+                            text: oPlant.Plant_ID + " - " + oPlant.Name
                         };
                     });
                     oUiModel.setProperty("/plants", aPlants);
@@ -63,7 +63,10 @@ sap.ui.define([
                     console.log("Customers", oData.results);
                     // keep only the two fields the API expects in invitedDealers (drops __metadata)
                     oUiModel.setProperty("/dealers", (oData.results || []).map(function (oCust) {
-                        return { customerId: oCust.customerId, customerName: oCust.customerName };
+                        return {
+                            customerId: (oCust.Customer_ID || "").trim(),
+                            customerName: oCust.Customer_Name
+                        };
                     }));
                 },
                 error: function () {
@@ -175,6 +178,15 @@ sap.ui.define([
                     success: function (oData) {
                         BusyIndicator.hide();
                         var oRes = (oData && oData.uploadStockLot) || oData || {};
+
+                        if (oRes.status === "VALIDATION_FAILED" || oRes.rejectedRows > 0) {
+                            MessageBox.error(
+                                (oRes.message || "Validation failed") +
+                                "\nRejected rows: " + oRes.rejectedRows + " of " + oRes.totalRows +
+                                "\nBatch ID: " + oRes.uploadBatchID
+                            );
+                            return;
+                        }
                         var sLotNo = oRes.referenceNo || oRes.lotNumber || oRes.lotId || oRes.lotNo;
                         var sMsg = sLotNo
                             ? "Your Lot/Reference number " + sLotNo + " has been successfully created."
