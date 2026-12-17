@@ -59,6 +59,62 @@ sap.ui.define([
                 day: "numeric",
                 year: "numeric"
             });
+        },
+
+        isLockActive: function (sEndDateTime) {
+            if (!sEndDateTime) {
+                return false;
+            }
+
+            // OData V2 date format: /Date(1797834250000+0000)/
+            var aMatch = sEndDateTime.match(/\/Date\((\d+)/);
+
+            if (!aMatch) {
+                return false;
+            }
+
+            var oEndDate = new Date(parseInt(aMatch[1], 10));
+            var oCurrentDate = new Date();
+
+            return oEndDate > oCurrentDate;
+        },
+
+        formatDateTime: function (sDateTime) {
+            if (!sDateTime) {
+                return "";
+            }
+
+            var oDate;
+
+            // Case 1: Already a JavaScript Date object
+            if (sDateTime instanceof Date) {
+                oDate = sDateTime;
+            }
+            // Case 2: OData V2 format: /Date(1797834250000+0000)/
+            else if (typeof sDateTime === "string") {
+                var aMatch = sDateTime.match(/\/Date\((\d+)/);
+
+                if (aMatch) {
+                    oDate = new Date(parseInt(aMatch[1], 10));
+                } else {
+                    // Try normal date string
+                    oDate = new Date(sDateTime);
+                }
+            }
+
+            // Invalid date
+            if (!oDate || isNaN(oDate.getTime())) {
+                return "";
+            }
+
+            return oDate.toLocaleString("en-IN", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: true
+            });
         }
     };
 });

@@ -1,0 +1,47 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:l="sap.ui.layout"
+>
+    <Dialog
+        id="idCreateClaimFlagDialog"
+        type="Message"
+        title="Schedule New Claim Flag"
+    >
+        <content>
+            <VBox>
+                <l:VerticalLayout>
+                    <Label text="End Date &amp; Time:" class="sapUiTinyMarginBottom" />
+                    <DateTimePicker dateValue="{claimFlagModel>/EndDateTime}" width="100%" class="sapUiTinyMarginBottom"/>
+                </l:VerticalLayout>
+
+                <l:VerticalLayout width="100%">
+                    <Label text="Remarks:" class="sapUiTinyMarginBottom" />
+                    <TextArea
+                        id="idRemarks"
+                        class="sapUiTinyMarginBottom"
+                        value="{claimFlagModel>/Remarks}"
+                        width="100%"
+                        required="true"
+                        placeholder="Enter Remarks here..."
+                    />
+                </l:VerticalLayout>
+            </VBox>
+        </content>
+
+        <beginButton>
+            <Button
+                type="Emphasized"
+                text="Submit"
+                press=".onConfirmSubmit"
+            />
+        </beginButton>
+
+        <endButton>
+            <Button
+                text="Cancel"
+                press=".onConfirmCancel"
+            />
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>

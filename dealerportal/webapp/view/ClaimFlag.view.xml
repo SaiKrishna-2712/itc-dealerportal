@@ -1,0 +1,145 @@
+<mvc:View
+    controllerName="com.itc.dealerportal.controller.ClaimFlag"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.f"
+    xmlns:card="sap.f.cards"
+    xmlns:grid="sap.ui.layout.cssgrid"
+    xmlns:u="sap.ui.unified"
+    xmlns="sap.m"
+    core:require="{ formatter: 'com/itc/dealerportal/model/formatter', DateType: 'sap/ui/model/type/Date' }"
+>
+    <Page
+        id="idClaimFlag"
+        class="dpPayments dpClaimCreate"
+        showHeader="false"
+        backgroundDesign="Transparent"
+    >
+        <content>
+            <VBox>
+                <grid:CSSGrid
+                    class="dpBody"
+                    gridTemplateColumns="minmax(0, 1fr)"
+                    gridGap="0.5rem"
+                >
+                    <Toolbar class="dpPageTitle">
+                        <Title
+                            text="{i18n>claimFlagPortalLockUnLock}"
+                            titleStyle="H3"
+                        />
+                        <ToolbarSpacer />
+                        <Button
+                            text="{i18n>scdlClmFlg}"
+                            icon="sap-icon://add"
+                            type="Emphasized"
+                            press=".onScheduleNewClaimFlag"
+                            visible="{authorizationModel>/permissions/canViewClaimFlag}"
+                        />
+                    </Toolbar>
+
+                    <f:Card class="dpTableCard">
+                        <f:content>
+                            <VBox>
+                                <HBox
+                                    wrap="Wrap"
+                                    justifyContent="End"
+                                >
+                                    <SearchField
+                                        id="idClaimsSearchField"
+                                        width="22rem"
+                                        placeholder="{i18n>search}"
+                                        liveChange=""
+                                        search=".onClaimSearch"
+                                        class="sapUiTinyMarginBottom sapUiTinyMarginEnd"
+                                    />
+                                </HBox>
+                                <ScrollContainer
+                                    class="dpScroll"
+                                    width="100%"
+                                    height="auto"
+                                    horizontal="true"
+                                    vertical="false"
+                                >
+                                    <Table
+                                        id="idClaimFlagTable"
+                                        items="{claimFlagModel>/claimFlags}"
+                                    >
+                                        <columns>
+                                            <Column>
+                                                <Text
+                                                    text="Start Date &amp; Time"
+                                                />
+                                            </Column>
+                                            <Column>
+                                                <Text
+                                                    text="End Date &amp; Time"
+                                                />
+                                            </Column>
+                                            <Column>
+                                                <Text text="Reason / Remarks" />
+                                            </Column>
+                                            <Column>
+                                                <Text text="Updated By" />
+                                            </Column>
+                                            <Column>
+                                                <Text text="Last Updated On" />
+                                            </Column>
+                                            <Column>
+                                                <Text text="Status" />
+                                            </Column>
+                                            <Column>
+                                                <Text text="Action" />
+                                            </Column>
+                                        </columns>
+                                        <items>
+                                            <ColumnListItem>
+                                                <cells>
+                                                    <Text
+                                                        text="{
+                                                            path: 'claimFlagModel>StartDateTime',
+                                                            formatter: '.formatter.formatDateTime'
+                                                        }"
+                                                    />
+                                                    <Text
+                                                        text="{
+                                                            path: 'claimFlagModel>EndDateTime',
+                                                            formatter: '.formatter.formatDateTime'
+                                                        }"
+                                                    />
+                                                    <Text
+                                                        text="{claimFlagModel>Remarks}"
+                                                    />
+                                                    <Text
+                                                        text="{claimFlagModel>modifiedBy}"
+                                                    />
+                                                    <Text
+                                                        text="{
+                                                            path: 'claimFlagModel>modifiedAt',
+                                                            formatter: '.formatter.formatDateTime'
+                                                        }"
+                                                    />
+                                                    <ObjectStatus
+                                                        text="{claimFlagModel>Status}"
+                                                        state="{= ${claimFlagModel>Status} === 'LOCKED' ? 'Indication11' : 'None'}"
+                                                        inverted="true"
+                                                        visible="{= ${claimFlagModel>Status} === 'LOCKED'}"
+                                                    />
+                                                    <Button
+                                                        text="Release"
+                                                        type="Emphasized"
+                                                        press=".onStatusRelease"
+                                                        visible="{= ${claimFlagModel>Status} === 'LOCKED'}"
+                                                    />
+                                                </cells>
+                                            </ColumnListItem>
+                                        </items>
+                                    </Table>
+                                </ScrollContainer>
+                            </VBox>
+                        </f:content>
+                    </f:Card>
+                </grid:CSSGrid>
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

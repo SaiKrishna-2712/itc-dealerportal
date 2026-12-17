@@ -112,14 +112,19 @@ sap.ui.define([
                         "/authorized",
                         true
                     );
-
                     /*
-                     * Calculate UI permissions
-                     */
-                    that._setPermissions(
-                        oAuthorizationModel,
-                        true
-                    );
+                    * Calculate UI permissions
+                    */
+
+                    that._loadClaimsLockStatus(function (bClaimsLocked) {
+
+                        that._setPermissions(
+                            oAuthorizationModel,
+                            true,
+                            bClaimsLocked
+                        );
+
+                    });
 
                     /*
                      * Continue application initialization
@@ -144,6 +149,61 @@ sap.ui.define([
             );
         },
 
+        _loadClaimsLockStatus: function (fnCallback) {
+            var that = this;
+
+            var oDataModel = this.getOwnerComponent()
+                .getModel("portalLockOdataModel");
+
+            var oAuthorizationModel = this.getOwnerComponent()
+                .getModel("authorizationModel");
+
+            var sPath = "/getLockedStatus";
+
+            oDataModel.read(sPath, {
+
+                success: function (oData) {
+
+                    var bClaimsLocked =
+                        oData && oData.getLockedStatus === true;
+
+                    oAuthorizationModel.setProperty(
+                        "/claimsLocked",
+                        bClaimsLocked
+                    );
+
+                    console.log(
+                        "Claims lock status:",
+                        bClaimsLocked
+                    );
+
+                    if (fnCallback) {
+                        fnCallback(bClaimsLocked);
+                    }
+                },
+
+                error: function (oError) {
+
+                    console.error(
+                        "Failed to get claims lock status:",
+                        oError
+                    );
+
+                    // Fail closed
+                    var bClaimsLocked = true;
+
+                    oAuthorizationModel.setProperty(
+                        "/claimsLocked",
+                        bClaimsLocked
+                    );
+
+                    if (fnCallback) {
+                        fnCallback(bClaimsLocked);
+                    }
+                }
+            });
+        },
+
         _handleUnauthorizedUser: function () {
 
             var oAuthorizationModel =
@@ -161,7 +221,7 @@ sap.ui.define([
 
             this._setPermissions(
                 oAuthorizationModel,
-                false
+                false, false
             );
 
             /*
@@ -178,7 +238,7 @@ sap.ui.define([
                     true
                 );
         },
-        _setPermissions: function (oAuthorizationModel, bAuthorized) {
+        _setPermissions: function (oAuthorizationModel, bAuthorized, bClaimsLocked) {
 
             if (!bAuthorized) {
 
@@ -295,9 +355,7 @@ sap.ui.define([
                  */
 
                 canViewClaims:
-                    AuthorizationService.hasScope(
-                        "Claim.Read"
-                    ),
+                    AuthorizationService.hasScope("Claim.Submit") && !bClaimsLocked,
 
                 canViewClaimsOverview:
                     AuthorizationService.hasScope(
@@ -359,6 +417,11 @@ sap.ui.define([
                 canViewStockBidReport:
                     AuthorizationService.hasScope(
                         "StockLot.Bid"
+                    ),
+
+                canViewClaimFlag:
+                    AuthorizationService.hasScope(
+                        "Claim.PortalLock"
                     )
             };
 
@@ -383,6 +446,21 @@ sap.ui.define([
         },
 
         openErpSystemSelectionPopup: function () {
+
+            var sSelectedErp = this._getValueFromSession(SESSION_STORAGE_KEY);
+
+            if (sSelectedErp) {
+                console.log(
+                    "ERP already selected in session:",
+                    sSelectedErp
+                );
+
+                this._selectErpSystem(sErpCode);
+
+                this._initializeApplication();
+
+                return;
+            }
 
             var oAuthorizationModel =
                 this.getOwnerComponent()

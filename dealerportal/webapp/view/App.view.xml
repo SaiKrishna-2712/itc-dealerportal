@@ -270,6 +270,19 @@
                             visible="{authorizationModel>/permissions/canViewStockBidReport}"
                         />
                     </tnt:NavigationListItem>
+                    <tnt:NavigationListItem
+                        key="adminConfig"
+                        text="{i18n>adminConfig}"
+                        icon="sap-icon://action-settings"
+                        selectable="false"
+                        visible="{=${authorizationModel>/permissions/canViewClaimFlag}}"
+                    >
+                        <tnt:NavigationListItem
+                            key="RouteClaimFlag"
+                            text="{i18n>claimFlag}"
+                            visible="{authorizationModel>/permissions/canViewClaimFlag}"
+                        />
+                    </tnt:NavigationListItem>
                 </tnt:NavigationList>
 
                 <!-- ================= FIXED ITEM ================= -->

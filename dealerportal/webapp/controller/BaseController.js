@@ -209,7 +209,7 @@ sap.ui.define([
          */
 
         RouteClaims: [
-          "Claim.Read"
+          "Claim.Submit"
         ],
 
         RouteClaimsOverview: [

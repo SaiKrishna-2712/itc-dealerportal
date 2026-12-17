@@ -63,7 +63,9 @@ sap.ui.define([
                     canViewComplaintStatus: false,
 
                     canViewStockLotDashboard: false,
-                    canViewStockBidReport: false
+                    canViewStockBidReport: false,
+
+                    canViewClaimFlag: false
                 }
             });
 

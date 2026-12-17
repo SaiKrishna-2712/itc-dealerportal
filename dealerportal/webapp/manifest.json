@@ -40,6 +40,13 @@
         "settings": {
           "odataVersion": "2.0"
         }
+      },
+      "portalLockService": {
+        "uri": "/pspd_routing/odata/v2/portal-lock/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "2.0"
+        }
       }
     }
   },
@@ -103,6 +110,14 @@
       },
       "paymentFinanceOdataModel": {
         "dataSource": "paymentFinanceService",
+        "type": "sap.ui.model.odata.v2.ODataModel",
+        "preload": true,
+        "settings": {
+          "useBatch": true
+        }
+      },
+      "portalLockOdataModel": {
+        "dataSource": "portalLockService",
         "type": "sap.ui.model.odata.v2.ODataModel",
         "preload": true,
         "settings": {
@@ -281,6 +296,13 @@
           ]
         },
         {
+          "name": "RouteClaimFlag",
+          "pattern": "claimflag",
+          "target": [
+            "TargetClaimFlag"
+          ]
+        },
+        {
           "pattern": "not-authorized",
           "name": "RouteNotAuthorized",
           "target": "TargetNotAuthorized"
@@ -366,6 +388,10 @@
         "TargetStockBidReport": {
           "id": "idStockBidReportPage",
           "name": "StockBidReport"
+        },
+        "TargetClaimFlag": {
+          "id": "idClaimFlag",
+          "name": "ClaimFlag"
         },
         "TargetNotAuthorized": {
           "id": "idNotAuthorizedPage",
