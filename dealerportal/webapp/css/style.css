@@ -885,8 +885,8 @@
   transition: border-color 0.2s ease;
 }
 
-.dpClaimsOverview .dpTintNegative:hover {
-  border-color: var(--sapNegativeColor);
+.dpClaimsOverview .dpKpi:hover {
+  border-color: var(--dpTint);
 }
 
 .dpClaimsOverview .dpKpi,
@@ -1185,7 +1185,8 @@
 }
 
 .dpClaimCreate .dpClaimInProcess {
-  min-height: 3.5rem;
+  align-self: center;
+  justify-content: center;
 }
 
 .dpClaimCreate .dpClaimStepTwoContent {
@@ -1784,7 +1785,7 @@
   border: 1px solid transparent;
   transition: border-color 0.2s ease;
 }
-.dpClaimsOverview .dpTintNegative:hover { border-color: var(--sapNegativeColor); }
+.dpClaimsOverview .dpKpi:hover { border-color: var(--dpTint); }
 
 .dpClaimsOverview .dpKpi,
 .dpClaimsOverview .dpKpi .sapFCardHeader {
@@ -2094,7 +2095,10 @@
 .dpClaimCreate .dpClaimFilterGrid { align-items: end; }
 .dpClaimCreate .dpClaimSearchActions { margin-top: 0.75rem; }
 .dpClaimCreate .dpClaimShowFilters { padding: 0.75rem 1rem; }
-.dpClaimCreate .dpClaimInProcess { min-height: 3.5rem; }
+.dpClaimCreate .dpClaimInProcess {
+  align-self: center;
+  justify-content: center;
+}
 .dpClaimCreate .dpClaimsResultsBox { width: 100%; min-width: 0; }
 .dpClaimCreate .dpItemCount {
   display: block;

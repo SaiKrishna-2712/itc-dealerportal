@@ -144,7 +144,6 @@
                                 <ToolbarSpacer/>
                                 <Button text="{i18n>removeAll}" press=".onRemoveAllClaims"/>
                                 <Button text="{i18n>adjust}" press=".onAdjustClaims"/>
-                                <Button text="{i18n>modify}" enabled="false"/>
                             </OverflowToolbar>
                             <ScrollContainer horizontal="true" vertical="false" width="100%" height="auto">
                                 <Table
