@@ -1,9 +1,11 @@
 <core:FragmentDefinition
     xmlns="sap.m"
     xmlns:core="sap.ui.core"
+    xmlns:l="sap.ui.layout"
 >
     <Dialog
         contentWidth="80%"
+        stretch="{= ${device>/system/phone} }"
         resizable="true"
         draggable="true"
         verticalScrolling="true"
@@ -30,56 +32,60 @@
         </customHeader>
 
         <content>
-            <HBox
+            <!-- Header summary: 6 across on large screens, 3 on tablet, 2 on phone -->
+            <l:Grid
                 class="dpLotHeaderBox sapUiSmallMargin"
-                justifyContent="SpaceBetween"
-                wrap="Wrap"
+                defaultSpan="XL2 L2 M4 S6"
+                hSpacing="1"
+                vSpacing="1"
             >
                 <VBox>
-                    <Label text="Lot / Reference Number" />
+                    <Label text="Lot / Reference Number" wrapping="true" />
                     <Text
                         class="dpLotVal"
                         text="{detail>/header/referenceNo}"
                     />
                 </VBox>
                 <VBox>
-                    <Label text="Stock Type" />
+                    <Label text="Stock Type" wrapping="true" />
                     <Text
                         class="dpLotVal"
                         text="{detail>/header/stockType}"
                     />
                 </VBox>
                 <VBox>
-                    <Label text="Bidding Period" />
+                    <Label text="Bidding Period" wrapping="true" />
                     <Text
                         class="dpLotVal"
                         text="{detail>/header/biddingPeriod}"
                     />
                 </VBox>
                 <VBox>
-                    <Label text="Invited Dealers" />
+                    <Label text="Invited Dealers" wrapping="true" />
                     <Text
                         class="dpLotVal"
                         text="{detail>/header/totalInvitedDealers}"
                     />
                 </VBox>
                 <VBox>
-                    <Label text="Bids Received" />
+                    <Label text="Bids Received" wrapping="true" />
                     <Text
                         class="dpLotVal"
                         text="{detail>/header/totalBidsReceived}"
                     />
                 </VBox>
                 <VBox>
-                    <Label text="Status" />
+                    <Label text="Status" wrapping="true" />
                     <ObjectStatus
                         text="{detail>/header/status}"
                         state="{detail>/header/state}"
                         inverted="true"
                     />
                 </VBox>
-            </HBox>
+            </l:Grid>
 
+            <!-- Every column title has its own fixed width, so words are never squeezed together.
+                 On small screens the table scrolls sideways inside the dialog. -->
             <ScrollContainer
                 horizontal="true"
                 vertical="false"
@@ -87,27 +93,28 @@
             >
                 <Table
                     class="sapUiSmallMarginBegin sapUiSmallMarginEnd dpLotTable"
-                    width="auto"
+                    width="131rem"
+                    fixedLayout="Strict"
                     items="{detail>/items}"
                     noDataText="No stock lines found"
                 >
                     <columns>
-                        <Column width="11rem"><Text text="Stock Lot Ref" /></Column>
-                        <Column width="8rem"><Text text="Paper Machine" /></Column>
-                        <Column width="9rem"><Text text="Material Code" /></Column>
-                        <Column width="16rem"><Text text="Material Description" /></Column>
-                        <Column width="8rem"><Text text="Packing Type" /></Column>
-                        <Column width="6rem"><Text text="GSM" /></Column>
-                        <Column width="7rem"><Text text="Width (CM)" /></Column>
-                        <Column width="7rem"><Text text="Length (CM)" /></Column>
-                        <Column width="7rem"><Text text="Roll OD (cm)" /></Column>
-                        <Column width="6rem"><Text text="Core" /></Column>
-                        <Column width="5rem"><Text text="Age" /></Column>
-                        <Column width="7rem"><Text text="Net Wt" /></Column>
-                        <Column width="6rem"><Text text="Plant" /></Column>
-                        <Column width="6rem"><Text text="SLoc" /></Column>
-                        <Column width="9rem"><Text text="Order ID" /></Column>
-                        <Column width="5rem"><Text text="Item" /></Column>
+                        <Column width="11rem"><Text text="Stock Lot Ref" wrapping="false" /></Column>
+                        <Column width="10rem"><Text text="Paper Machine" wrapping="false" /></Column>
+                        <Column width="10rem"><Text text="Material Code" wrapping="false" /></Column>
+                        <Column width="16rem"><Text text="Material Description" wrapping="false" /></Column>
+                        <Column width="10rem"><Text text="Packing Type" wrapping="false" /></Column>
+                        <Column width="6rem"><Text text="GSM" wrapping="false" /></Column>
+                        <Column width="8rem"><Text text="Width (CM)" wrapping="false" /></Column>
+                        <Column width="8rem"><Text text="Length (CM)" wrapping="false" /></Column>
+                        <Column width="9rem"><Text text="Roll OD (cm)" wrapping="false" /></Column>
+                        <Column width="6rem"><Text text="Core" wrapping="false" /></Column>
+                        <Column width="5rem"><Text text="Age" wrapping="false" /></Column>
+                        <Column width="6rem"><Text text="Net Wt" wrapping="false" /></Column>
+                        <Column width="6rem"><Text text="Plant" wrapping="false" /></Column>
+                        <Column width="6rem"><Text text="SLoc" wrapping="false" /></Column>
+                        <Column width="9rem"><Text text="Order ID" wrapping="false" /></Column>
+                        <Column width="5rem"><Text text="Item" wrapping="false" /></Column>
                     </columns>
                     <items>
                         <ColumnListItem>

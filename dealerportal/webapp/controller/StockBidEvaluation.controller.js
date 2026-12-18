@@ -5,8 +5,10 @@ sap.ui.define([
     "sap/ui/model/Filter",
     "sap/ui/model/FilterOperator",
     "sap/ui/core/BusyIndicator",
-    "sap/ui/export/Spreadsheet"
-], (BaseController, MessageToast, JSONModel, Filter, FilterOperator, BusyIndicator, Spreadsheet) => {
+    "sap/ui/export/Spreadsheet",
+    "sap/ui/core/format/DateFormat",
+    "sap/ui/core/Locale"
+], (BaseController, MessageToast, JSONModel, Filter, FilterOperator, BusyIndicator, Spreadsheet, DateFormat, Locale) => {
     "use strict";
 
     return BaseController.extend("com.itc.dealerportal.controller.StockBidEvaluation", {
@@ -53,6 +55,19 @@ sap.ui.define([
                 selected: null,
                 remarks: ""
             };
+        },
+
+        // Accepts an ISO string ("2026-12-17T11:51:12.141Z"), "/Date(...)/" or a Date object
+        _formatDateTime(vDate, oFormat) {
+            if (!vDate) {
+                return "";
+            }
+            if (vDate instanceof Date) {
+                return oFormat.format(vDate);
+            }
+            const aMatch = /\/Date\((-?\d+)/.exec(vDate);
+            const oDate = aMatch ? new Date(Number(aMatch[1])) : new Date(vDate);
+            return isNaN(oDate.getTime()) ? "" : oFormat.format(oDate);
         },
 
         _loadReferences() {
@@ -189,8 +204,17 @@ sap.ui.define([
                     console.log("getReviewerAuctionBids", oData);
                     const aBids = Array.isArray(oData) ? oData : (oData.value || oData.bids || []);
                     const aRows = [];
+                    const aBidCreated = [];
+                    let sValidityEnd = oData.validityEndDateTime || "";
+
                     aBids.forEach((oCust) => {
                         (oCust.lots || []).forEach((o) => {
+                            if (o.bidCreatedAt) {
+                                aBidCreated.push(o.bidCreatedAt);
+                            }
+                            if (!sValidityEnd) {
+                                sValidityEnd = o.validityEndDateTime || oCust.validityEndDateTime || "";
+                            }
                             aRows.push({
                                 gsm: fNum(o.gsm),
                                 width: fNum(o.width),
@@ -228,11 +252,20 @@ sap.ui.define([
                         MessageToast.show("No bids found for this lot");
                         return;
                     }
+
+                    // Bidding Period = earliest bidCreatedAt  to  validityEndDateTime
+                    const oFormat = DateFormat.getDateTimeInstance({ pattern: "dd MMM yyyy, hh:mm a" }, new Locale("en-US"));
+                    const sBidStart = aBidCreated.length
+                        ? aBidCreated.reduce((sMin, s) => (new Date(s) < new Date(sMin) ? s : sMin))
+                        : (oData.bidCreatedAt || "");
+                    const sStartText = this._formatDateTime(sBidStart, oFormat);
+                    const sEndText = this._formatDateTime(sValidityEnd, oFormat);
+                    const sPeriod = (sStartText && sEndText) ? `${sStartText} - ${sEndText}` : (sStartText || sEndText);
+
                     oUi.setProperty("/summary", {
                         lotRefNo: sLot,
                         stockType: oData.stockType || "-",
-                        biddingPeriod: oData.biddingPeriod ||
-                            ((oData.biddingStart && oData.biddingEnd) ? `${oData.biddingStart} - ${oData.biddingEnd}` : ""),
+                        biddingPeriod: sPeriod || oData.biddingPeriod || "",
                         invitedDealers: oData.totalInvitedDealers !== undefined ? oData.totalInvitedDealers : "",
                         bidsReceived: oData.totalBidsReceived !== undefined ? oData.totalBidsReceived : aRows.length,
                         status: oData.status || ""
