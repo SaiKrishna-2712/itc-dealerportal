@@ -5,9 +5,10 @@
     xmlns:f="sap.f"
     xmlns:card="sap.f.cards"
     xmlns:grid="sap.ui.layout.cssgrid"
+    xmlns:table="sap.ui.table"
     xmlns:u="sap.ui.unified"
     xmlns="sap.m"
-    core:require="{ formatter: 'com/itc/dealerportal/model/formatter', DateType: 'sap/ui/model/type/Date' }">
+    core:require="{ formatter: 'com/itc/dealerportal/utils/formatter', DateType: 'sap/ui/model/type/Date' }">
 
     <Page id="idClaimsPage" class="dpPayments dpClaimCreate" showHeader="false" backgroundDesign="Transparent">
         <content>
@@ -59,7 +60,10 @@
                                 <VBox><Label text="{i18n>product}" labelFor="claimProduct"/><Input id="claimProduct" width="100%" placeholder="{i18n>product}" value="{filter>/product}"/></VBox>
                                 <HBox class="dpClaimInProcess" alignItems="Center"><CheckBox text="{i18n>inProcessClaims}" selected="{filter>/inProcess}"/></HBox>
                             </grid:CSSGrid>
-                            <HBox class="dpClaimSearchActions" justifyContent="End"><Button text="{i18n>search}" type="Emphasized" press=".onSearch"/></HBox>
+                            <HBox class="dpClaimSearchActions" justifyContent="End" renderType="Bare">
+                                <Button text="{i18n>reset}" press=".onResetFilters"/>
+                                <Button text="{i18n>search}" type="Emphasized" press=".onSearch"/>
+                            </HBox>
                         </VBox>
                         <HBox class="dpClaimShowFilters" justifyContent="End" visible="{= !${ui>/filtersVisible} }">
                             <Button text="{i18n>showFilters}" type="Transparent" press=".onToggleFilters"/>
@@ -74,60 +78,33 @@
                             <OverflowToolbar class="dpTableToolbar">
                                 <Title text="{i18n>searchResults}" titleStyle="H6"/>
                                 <ToolbarSpacer/>
-                                <Button text="{i18n>selectAll}" press=".onSelectAll"/>
-                                <Button text="{i18n>deselectAll}" press=".onDeselectAll"/>
                                 <Button text="{i18n>moveToClaims}" type="Emphasized" press=".onMoveToClaims"/>
                             </OverflowToolbar>
-                            <ScrollContainer class="dpScroll dpClaimsSearchScroll" horizontal="true" vertical="false" width="100%">
-                                <Table
+                                <table:Table
                                     id="idClaimsTable"
-                                    class="dpPaymentsTable dpClaimsSearchTable"
-                                    width="126rem"
-                                    growing="true"
-                                    growingThreshold="20"
-                                    growingScrollToLoad="true"
-                                    selectionChange=".onClaimSelectionChange"
-                                    items="{claims>/claims}">
-                                <columns>
-                                    <Column width="4rem"><Text text="{i18n>select}"/></Column>
-                                    <Column width="9rem"><Text text="{i18n>colBusinessArea}"/></Column>
-                                    <Column width="10rem"><Text text="{i18n>invoicingLocation}"/></Column>
-                                    <Column width="9rem"><Text text="{i18n>colDocNo}"/></Column>
-                                    <Column width="9rem"><Text text="{i18n>colDeliveryOrder}"/></Column>
-                                    <Column width="6rem"><Text text="{i18n>colItem}"/></Column>
-                                    <Column width="10rem"><Text text="{i18n>colComplaintRef}"/></Column>
-                                    <Column width="7rem"><Text text="{i18n>colDocDate}"/></Column>
-                                    <Column width="8rem"><Text text="{i18n>colPaymentStatus}"/></Column>
-                                    <Column width="10rem"><Text text="{i18n>colConsignee}"/></Column>
-                                    <Column width="10rem"><Text text="{i18n>product}"/></Column>
-                                    <Column width="7rem"><Text text="{i18n>colSTaxType}"/></Column>
-                                    <Column width="8rem"><Text text="{i18n>colClaimStatus}"/></Column>
-                                    <Column width="7rem"><Text text="{i18n>reLaunch}"/></Column>
-                                    <Column width="12rem"><Text text="{i18n>recentRejectedClaim}"/></Column>
-                                </columns>
-                                <items>
-                                    <ColumnListItem vAlign="Middle">
-                                        <cells>
-                                            <CheckBox selected="{claims>selected}" select=".onClaimSelectionChange"/>
-                                            <Text text="{claims>businessArea}"/>
-                                            <Text text="{claims>invoicingLocation}"/>
-                                            <Link text="{claims>docNo}"/>
-                                            <Text text="{claims>deliveryOrder}"/>
-                                            <Text text="{claims>item}"/>
-                                            <Text text="{claims>complaintRef}"/>
-                                            <Text text="{path:'claims>docDate', type:'DateType', formatOptions:{source:{pattern:'yyyy-MM-dd'}, pattern:'M/d/yyyy'}}"/>
-                                            <ObjectStatus text="{claims>paymentStatus}" state="Information" inverted="true"/>
-                                            <Text text="{claims>consignee}"/>
-                                            <Text text="{claims>product}"/>
-                                            <Text text="{claims>sTaxType}"/>
-                                            <ObjectStatus text="{claims>claimStatus}" state="Information" inverted="true"/>
-                                            <CheckBox selected="{claims>reLaunch}"/>
-                                            <Text text="{claims>recentRejectedClaim}"/>
-                                        </cells>
-                                    </ColumnListItem>
-                                </items>
-                            </Table>
-                            </ScrollContainer>
+                                    width="100%"
+                                    rows="{claims>/claims}"
+                                    selectionMode="None"
+                                    visibleRowCountMode="Auto"
+                                    minAutoRowCount="8">
+                                    <table:columns>
+                                        <table:Column width="4rem"><table:label><CheckBox selected="{ui>/allResultsSelected}" select=".onSelectAllCheckbox"/></table:label><table:template><CheckBox selected="{claims>selected}" select=".onClaimSelectionChange"/></table:template></table:Column>
+                                        <table:Column width="9rem"><table:label><Text text="{i18n>colBusinessArea}"/></table:label><table:template><Text text="{claims>businessArea}"/></table:template></table:Column>
+                                        <table:Column width="10rem"><table:label><Text text="{i18n>invoicingLocation}"/></table:label><table:template><Text text="{claims>invoicingLocation}"/></table:template></table:Column>
+                                        <table:Column width="9rem"><table:label><Text text="{i18n>colDocNo}"/></table:label><table:template><Link text="{claims>docNo}"/></table:template></table:Column>
+                                        <table:Column width="9rem"><table:label><Text text="{i18n>colDeliveryOrder}"/></table:label><table:template><Text text="{claims>deliveryOrder}"/></table:template></table:Column>
+                                        <table:Column width="6rem"><table:label><Text text="{i18n>colItem}"/></table:label><table:template><Text text="{claims>item}"/></table:template></table:Column>
+                                        <table:Column width="10rem"><table:label><Text text="{i18n>colComplaintRef}"/></table:label><table:template><Text text="{claims>complaintRef}"/></table:template></table:Column>
+                                        <table:Column width="7rem"><table:label><Text text="{i18n>colDocDate}"/></table:label><table:template><Text text="{path:'claims>docDate', type:'DateType', formatOptions:{source:{pattern:'yyyy-MM-dd'}, pattern:'M/d/yyyy'}}"/></table:template></table:Column>
+                                        <table:Column width="8rem"><table:label><Text text="{i18n>colPaymentStatus}"/></table:label><table:template><ObjectStatus text="{claims>paymentStatus}" state="Information" inverted="true"/></table:template></table:Column>
+                                        <table:Column width="10rem"><table:label><Text text="{i18n>colConsignee}"/></table:label><table:template><Text text="{claims>consignee}"/></table:template></table:Column>
+                                        <table:Column width="10rem"><table:label><Text text="{i18n>product}"/></table:label><table:template><Text text="{claims>product}"/></table:template></table:Column>
+                                        <table:Column width="7rem"><table:label><Text text="{i18n>colSTaxType}"/></table:label><table:template><Text text="{claims>sTaxType}"/></table:template></table:Column>
+                                        <table:Column width="8rem"><table:label><Text text="{i18n>colClaimStatus}"/></table:label><table:template><ObjectStatus text="{claims>claimStatus}" state="Information" inverted="true"/></table:template></table:Column>
+                                        <table:Column width="7rem"><table:label><Text text="{i18n>reLaunch}"/></table:label><table:template><CheckBox selected="{claims>reLaunch}"/></table:template></table:Column>
+                                        <table:Column width="12rem"><table:label><Text text="{i18n>recentRejectedClaim}"/></table:label><table:template><Text text="{claims>recentRejectedClaim}"/></table:template></table:Column>
+                                    </table:columns>
+                                </table:Table>
                             <Text class="dpItemCount" text="{= ${ui>/resultCount} + ' ' + ${i18n>items} }"/>
                         </VBox>
                     </f:content>
@@ -141,7 +118,6 @@
                                 <ToolbarSpacer/>
                                 <Button text="{i18n>removeAll}" press=".onRemoveAllClaims"/>
                                 <Button text="{i18n>adjust}" press=".onAdjustClaims"/>
-                                <Button text="{i18n>modify}" enabled="false"/>
                             </OverflowToolbar>
                             <ScrollContainer horizontal="true" vertical="false" width="100%" height="auto">
                                 <Table

@@ -7,7 +7,7 @@
     xmlns:grid="sap.ui.layout.cssgrid"
     xmlns="sap.m"
     core:require="{
-        formatter: 'com/itc/dealerportal/model/formatter',
+        formatter: 'com/itc/dealerportal/utils/formatter',
         DateType: 'sap/ui/model/type/Date'
     }">
 
@@ -92,6 +92,8 @@
                                 <!-- Customer -->
                                 <ComboBox
                                     width="100%"
+                                    maxPickerHeight="12rem"
+                                    wrapItemsText="true"
                                     placeholder="{i18n>customer}"
                                     selectedKey="{filter>/customer}"
                                     items="{payments>/customers}">
@@ -104,6 +106,8 @@
                                 <!-- Payment Type -->
                                 <ComboBox
                                     width="100%"
+                                    maxPickerHeight="12rem"
+                                    wrapItemsText="true"
                                     placeholder="{i18n>paymentType}"
                                     selectedKey="{filter>/paymentType}"
                                     items="{payments>/paymentTypes}">

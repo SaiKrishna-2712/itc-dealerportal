@@ -50,7 +50,9 @@
                             </VBox>
                             <VBox>
                                 <Label text="{i18n>reelInnerDiameter}" labelFor="oeInnerDiameter"/>
-                                <Input id="oeInnerDiameter" value="{oe>/form/innerDiameter}" enabled="false"/>
+                                <ComboBox id="oeInnerDiameter" width="100%" placeholder="{i18n>select}" selectedKey="{oe>/form/innerDiameter}" selectionChange=".onFormChange" items="{reelDiameters>/value}">
+                                    <core:Item key="{reelDiameters>code}" text="{reelDiameters>description}"/>
+                                </ComboBox>
                             </VBox>
 
                             <VBox>

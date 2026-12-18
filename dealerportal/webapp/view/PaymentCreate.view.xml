@@ -7,7 +7,7 @@
     xmlns:grid="sap.ui.layout.cssgrid"
     xmlns:u="sap.ui.unified"
     xmlns="sap.m"
-    core:require="{ formatter: 'com/itc/dealerportal/model/formatter', DateType: 'sap/ui/model/type/Date' }">
+    core:require="{ formatter: 'com/itc/dealerportal/utils/formatter', DateType: 'sap/ui/model/type/Date' }">
 
     <Page
         id="idPaymentCreatePage"
@@ -63,6 +63,7 @@
                                         maxPickerHeight="25rem"
                                         placeholder="{i18n>select}"
                                         selectedKey="{form>/customer}"
+                                        selectionChange=".onRequiredFieldChange"
                                         items="{options>/customers}">
                                         <core:Item key="{options>key}" text="{options>name}"/>
                                     </ComboBox>
@@ -109,7 +110,7 @@
                                         id="idDocNo"
                                         width="100%"
                                         placeholder="{i18n>enterDocumentNumber}"
-                                        value="{form>/documentNo}"/>
+                                    value="{form>/documentNo}"/>
                                 </VBox>
 
                                 <VBox visible="{ui>/showSettlementCriteria}">
@@ -151,7 +152,6 @@
                                 <Button
                                     text="{i18n>search}"
                                     type="Emphasized"
-                                    enabled="{= !!${form>/customer} &amp;&amp; !!${form>/paymentType} }"
                                     press=".onSearch"/>
                             </OverflowToolbar>
 
@@ -253,6 +253,7 @@
                                     width="100%"
                                     placeholder="{i18n>select}"
                                     selectedKey="{form>/instrumentType}"
+                                    selectionChange=".onRequiredFieldChange"
                                     items="{options>/instrumentTypes}">
                                     <core:Item key="{options>key}" text="{options>name}"/>
                                 </ComboBox>
@@ -264,7 +265,8 @@
                                     id="idDraweeBank"
                                     width="100%"
                                     placeholder="{i18n>enterDraweeBank}"
-                                    value="{form>/draweeBank}"/>
+                                    value="{form>/draweeBank}"
+                                    change=".onRequiredFieldChange"/>
                             </VBox>
 
                             <VBox visible="{ui>/showStandardPaymentFields}">
@@ -283,7 +285,8 @@
                                     id="idInstrumentNo"
                                     width="100%"
                                     placeholder="{i18n>enterInstrumentNumber}"
-                                    value="{form>/instrumentNo}"/>
+                                    value="{form>/instrumentNo}"
+                                    change=".onRequiredFieldChange"/>
                             </VBox>
 
                             <VBox>
@@ -292,7 +295,8 @@
                                     id="idInstrumentAmount"
                                     width="100%"
                                     type="Number"
-                                    value="{form>/instrumentAmount}"/>
+                                    value="{form>/instrumentAmount}"
+                                    change=".onRequiredFieldChange"/>
                             </VBox>
 
                             <VBox>
@@ -314,7 +318,8 @@
                                     width="100%"
                                     placeholder="{i18n>datePlaceholder}"
                                     displayFormat="dd/MM/yyyy"
-                                    dateValue="{form>/paymentDate}"/>
+                                    dateValue="{form>/paymentDate}"
+                                    change=".onRequiredFieldChange"/>
                             </VBox>
 
                             <VBox visible="{ui>/showAdvancePaymentFields}">
@@ -363,21 +368,22 @@
                                     width="100%"
                                     placeholder="{i18n>select}"
                                     selectedKey="{form>/instrumentType}"
+                                    selectionChange=".onRequiredFieldChange"
                                     items="{options>/instrumentTypes}">
                                     <core:Item key="{options>key}" text="{options>name}"/>
                                 </ComboBox>
                             </VBox>
                             <VBox>
                                 <Label text="{i18n>draweeBank}" required="true" labelFor="idAdvanceDraweeBank"/>
-                                <Input id="idAdvanceDraweeBank" width="100%" placeholder="{i18n>enterDraweeBank}" value="{form>/draweeBank}"/>
+                                <Input id="idAdvanceDraweeBank" width="100%" placeholder="{i18n>enterDraweeBank}" value="{form>/draweeBank}" change=".onRequiredFieldChange"/>
                             </VBox>
                             <VBox>
                                 <Label text="{i18n>instrumentNumber}" required="true" labelFor="idAdvanceInstrumentNo"/>
-                                <Input id="idAdvanceInstrumentNo" width="100%" placeholder="{i18n>enterInstrumentNumber}" value="{form>/instrumentNo}"/>
+                                <Input id="idAdvanceInstrumentNo" width="100%" placeholder="{i18n>enterInstrumentNumber}" value="{form>/instrumentNo}" change=".onRequiredFieldChange"/>
                             </VBox>
                             <VBox>
                                 <Label text="{i18n>instrumentAmount}" required="true" labelFor="idAdvanceInstrumentAmount"/>
-                                <Input id="idAdvanceInstrumentAmount" width="100%" type="Number" value="{form>/instrumentAmount}"/>
+                            <Input id="idAdvanceInstrumentAmount" width="100%" type="Number" value="{form>/instrumentAmount}" change=".onRequiredFieldChange"/>
                             </VBox>
                             <VBox>
                                 <Label text="{i18n>depositingBank}" labelFor="idAdvanceDepositingBank"/>
@@ -392,7 +398,7 @@
                             </VBox>
                             <VBox>
                                 <Label text="{i18n>paymentDateLabel}" required="true" labelFor="idAdvancePaymentDate"/>
-                                <DatePicker id="idAdvancePaymentDate" width="100%" placeholder="{i18n>datePlaceholder}" displayFormat="dd/MM/yyyy" dateValue="{form>/paymentDate}"/>
+                            <DatePicker id="idAdvancePaymentDate" width="100%" placeholder="{i18n>datePlaceholder}" displayFormat="dd/MM/yyyy" dateValue="{form>/paymentDate}" change=".onRequiredFieldChange"/>
                             </VBox>
                             <VBox>
                                 <Label text="{i18n>businessArea}" required="true" labelFor="idAdvanceBusinessArea"/>
@@ -401,6 +407,7 @@
                                     width="100%"
                                     placeholder="{i18n>select}"
                                     selectedKey="{form>/businessArea}"
+                                    selectionChange=".onRequiredFieldChange"
                                     items="{options>/businessAreas}">
                                     <core:Item key="{options>key}" text="{options>name}"/>
                                 </ComboBox>
@@ -509,12 +516,12 @@
                     icon="sap-icon://navigation-right-arrow"
                     text="{i18n>next}"
                     visible="{= ${ui>/step} === 1 }"
-                    enabled="{= ${ui>/selectedCount} &gt; 0 || ${form>/paymentType} === 'ADVANCE' || ${form>/paymentType} === 'RESIDUAL_ADV' }"
                     press=".onNext"/>
                 <Button
                     text="{i18n>submit}"
                     type="Emphasized"
-                    enabled="{= ${ui>/step} === 2 &amp;&amp; !!${form>/instrumentType} &amp;&amp; !!${form>/draweeBank} &amp;&amp; !!${form>/instrumentNo} &amp;&amp; !!${form>/instrumentAmount} &amp;&amp; !!${form>/paymentDate} }"/>
+                    visible="{= ${ui>/step} === 2 }"
+                    press=".onSubmit"/>
             </OverflowToolbar>
         </footer>
 

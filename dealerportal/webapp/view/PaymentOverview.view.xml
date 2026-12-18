@@ -6,7 +6,7 @@
     xmlns:card="sap.f.cards"
     xmlns:grid="sap.ui.layout.cssgrid"
     xmlns="sap.m"
-    core:require="{ formatter: 'com/itc/dealerportal/model/formatter' }">
+    core:require="{ formatter: 'com/itc/dealerportal/utils/formatter' }">
 
     <Page id="idPymntOVPage" class="dpPaymentOverview" showHeader="false" backgroundDesign="Transparent">
         <content>

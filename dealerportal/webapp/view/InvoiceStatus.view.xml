@@ -5,7 +5,7 @@
     xmlns:f="sap.f"
     xmlns:grid="sap.ui.layout.cssgrid"
     xmlns="sap.m"
-    core:require="{ formatter: 'com/itc/dealerportal/model/formatter', DateType: 'sap/ui/model/type/Date' }">
+    core:require="{ formatter: 'com/itc/dealerportal/utils/formatter', DateType: 'sap/ui/model/type/Date' }">
 
     <Page id="idInvoiceStatusPage" class="dpPayments" showHeader="false" backgroundDesign="Transparent">
         <content>
@@ -23,6 +23,8 @@
                             gridGap="1rem"
                         >
                             <ComboBox
+                                maxPickerHeight="12rem"
+                                wrapItemsText="true"
                                 placeholder="{i18n>customer}"
                                 selectedKey="{filter>/customer}"
                                 items="{invoice>/filterOptions/customers}">
@@ -72,7 +74,7 @@
                                         <OverflowToolbarLayoutData priority="High" shrinkable="true" minWidth="8rem"/>
                                     </layoutData>
                                 </SearchField>
-                                <Button icon="sap-icon://download" text="{i18n>export}"/>
+                                <Button icon="sap-icon://download" text="{i18n>export}" press=".onExport"/>
                             </OverflowToolbar>
 
                             <ScrollContainer class="dpScroll" horizontal="true" vertical="false" width="100%" height="auto">
@@ -80,6 +82,7 @@
                                     id="idInvoiceTable"
                                     class="dpPaymentsTable dpWideTable"
                                     width="137rem"
+                                    mode="MultiSelect"
                                     growing="true"
                                     growingThreshold="12"
                                     growingTriggerText="{i18n>showMore}"

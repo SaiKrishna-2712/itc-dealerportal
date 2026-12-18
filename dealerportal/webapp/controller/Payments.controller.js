@@ -18,7 +18,10 @@ sap.ui.define([
     var status = payment.status || "";
     return Object.assign({}, payment, {
       id: payment.refNo || payment.ID || payment.id || "",
-      customer: payment.customer || payment.customerName || "",
+      customer: payment.customerId || payment.customer_ID || payment.Customer_ID || payment.customer || payment.customerName || "",
+      customerRaw: payment.customerId || payment.customer_ID || payment.Customer_ID || payment.customer || payment.customerName || "",
+      paymentTypeKey: payment.paymentTypeCode || payment.paymentType_code || payment.PaymentType_code || payment.paymentType || "",
+      paymentTypeRaw: payment.paymentTypeCode || payment.paymentType_code || payment.PaymentType_code || payment.paymentType || "",
       submittedOn: submittedOn,
       submittedAt: payment.submittedOn || "",
       paymentDate: paymentDate,
@@ -165,11 +168,15 @@ sap.ui.define([
         ]
       }), "payments");
       this.getView().setModel(new JSONModel(this._getDefaultFilters()), "filter");
+      this._aCustomerOptions = [];
+      this._aPaymentTypeOptions = [];
       this.getRouter().getRoute("RoutePayments").attachPatternMatched(this._onRouteMatched, this);
     },
 
     _onRouteMatched() {
       this._loadPayments();
+      this._loadCustomers();
+      this._loadPaymentTypes();
       this._applyFilters();
     },
 
@@ -188,12 +195,9 @@ sap.ui.define([
       ).then(function () {
         var data = oRequest.getData();
         var aRows = (Array.isArray(data) ? data : (data.value || [])).map(mapPayment);
-        var aCustomers = Array.from(new Set(aRows.map(function (row) { return row.customer; }).filter(Boolean)));
-        var aPaymentTypes = Array.from(new Set(aRows.map(function (row) { return row.paymentType; }).filter(Boolean)));
         var oModel = oView.getModel("payments");
         oModel.setProperty("/payments", aRows);
-        oModel.setProperty("/customers", aCustomers.map(function (customer) { return { key: customer, name: customer }; }));
-        oModel.setProperty("/paymentTypes", aPaymentTypes.map(function (type) { return { key: type, name: type }; }));
+        this._applyPaymentLookups();
         this._applyFilters();
       }.bind(this))
         .catch(function (error) {
@@ -201,6 +205,86 @@ sap.ui.define([
           MessageToast.show("Unable to load payments");
         })
         .finally(function () { oView.setBusy(false); });
+    },
+
+    _loadCustomers() {
+      var oRequest = new JSONModel();
+      oRequest.loadData(
+        "/pspd_routing/odata/v4/zdealerportal/Customers",
+        null,
+        true,
+        "GET",
+        false,
+        false,
+        { Accept: "application/json" }
+      ).then(function () {
+        var oData = oRequest.getData();
+        var aData = Array.isArray(oData)
+          ? oData
+          : (oData.value || oData.results || (oData.d && oData.d.results) || []);
+        this._aCustomerOptions = aData.map(function (oCustomer) {
+          var sId = String(oCustomer.Customer_ID || "").trim();
+          var sName = String(oCustomer.Customer_Name || "").trim();
+          return sId && sName ? { key: sId, name: sName } : null;
+        }).filter(Boolean);
+        this.getView().getModel("payments").setProperty("/customers", this._aCustomerOptions);
+        this._applyPaymentLookups();
+        this._applyFilters();
+      }.bind(this)).catch(function (oError) {
+        console.error("Unable to load payment filter customers", oError);
+        MessageToast.show("Unable to load customers");
+      });
+    },
+
+    _loadPaymentTypes() {
+      var oFinanceModel = this.getOwnerComponent().getModel("paymentFinanceOdataModel");
+      if (!oFinanceModel) {
+        MessageToast.show("Unable to load payment types");
+        return;
+      }
+      oFinanceModel.read("/PaymentTypes", {
+        success: function (oData) {
+          var aData = oData.results || (oData.d && oData.d.results) || [];
+          this._aPaymentTypeOptions = aData
+            .filter(function (oType) { return oType.active !== false; })
+            .map(function (oType) {
+              var sCode = String(oType.code || "").trim();
+              var sDescription = String(oType.description || "").trim();
+              return sCode && sDescription ? { key: sCode, name: sDescription } : null;
+            })
+            .filter(Boolean);
+          this.getView().getModel("payments").setProperty("/paymentTypes", this._aPaymentTypeOptions);
+          this._applyPaymentLookups();
+          this._applyFilters();
+        }.bind(this),
+        error: function (oError) {
+          console.error("Unable to load payment filter types", oError);
+          MessageToast.show("Unable to load payment types");
+        }
+      });
+    },
+
+    _applyPaymentLookups() {
+      var oModel = this.getView().getModel("payments");
+      var aRows = oModel.getProperty("/payments") || [];
+      var aNormalizedRows = aRows.map(function (oRow) {
+        var sCustomer = String(oRow.customerRaw || "").trim();
+        var oCustomer = this._aCustomerOptions.find(function (oOption) {
+          return oOption.key.toLowerCase() === sCustomer.toLowerCase()
+            || oOption.name.toLowerCase() === sCustomer.toLowerCase();
+        });
+        var sType = String(oRow.paymentTypeRaw || "").trim();
+        var oPaymentType = this._aPaymentTypeOptions.find(function (oOption) {
+          return oOption.key.toLowerCase() === sType.toLowerCase()
+            || oOption.name.toLowerCase() === sType.toLowerCase();
+        });
+        return Object.assign({}, oRow, {
+          customer: oCustomer ? oCustomer.key : sCustomer,
+          paymentTypeKey: oPaymentType ? oPaymentType.key : sType,
+          paymentType: oPaymentType ? oPaymentType.name : sType
+        });
+      }.bind(this));
+      oModel.setProperty("/payments", aNormalizedRows);
     },
 
     onCreatePayment() {
@@ -227,7 +311,7 @@ sap.ui.define([
       }
       [
         ["customer", oData.customer],
-        ["paymentType", oData.paymentType],
+        ["paymentTypeKey", oData.paymentType],
         ["submittedOn", oData.submittedDate],
         ["paymentDate", oData.paymentDate],
         ["status", oData.status]
@@ -313,7 +397,15 @@ sap.ui.define([
     },
 
     onExport() {
-      var aPayments = this.getView().getModel("payments").getProperty("/payments") || [];
+      var oTable = this.byId("idPaymentsTable");
+      var aSelectedItems = oTable ? oTable.getSelectedItems() : [];
+      if (!aSelectedItems.length) {
+        MessageToast.show("Select at least one payment to export");
+        return;
+      }
+      var aPayments = aSelectedItems.map(function (oItem) {
+        return oItem.getBindingContext("payments").getObject();
+      });
       var aCsv = [["Payment / Adjustment Ref.No", "Submitted On", "Payment Type", "Instrument Type", "Instrument / UTR No.", "Payment Date", "Amount", "Documents", "Status", "Last Updated"]];
       aPayments.forEach(function (oPayment) {
         aCsv.push([oPayment.id, oPayment.submittedOn, oPayment.paymentType, oPayment.instrumentType, oPayment.instrumentNo, oPayment.paymentDate, oPayment.amount, oPayment.docCount, oPayment.status, oPayment.lastUpdated]);
