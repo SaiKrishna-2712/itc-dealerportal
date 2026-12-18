@@ -42,7 +42,7 @@
 
                             <!-- Upload row -->
                             <VBox class="sapUiSmallMarginBottom">
-                                <Label text="Upload" />
+                                <Label text="Upload" required="true" labelFor="fileUploader" />
                                 <HBox alignItems="Center">
                                     <u:FileUploader
                                         id="fileUploader"
@@ -145,6 +145,11 @@
                                     text="Submit for Bidding"
                                     type="Emphasized"
                                     press="onSubmitPress"
+                                />
+                                <Button
+                                    text="Reset"
+                                    class="sapUiTinyMarginBegin"
+                                    press="onResetPress"
                                 />
                             </HBox>
                         </VBox>

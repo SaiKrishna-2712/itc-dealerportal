@@ -80,6 +80,11 @@
                                         </Input>
                                     </VBox>
                                     <Button text="Search" type="Emphasized" press=".onSearch" />
+                                    <Button
+                                        text="Reset"
+                                        class="sapUiTinyMarginBegin"
+                                        press=".onReset"
+                                    />
                                 </HBox>
                             </VBox>
                         </content>

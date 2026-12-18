@@ -138,7 +138,7 @@ sap.ui.define([
             // string fields only: Contains is not supported on numbers
             const aFields = ["lotRefNo", "uploadedOn", "biddingPeriod", "status"];
             oBinding.filter(new Filter({
-                filters: aFields.map((sField) => new Filter(sField, FilterOperator.Contains, sQuery)),
+                filters: aFields.map((sField) => new Filter(sField, FilterOperator.StartsWith, sQuery)),
                 and: false
             }));
         },

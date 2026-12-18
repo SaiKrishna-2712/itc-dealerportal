@@ -10,6 +10,7 @@
         id="idStockLotDashboardPage"
         class="dpPayments"
         showHeader="false"
+        enableScrolling="true"
         backgroundDesign="Transparent"
     >
         <content>
@@ -32,11 +33,11 @@
                     />
                 </Toolbar>
 
-                <!-- KPI tiles: 4 equal columns across the full page width -->
+                <!-- KPI tiles: 4 columns on desktop, 2 on tablet, 1 on phone -->
                 <grid:CSSGrid
                     gridTemplateColumns="repeat(4, minmax(0, 1fr))"
                     gridGap="1rem"
-                    class="sapUiTinyMarginBottom"
+                    class="dpLotKpiGrid sapUiTinyMarginBottom"
                     items="{dash>/dashboardKPI}"
                 >
                     <VBox class="dpKpiTile">
@@ -62,6 +63,7 @@
                         >
                             <Table
                                 id="stockLotTable"
+                                class="dpLotListTable"
                                 items="{dash>/dashboardAuctions}"
                                 fixedLayout="false"
                                 growing="true"
@@ -86,12 +88,12 @@
                                     </OverflowToolbar>
                                 </headerToolbar>
                                 <columns>
-                                     <Column width="16%" minScreenWidth="Tablet"><Text text="Lot/Reference No." wrapping="false" /></Column>
-                                    <Column width="12%"><Text text="Uploaded On" wrapping="false" /></Column>
-                                    <Column width="28%"><Text text="Bidding Period" wrapping="false" /></Column>
-                                    <Column width="14%"><Text text="Invited Dealers" wrapping="false" /></Column>
-                                    <Column width="14%"><Text text="Bids Received" wrapping="false" /></Column>
-                                    <Column width="16%"><Text text="Status" wrapping="false" /></Column>
+                                    <Column width="16rem"><Text text="Lot/Reference No." wrapping="false" /></Column>
+                                    <Column width="9rem"><Text text="Uploaded On" wrapping="false" /></Column>
+                                    <Column width="24rem"><Text text="Bidding Period" wrapping="false" /></Column>
+                                    <Column width="8rem"><Text text="Invited Dealers" wrapping="false" /></Column>
+                                    <Column width="8rem"><Text text="Bids Received" wrapping="false" /></Column>
+                                    <Column width="9rem"><Text text="Status" wrapping="false" /></Column>
                                 </columns>
                                 <items>
                                     <ColumnListItem class="dpStockLotRow">

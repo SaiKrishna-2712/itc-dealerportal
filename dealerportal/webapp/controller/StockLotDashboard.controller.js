@@ -8,9 +8,13 @@ sap.ui.define([
     "sap/ui/core/BusyIndicator",
     "sap/ui/core/format/DateFormat",
     "sap/ui/core/Locale",
-    "sap/ui/core/Fragment"
-], (BaseController, Device, MessageToast, JSONModel, Filter, FilterOperator, BusyIndicator, DateFormat, Locale, Fragment) => {
+    "sap/ui/core/Fragment",
+    "sap/ui/export/Spreadsheet",
+    "sap/ui/export/library"
+], (BaseController, Device, MessageToast, JSONModel, Filter, FilterOperator, BusyIndicator, DateFormat, Locale, Fragment, Spreadsheet, exportLibrary) => {
     "use strict";
+
+    var EdmType = exportLibrary.EdmType;
 
     return BaseController.extend("com.itc.dealerportal.controller.StockLotDashboard", {
 
@@ -49,6 +53,17 @@ sap.ui.define([
             var oResult = (oData && oData.getstocklotdashboard) || {};
             var aStatusCounts = oResult.statusCounts || [];
             var aAuctions = oResult.auctions || [];
+
+            // Keep the raw API response for the Excel export
+            this._oExportData = {
+                summary: {
+                    totalBiddings: oResult.totalBiddings || 0,
+                    openForBidding: oResult.openForBidding || 0,
+                    uploadedAuctions: oResult.uploadedAuctions || 0,
+                    closedAuctions: oResult.closedAuctions || 0
+                },
+                auctions: aAuctions
+            };
 
             // { "OPEN": 1, ... }
             var mCounts = aStatusCounts.reduce(function (mAcc, oItem) {
@@ -96,6 +111,18 @@ sap.ui.define([
             return aMatch ? oFormat.format(new Date(Number(aMatch[1]))) : "";
         },
 
+        // Converts "/Date(1796809817068+0000)/" (or a Date object) to a JS Date for Excel
+        _toDate: function (vDate) {
+            if (!vDate) {
+                return null;
+            }
+            if (vDate instanceof Date) {
+                return vDate;
+            }
+            var aMatch = /\/Date\((-?\d+)/.exec(vDate);
+            return aMatch ? new Date(Number(aMatch[1])) : null;
+        },
+
         _getStatusText: function (sStatus) {
             // Only "OPEN" appears in the sample; confirm the other codes with the backend
             var mStatus = {
@@ -108,30 +135,6 @@ sap.ui.define([
             };
             return mStatus[sStatus] || sStatus || "";
         },
-
-
-
-        // ---- OData V2 function import: getDashboardData ----
-        // _loadDashboard: function () {
-        //     var oModel = this.getOwnerComponent().getModel("stockLotOdataModel");
-        //     var oDash = this.getView().getModel("dash");
-
-        //     // Don't block the page: tiles keep mock values if the API is unavailable
-        //     oModel.metadataLoaded().then(function () {
-        //         oModel.callFunction("/getstocklotdashboard", {
-        //             method: "GET",
-        //             success: function (oData) {
-        //                 oDash.setProperty("/data", this._mapDashboard(oData, oDash.getProperty("/data")));
-        //             }.bind(this),
-        //             error: function (oError) {
-        //                 MessageToast.show("Unable to load dashboard data");
-        //                 console.error(oError);
-        //             }
-        //         });
-        //     }.bind(this)).catch(function (oError) {
-        //         console.error("Stock lot service metadata failed to load", oError);
-        //     });
-        // },
 
         // TODO: adjust field names once the real response is known
         _mapDashboard: function (oData, aTiles) {
@@ -164,7 +167,7 @@ sap.ui.define([
                 ? oEvent.getParameter("query")
                 : oEvent.getParameter("newValue")) || "";
             var aFilters = sQuery
-                ? [new Filter("lotNo", FilterOperator.Contains, sQuery)]
+                ? [new Filter("lotNo", FilterOperator.StartsWith, sQuery)]
                 : [];
             this.byId("stockLotTable").getBinding("items").filter(aFilters);
         },
@@ -264,9 +267,68 @@ sap.ui.define([
             });
         },
 
+        // Exports the getstocklotdashboard API response to Excel
         onExport: function () {
-            // TODO: implement with sap.ui.export.Spreadsheet once real data is wired
-            MessageToast.show("Export not available yet");
+            var oData = this._oExportData;
+            var aAuctions = (oData && oData.auctions) || [];
+
+            if (!aAuctions.length) {
+                MessageToast.show("No data available to export");
+                return;
+            }
+
+            var oSummary = oData.summary;
+
+            // One row per auction, with the summary fields from the API on every row
+            var aRows = aAuctions.map(function (oAuction) {
+                return {
+                    totalBiddings: oSummary.totalBiddings,
+                    openForBidding: oSummary.openForBidding,
+                    uploadedAuctions: oSummary.uploadedAuctions,
+                    closedAuctions: oSummary.closedAuctions,
+                    referenceNo: oAuction.referenceNo,
+                    uploadedAt: this._toDate(oAuction.uploadedAt),
+                    startDateTime: this._toDate(oAuction.startDateTime),
+                    validityEndDateTime: this._toDate(oAuction.validityEndDateTime),
+                    stockType: oAuction.stockType || "",
+                    invitedDealersCount: oAuction.invitedDealersCount,
+                    bidsReceived: oAuction.bidsReceived,
+                    status: oAuction.status
+                };
+            }, this);
+
+            var aColumns = [
+                { label: "Total Biddings", property: "totalBiddings", type: EdmType.Number },
+                { label: "Open For Bidding", property: "openForBidding", type: EdmType.Number },
+                { label: "Uploaded Auctions", property: "uploadedAuctions", type: EdmType.Number },
+                { label: "Closed Auctions", property: "closedAuctions", type: EdmType.Number },
+                { label: "Reference No", property: "referenceNo", type: EdmType.String },
+                { label: "Uploaded At", property: "uploadedAt", type: EdmType.DateTime, utc: false },
+                { label: "Start Date Time", property: "startDateTime", type: EdmType.DateTime, utc: false },
+                { label: "Validity End Date Time", property: "validityEndDateTime", type: EdmType.DateTime, utc: false },
+                { label: "Stock Type", property: "stockType", type: EdmType.String },
+                { label: "Invited Dealers Count", property: "invitedDealersCount", type: EdmType.Number },
+                { label: "Bids Received", property: "bidsReceived", type: EdmType.Number },
+                { label: "Status", property: "status", type: EdmType.String }
+            ];
+
+            var oSheet = new Spreadsheet({
+                workbook: { columns: aColumns, context: { sheetName: "Stock Lot Dashboard" } },
+                dataSource: aRows,
+                fileName: "StockLotDashboard.xlsx"
+            });
+
+            oSheet.build()
+                .then(function () {
+                    MessageToast.show("Export completed");
+                })
+                .catch(function (oError) {
+                    MessageToast.show("Export failed");
+                    console.error(oError);
+                })
+                .finally(function () {
+                    oSheet.destroy();
+                });
         }
     });
 });

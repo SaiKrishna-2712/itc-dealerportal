@@ -44,6 +44,16 @@ sap.ui.define([
             this._loadPaperMachines();
             this._loadAuctionRefs();
             this._loadSalesOffices();
+
+            this.getOwnerComponent().getRouter()
+                .getRoute("RouteStockBidReport")
+                .attachPatternMatched(this._onRouteMatched, this);
+        },
+
+        // Runs every time this page is navigated to: start with empty filters and no results
+        _onRouteMatched() {
+            this.getView().getModel("ui").setProperty("/filtersVisible", true);
+            this._resetFilters();
         },
 
         _loadSalesOffices() {
@@ -180,6 +190,23 @@ sap.ui.define([
             setTimeout(() => oInput.showItems(() => true), 0);
         },
 
+        onCustomerSuggest(oEvent) {
+            const oBinding = oEvent.getSource().getBinding("suggestionItems");
+            if (oBinding) {
+                oBinding.filter(this._plantFilter((oEvent.getParameter("suggestValue") || "").trim()));
+            }
+        },
+
+        onCustomerValueHelp(oEvent) {
+            const oInput = oEvent.getSource();
+            const oBinding = oInput.getBinding("suggestionItems");
+            if (oBinding) {
+                oBinding.filter([]);
+            }
+            oInput.focus();
+            setTimeout(() => oInput.showItems(() => true), 0);
+        },
+
         onToggleFilters() {
             const oUi = this.getView().getModel("ui");
             oUi.setProperty("/filtersVisible", !oUi.getProperty("/filtersVisible"));
@@ -190,6 +217,61 @@ sap.ui.define([
             if (oCombo.getSelectedKey()) {
                 oCombo.setValueState("None");
                 oCombo.setValueStateText("");
+            }
+        },
+
+        // ---- Reset button: clears all filters and results, then confirms ----
+        onReset() {
+            this._resetFilters();
+            MessageToast.show("Filters have been reset");
+        },
+
+        // Clears all filters and hides the results (dropdown data is kept). No toast.
+        _resetFilters() {
+            const oUi = this.getView().getModel("ui");
+
+            // bound filters
+            oUi.setProperty("/filters", {
+                stockLotRefNo: "",
+                salesOfficeFrom: "",
+                salesOfficeTo: "",
+                plantFrom: "",
+                plantTo: "",
+                status: "",
+                customer: "",
+                paperMachine: ""
+            });
+
+            // clear any text typed into the fields without selecting an item
+            [
+                "idStockLotRefCombo", "idSalesOfficeFrom", "idSalesOfficeTo",
+                "idPlantFrom", "idPlantTo", "idStatusCombo",
+                "idCustomerCombo", "idPaperMachineCombo"
+            ].forEach((sId) => {
+                const oCtrl = this.byId(sId);
+                if (oCtrl) {
+                    oCtrl.setValue("");
+                }
+            });
+
+            // clear the validation state on the mandatory field
+            const oRefCombo = this.byId("idStockLotRefCombo");
+            if (oRefCombo) {
+                oRefCombo.setValueState("None");
+                oRefCombo.setValueStateText("");
+            }
+
+            // results + table search
+            oUi.setProperty("/results", []);
+            oUi.setProperty("/resultsVisible", false);
+            const oSearchField = this.byId("idBidReportTableSearch");
+            if (oSearchField) {
+                oSearchField.setValue("");
+            }
+            const oTable = this.byId("idBidReportTable");
+            const oBinding = oTable && oTable.getBinding("items");
+            if (oBinding) {
+                oBinding.filter([]);
             }
         },
 
@@ -235,19 +317,14 @@ sap.ui.define([
 
             const oModel = this.getOwnerComponent().getModel("stockLotOdataModel");
             const sBase = oModel.sServiceUrl.replace("/odata/v2", "/odata/v4").replace(/\/$/, "");
-            let sUrl = sBase + "/StockLots";
-            if (aCond.length) {
-                sUrl += "?$filter=" + encodeURIComponent(aCond.join(" and "));
-            }
 
-            const pick = (o, aKeys) => {
-                for (const k of aKeys) {
-                    if (o[k] !== undefined && o[k] !== null) {
-                        return o[k];
-                    }
-                }
-                return "";
-            };
+            // Query options: optional $filter + always $expand=bids($expand=invitedDealer)
+            const aParams = [];
+            if (aCond.length) {
+                aParams.push("$filter=" + encodeURIComponent(aCond.join(" and ")));
+            }
+            aParams.push("$expand=bids($expand=invitedDealer)");
+            const sUrl = sBase + "/StockLots?" + aParams.join("&");
 
             BusyIndicator.show(0);
 
@@ -262,23 +339,43 @@ sap.ui.define([
                     console.log("StockLots", oData);
                     const aLots = Array.isArray(oData) ? oData : (oData.value || []);
 
-                    const aRows = aLots.map((oLot) => ({
-                        customer: oLot.ID || "",
-                        stockLotRefNo: oLot.auction_referenceNo || "",
-                        oldSalesOrder: oLot.orderId || "",
-                        oldSalesItem: oLot.item || "",
-                        oldCustomer: "",
-                        oldCustomerName: "",
-                        matClassification: oLot.category || "",
-                        statusOfSlotItem: "",
-                        plant: oLot.plant || "",
-                        salesOffice: oLot.sales_office || "",
-                        paperMachine: oLot.machine || "",
-                        type: oLot.type_code || oLot.stockType_code || "",
-                        description: oLot.description || oLot.prod_code || "",
-                        storageLocation: oLot.sloc || "",
-                        materialNumber: oLot.materialNo || ""
-                    }));
+                    // One row per bid; a lot without bids still gets one row
+                    const aRows = [];
+                    aLots.forEach((oLot) => {
+                        const oBase = {
+                            customer: oLot.ID || "",
+                            stockLotRefNo: oLot.auction_referenceNo || "",
+                            oldSalesOrder: oLot.orderId || "",
+                            oldSalesItem: oLot.item || "",
+                            matClassification: oLot.category || "",
+                            plant: oLot.plant || "",
+                            salesOffice: oLot.sales_office || "",
+                            paperMachine: oLot.machine_code || oLot.machine || "",
+                            type: oLot.type_code || oLot.stockType_code || "",
+                            description: oLot.description || oLot.prod_code || "",
+                            storageLocation: oLot.sloc || "",
+                            materialNumber: oLot.materialNo || ""
+                        };
+                        const aBids = Array.isArray(oLot.bids) ? oLot.bids : [];
+
+                        if (!aBids.length) {
+                            aRows.push(Object.assign({}, oBase, {
+                                oldCustomer: "",
+                                oldCustomerName: "",
+                                statusOfSlotItem: ""
+                            }));
+                            return;
+                        }
+
+                        aBids.forEach((oBid) => {
+                            const oDealer = oBid.invitedDealer || {};
+                            aRows.push(Object.assign({}, oBase, {
+                                oldCustomer: oDealer.customerId || "",
+                                oldCustomerName: oDealer.customerName || "",
+                                statusOfSlotItem: oBid.status || ""
+                            }));
+                        });
+                    });
 
                     BusyIndicator.hide();
                     oUi.setProperty("/results", aRows);
@@ -318,7 +415,7 @@ sap.ui.define([
                 "salesOffice", "paperMachine", "type", "description", "storageLocation", "materialNumber"
             ];
             oBinding.filter(new Filter({
-                filters: aFields.map((sField) => new Filter(sField, FilterOperator.Contains, sQuery)),
+                filters: aFields.map((sField) => new Filter(sField, FilterOperator.StartsWith, sQuery)),
                 and: false
             }));
         },

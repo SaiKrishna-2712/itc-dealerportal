@@ -2,6 +2,7 @@
     controllerName="com.itc.dealerportal.controller.StockBidOverview"
     xmlns:mvc="sap.ui.core.mvc"
     xmlns:core="sap.ui.core"
+    xmlns:f="sap.f"
     xmlns:grid="sap.ui.layout.cssgrid"
     xmlns="sap.m"
     displayBlock="true"
@@ -14,15 +15,23 @@
         backgroundDesign="Transparent"
     >
         <content>
-            <VBox class="sapUiSmallMargin">
+            <grid:CSSGrid
+                class="dpBody"
+                gridTemplateColumns="minmax(0, 1fr)"
+                gridGap="0.5rem"
+            >
+                <Toolbar class="dpPageTitle">
+                    <Title
+                        text="Bid Overview"
+                        titleStyle="H3"
+                    />
+                </Toolbar>
 
-                <Title text="Bid Overview" level="H2" class="sapUiSmallMarginBottom" />
-
-                <!-- KPI tiles: 4 equal columns across the full page width -->
+                <!-- KPI tiles: 4 columns on desktop, 2 on tablet, 1 on phone -->
                 <grid:CSSGrid
                     gridTemplateColumns="repeat(4, minmax(0, 1fr))"
                     gridGap="1rem"
-                    class="sapUiSmallMarginBottom"
+                    class="dpLotKpiGrid sapUiTinyMarginBottom"
                     items="{ovw>/dashboardKPI}"
                 >
                     <VBox class="dpKpiTile">
@@ -39,79 +48,92 @@
                 </grid:CSSGrid>
 
                 <!-- Bids table -->
-                <Table
-                    id="idBidOverviewTable"
-                    items="{ovw>/bids}"
-                    growing="true"
-                    growingThreshold="20"
-                    sticky="ColumnHeaders,HeaderToolbar"
-                    backgroundDesign="Solid"
-                    noDataText="No data"
-                >
-                    <headerToolbar>
-                        <OverflowToolbar>
-                            <ToolbarSpacer />
-                            <SearchField
-                                width="14rem"
-                                placeholder="Search"
-                                liveChange=".onTableSearch"
-                                search=".onTableSearch"
-                            />
-                            <Button
-                                text="Export"
-                                icon="sap-icon://download"
-                                type="Transparent"
-                                press=".onExport"
-                            />
-                        </OverflowToolbar>
-                    </headerToolbar>
+                <f:Card class="dpSalesFilterCard dpStockLotCard">
+                    <f:content>
+                        <ScrollContainer
+                            width="100%"
+                            horizontal="true"
+                            vertical="false"
+                        >
+                            <Table
+                                id="idBidOverviewTable"
+                                class="dpLotListTable"
+                                items="{ovw>/bids}"
+                                fixedLayout="false"
+                                growing="true"
+                                growingThreshold="20"
+                                noDataText="No data"
+                            >
+                                <headerToolbar>
+                                    <OverflowToolbar>
+                                        <ToolbarSpacer />
+                                        <SearchField
+                                            width="14rem"
+                                            placeholder="Search"
+                                            liveChange=".onTableSearch"
+                                            search=".onTableSearch"
+                                        />
+                                        <Button
+                                            text="Export"
+                                            icon="sap-icon://download"
+                                            type="Transparent"
+                                            press=".onExport"
+                                        />
+                                    </OverflowToolbar>
+                                </headerToolbar>
 
-                    <columns>
-                        <Column width="12rem">
-                            <HBox alignItems="Center">
-                                <Text text="Lot/Reference No." />
-                                <Button
-                                    icon="sap-icon://sort"
-                                    type="Transparent"
-                                    tooltip="Sort"
-                                    press=".onSortLot"
-                                />
-                            </HBox>
-                        </Column>
-                        <Column width="8rem"><Text text="Uploaded On" /></Column>
-                        <Column width="22rem"><Text text="Bidding Period" /></Column>
-                        <Column width="8rem"><Text text="Invited Dealers" /></Column>
-                        <Column width="8rem"><Text text="Bids Received" /></Column>
-                        <Column width="11rem"><Text text="Status" /></Column>
-                        <Column hAlign="Center" width="5rem"><Text text="Action" /></Column>
-                    </columns>
+                                <columns>
+                                    <Column width="16rem">
+                                        <HBox alignItems="Center">
+                                            <Text text="Lot/Reference No." wrapping="false" />
+                                            <Button
+                                                icon="sap-icon://sort"
+                                                type="Transparent"
+                                                tooltip="Sort"
+                                                press=".onSortLot"
+                                            />
+                                        </HBox>
+                                    </Column>
+                                    <Column width="9rem"><Text text="Uploaded On" wrapping="false" /></Column>
+                                    <Column width="24rem"><Text text="Bidding Period" wrapping="false" /></Column>
+                                    <Column width="8rem"><Text text="Invited Dealers" wrapping="false" /></Column>
+                                    <Column width="8rem"><Text text="Bids Received" wrapping="false" /></Column>
+                                    <Column width="9rem"><Text text="Status" wrapping="false" /></Column>
+                                    <Column width="5rem" hAlign="Center"><Text text="Action" wrapping="false" /></Column>
+                                </columns>
 
-                    <items>
-                        <ColumnListItem>
-                            <cells>
-                                <Link text="{ovw>lotRefNo}" press=".onLotPress" />
-                                <Text text="{ovw>uploadedOn}" />
-                                <Text text="{ovw>biddingPeriod}" />
-                                <Text text="{ovw>invitedDealers}" />
-                                <Text text="{ovw>bidsReceived}" />
-                                <ObjectStatus
-                                    class="bidStatusNoWrap"
-                                    text="{ovw>status}"
-                                    inverted="true"
-                                    state="{path: 'ovw>status', formatter: '.formatStatusState'}"
-                                />
-                                <Button
-                                    icon="sap-icon://overflow"
-                                    type="Transparent"
-                                    tooltip="Actions"
-                                    press=".onRowAction"
-                                />
-                            </cells>
-                        </ColumnListItem>
-                    </items>
-                </Table>
-
-            </VBox>
+                                <items>
+                                    <ColumnListItem class="dpStockLotRow">
+                                        <cells>
+                                            <Link
+                                                text="{ovw>lotRefNo}"
+                                                wrapping="false"
+                                                press=".onLotPress"
+                                            />
+                                            <Text text="{ovw>uploadedOn}" wrapping="false" />
+                                            <Text text="{ovw>biddingPeriod}" wrapping="false" />
+                                            <Text text="{ovw>invitedDealers}" wrapping="false" />
+                                            <Text text="{ovw>bidsReceived}" wrapping="false" />
+                                            <ObjectStatus
+                                                class="dpStatusBadge"
+                                                text="{ovw>status}"
+                                                inverted="true"
+                                                state="{path: 'ovw>status', formatter: '.formatStatusState'}"
+                                            />
+                                            <Button
+                                                icon="sap-icon://overflow"
+                                                type="Transparent"
+                                                tooltip="Actions"
+                                                press=".onRowAction"
+                                            />
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+                        </ScrollContainer>
+                    </f:content>
+                </f:Card>
+            </grid:CSSGrid>
         </content>
     </Page>
 </mvc:View>

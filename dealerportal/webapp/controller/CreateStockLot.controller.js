@@ -31,6 +31,36 @@ sap.ui.define([
             this._loadPlants();
             this._loadDealers();
             this._loadStockTypes();
+
+            // Clear a field's error as soon as the user fixes it
+            this.getView().getModel("form").attachPropertyChange(function (oEvent) {
+                var sPath = oEvent.getParameter("path");
+                if (sPath === "/plant") {
+                    this._clearState("plantSelect");
+                } else if (sPath === "/stockType") {
+                    this._clearState("stockTypeSelect");
+                }
+            }, this);
+            this.getView().getModel("ui").attachPropertyChange(function (oEvent) {
+                if (oEvent.getParameter("path") === "/selectedDealers") {
+                    this._clearState("dealersMCB");
+                }
+            }, this);
+            var oEndDP = this.byId("endDP");
+            if (oEndDP && oEndDP.attachChange) {
+                oEndDP.attachChange(function () {
+                    this._clearState("endDP");
+                }, this);
+            }
+
+            this.getOwnerComponent().getRouter()
+                .getRoute("RouteCreateStockLot")
+                .attachPatternMatched(this._onRouteMatched, this);
+        },
+
+        // Runs every time this page is navigated to: start with an empty form
+        _onRouteMatched: function () {
+            this._resetForm();
         },
 
         _loadPlants: function () {
@@ -94,6 +124,9 @@ sap.ui.define([
         onFileChange: function (oEvent) {
             var aFiles = oEvent.getParameter("files");
             this._oFile = aFiles && aFiles.length ? aFiles[0] : null;
+            if (this._oFile) {
+                this._clearState("fileUploader");
+            }
         },
 
         onFileTypeMismatch: function () {
@@ -106,24 +139,139 @@ sap.ui.define([
         },
 
         onDownloadTemplate: function () {
-            // TODO: hook up template download once backend/template path is available
-            MessageToast.show("Template download not available yet");
+            var sBase = this.getOwnerComponent().getModel("stockLotOdataModel").sServiceUrl
+                .replace("/odata/v2", "/odata/v4").replace(/\/$/, "");
+            var sUrl = sBase + "/downloadStockLotUploadTemplate";
+            var sFileName = "Stock_Lot_Upload_Template.xlsx";
+            var sMime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+            BusyIndicator.show(0);
+
+            fetch(sUrl, {
+                headers: { Accept: "application/json, application/octet-stream, */*" },
+                credentials: "include",
+                cache: "no-store"
+            })
+                .then((oResp) => {
+                    if (!oResp.ok) {
+                        throw new Error(oResp.status);
+                    }
+                    var aName = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(oResp.headers.get("Content-Disposition") || "");
+                    if (aName) {
+                        sFileName = decodeURIComponent(aName[1]);
+                    }
+                    if ((oResp.headers.get("Content-Type") || "").indexOf("json") !== -1) {
+                        // base64 file inside a JSON body
+                        return oResp.json().then((oData) => {
+                            var vFile = typeof oData === "string"
+                                ? oData
+                                : (oData.value || oData.file || oData.content || oData.fileContent || oData.base64);
+                            if (oData && oData.fileName) {
+                                sFileName = oData.fileName;
+                            }
+                            if (typeof vFile !== "string" || !vFile) {
+                                throw new Error("empty response");
+                            }
+                            return this._base64ToBlob(vFile, sMime);
+                        });
+                    }
+                    return oResp.blob();
+                })
+                .then((oBlob) => {
+                    this._saveBlob(oBlob, sFileName);
+                    BusyIndicator.hide();
+                })
+                .catch((oErr) => {
+                    BusyIndicator.hide();
+                    MessageToast.show("Unable to download template: " + oErr.message);
+                });
+        },
+
+        _base64ToBlob: function (sBase64, sMime) {
+            var sBin = atob(sBase64.replace(/^data:.*?;base64,/, ""));
+            var aBytes = new Uint8Array(sBin.length);
+            for (var i = 0; i < sBin.length; i++) {
+                aBytes[i] = sBin.charCodeAt(i);
+            }
+            return new Blob([aBytes], { type: sMime });
+        },
+
+        _saveBlob: function (oBlob, sFileName) {
+            var sObjUrl = URL.createObjectURL(oBlob);
+            var oLink = document.createElement("a");
+            oLink.href = sObjUrl;
+            oLink.download = sFileName;
+            document.body.appendChild(oLink);
+            oLink.click();
+            document.body.removeChild(oLink);
+            URL.revokeObjectURL(sObjUrl);
+        },
+
+        // ---- Reset: clears every field on the form ----
+        onResetPress: function () {
+            this._resetForm();
+            MessageToast.show("Form has been reset");
+        },
+
+        // ---- Validation helpers ----
+        _setError: function (sId, sText) {
+            var oCtrl = this.byId(sId);
+            if (oCtrl && oCtrl.setValueState) {
+                oCtrl.setValueState("Error");
+                oCtrl.setValueStateText(sText);
+            }
+        },
+
+        _clearState: function (sId) {
+            var oCtrl = this.byId(sId);
+            if (oCtrl && oCtrl.setValueState) {
+                oCtrl.setValueState("None");
+                oCtrl.setValueStateText("");
+            }
+        },
+
+        _clearAllStates: function () {
+            ["fileUploader", "stockTypeSelect", "plantSelect", "dealersMCB", "endDP"]
+                .forEach(this._clearState, this);
+        },
+
+        // Validates every mandatory field, marks each missing one in red. Returns true if all are filled.
+        _validateForm: function () {
+            var oView = this.getView();
+            var oForm = oView.getModel("form");
+            var oUi = oView.getModel("ui");
+            var bValid = true;
+
+            this._clearAllStates();
+
+            if (!this._oFile) {
+                this._setError("fileUploader", "Please select an Excel file");
+                bValid = false;
+            }
+            if (!oForm.getProperty("/stockType")) {
+                this._setError("stockTypeSelect", "Please select a stock type");
+                bValid = false;
+            }
+            if (!oForm.getProperty("/plant")) {
+                this._setError("plantSelect", "Please select a plant");
+                bValid = false;
+            }
+            if (!(oUi.getProperty("/selectedDealers") || []).length) {
+                this._setError("dealersMCB", "Please select at least one eligible dealer");
+                bValid = false;
+            }
+            if (!oView.byId("endDP").getDateValue()) {
+                this._setError("endDP", "Please select validity end date & time");
+                bValid = false;
+            }
+
+            return bValid;
         },
 
         // ---- Submit for Bidding: validate -> confirm popup -> API -> navigate + toast ----
         onSubmitPress: function () {
-            var oView = this.getView();
-
-            if (!this._oFile) {
-                MessageToast.show("Please select an Excel file first");
-                return;
-            }
-            if (!oView.getModel("ui").getProperty("/selectedDealers").length) {
-                MessageToast.show("Please select at least one eligible dealer");
-                return;
-            }
-            if (!oView.byId("endDP").getDateValue()) {
-                MessageToast.show("Please select validity end date & time");
+            if (!this._validateForm()) {
+                MessageToast.show("Please fill all the mandatory fields");
                 return;
             }
 
@@ -193,8 +341,6 @@ sap.ui.define([
                             : "Your stock lot has been successfully created.";
 
                         this._resetForm();
-                        oUi.setProperty("/startDate", new Date());
-                        oUi.setProperty("/selectedDealers", []);
 
                         this.getOwnerComponent().getRouter().navTo("RouteStockLotDashboard");
                         MessageToast.show(sMsg, { duration: 4000, width: "30em" });
@@ -227,11 +373,32 @@ sap.ui.define([
             }
         },
 
+        // Resets every input back to its initial state (used by Reset and after a successful submit)
         _resetForm: function () {
+            var oView = this.getView();
+            var oForm = oView.getModel("form");
+            var oUi = oView.getModel("ui");
+
+            // file
             this._oFile = null;
-            this.getView().byId("fileUploader").clear();
-            this.getView().byId("startDP").setValue("");
-            this.getView().byId("endDP").setValue("");
+            oView.byId("fileUploader").clear();
+
+            // bound fields: reset through the models
+            oForm.setProperty("/plant", "");
+            oForm.setProperty("/stockType", "");
+            oUi.setProperty("/selectedDealers", []);
+            oUi.setProperty("/startDate", new Date());
+
+            // end date is not bound
+            oView.byId("endDP").setValue("");
+
+            // clear any typed text left in the combo boxes
+            oView.byId("plantSelect").setValue("");
+            oView.byId("stockTypeSelect").setValue("");
+            oView.byId("dealersMCB").setValue("");
+
+            // remove any validation errors left from a previous attempt
+            this._clearAllStates();
         }
     });
 });

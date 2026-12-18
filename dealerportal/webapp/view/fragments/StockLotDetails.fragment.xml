@@ -4,9 +4,9 @@
 >
     <Dialog
         contentWidth="80%"
-        contentHeight="45%"
         resizable="true"
         draggable="true"
+        verticalScrolling="true"
         busy="{detail>/busy}"
         class="sapUiSizeCompact dpLotDialog"
     >
@@ -82,33 +82,32 @@
 
             <ScrollContainer
                 horizontal="true"
-                vertical="true"
+                vertical="false"
                 width="100%"
-                height="calc(100% - 7rem)"
             >
                 <Table
-                    class="sapUiSmallMarginBegin sapUiSmallMarginEnd"
-                    width="110rem"
+                    class="sapUiSmallMarginBegin sapUiSmallMarginEnd dpLotTable"
+                    width="auto"
                     items="{detail>/items}"
                     noDataText="No stock lines found"
                 >
                     <columns>
-                        <Column><Text text="Stock Lot Ref" /></Column>
-                        <Column><Text text="Paper Machine" /></Column>
-                        <Column><Text text="Material Code" /></Column>
-                        <Column><Text text="Material Description" /></Column>
-                        <Column><Text text="Packing Type" /></Column>
-                        <Column><Text text="GSM" /></Column>
-                        <Column><Text text="Width (CM)" /></Column>
-                        <Column><Text text="Length (CM)" /></Column>
-                        <Column><Text text="Roll OD (cm)" /></Column>
-                        <Column><Text text="Core" /></Column>
-                        <Column><Text text="Age" /></Column>
-                        <Column><Text text="Net Wt" /></Column>
-                        <Column><Text text="Plant" /></Column>
-                        <Column><Text text="SLoc" /></Column>
-                        <Column><Text text="Order ID" /></Column>
-                        <Column><Text text="Item" /></Column>
+                        <Column width="11rem"><Text text="Stock Lot Ref" /></Column>
+                        <Column width="8rem"><Text text="Paper Machine" /></Column>
+                        <Column width="9rem"><Text text="Material Code" /></Column>
+                        <Column width="16rem"><Text text="Material Description" /></Column>
+                        <Column width="8rem"><Text text="Packing Type" /></Column>
+                        <Column width="6rem"><Text text="GSM" /></Column>
+                        <Column width="7rem"><Text text="Width (CM)" /></Column>
+                        <Column width="7rem"><Text text="Length (CM)" /></Column>
+                        <Column width="7rem"><Text text="Roll OD (cm)" /></Column>
+                        <Column width="6rem"><Text text="Core" /></Column>
+                        <Column width="5rem"><Text text="Age" /></Column>
+                        <Column width="7rem"><Text text="Net Wt" /></Column>
+                        <Column width="6rem"><Text text="Plant" /></Column>
+                        <Column width="6rem"><Text text="SLoc" /></Column>
+                        <Column width="9rem"><Text text="Order ID" /></Column>
+                        <Column width="5rem"><Text text="Item" /></Column>
                     </columns>
                     <items>
                         <ColumnListItem>

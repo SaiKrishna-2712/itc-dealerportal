@@ -21,9 +21,19 @@ sap.ui.define([
         _onRouteMatched() {
             this._resetSelection();
             this._clearTableSearch();
+            this._clearLotRefState();
             this.getView().getModel("ui").setData(this._getInitialState());
             this._loadReferences();
             this._loadCustomers();
+        },
+
+        // Removes the validation (red) state from the lot reference field
+        _clearLotRefState() {
+            const oInput = this.byId("idEvalLotRef");
+            if (oInput) {
+                oInput.setValueState("None");
+                oInput.setValueStateText("");
+            }
         },
 
         _getInitialState() {
@@ -85,7 +95,7 @@ sap.ui.define([
             const oBinding = oEvent.getSource().getBinding("suggestionItems");
             if (oBinding) {
                 const sValue = (oEvent.getParameter("suggestValue") || "").trim();
-                oBinding.filter(sValue ? [new Filter("text", FilterOperator.Contains, sValue)] : []);
+                oBinding.filter(sValue ? [new Filter("text", FilterOperator.StartsWith, sValue)] : []);
             }
         },
 
@@ -236,6 +246,12 @@ sap.ui.define([
                 });
         },
 
+        // ---- Reset: clears filters, results and selection (dropdown data is kept) ----
+        onReset() {
+            this._resetPage();
+            MessageToast.show("Filters have been reset");
+        },
+
         onRowSelect(oEvent) {
             const oItem = oEvent.getParameter("listItem");
             this.getView().getModel("ui").setProperty(
@@ -330,11 +346,21 @@ sap.ui.define([
                 return;
             }
             // list mode: reset the page but keep the loaded dropdown data
+            this._resetPage();
+        },
+
+        // Resets the page to its initial state but keeps the loaded dropdown data
+        _resetPage() {
+            const oUi = this.getView().getModel("ui");
             const aRefs = oUi.getProperty("/references");
             const aCustomers = oUi.getProperty("/customers");
+
             this._resetSelection();
             this._clearTableSearch();
             oUi.setData(Object.assign(this._getInitialState(), { references: aRefs, customers: aCustomers }));
+
+            // clear any validation state left on the lot reference field
+            this._clearLotRefState();
         },
 
         onTableSearch(oEvent) {
@@ -353,7 +379,10 @@ sap.ui.define([
                 "sloc", "age", "materialClassic", "divisionDescription", "qualityDefect", "paymentTerms", "shipTo"
             ];
             oBinding.filter(new Filter({
-                filters: aFields.map((sField) => new Filter(sField, FilterOperator.Contains, sQuery)),
+                filters: aFields.map((sField) => new Filter({
+                    path: sField,
+                    test: (v) => String(v ?? "").toLowerCase().startsWith(sQuery.toLowerCase())
+                })),
                 and: false
             }));
         },

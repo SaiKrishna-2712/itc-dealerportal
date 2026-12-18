@@ -51,6 +51,7 @@
                                     <Label text="Sales office" />
                                     <HBox alignItems="Center">
                                         <ComboBox
+                                            id="idSalesOfficeFrom"
                                             width="8rem"
                                             selectedKey="{ui>/filters/salesOfficeFrom}"
                                             items="{ui>/salesOffices}"
@@ -59,18 +60,13 @@
                                         </ComboBox>
                                         <Text text="to" class="sapUiTinyMarginBeginEnd" />
                                         <ComboBox
+                                            id="idSalesOfficeTo"
                                             width="8rem"
                                             selectedKey="{ui>/filters/salesOfficeTo}"
                                             items="{ui>/salesOffices}"
                                         >
                                             <core:Item key="{ui>key}" text="{ui>key}" />
                                         </ComboBox>
-                                        <Button
-                                            icon="sap-icon://multi-select"
-                                            type="Transparent"
-                                            tooltip="Multiple selection"
-                                            press=".onMultiSelect"
-                                        />
                                     </HBox>
                                 </VBox>
 
@@ -78,6 +74,7 @@
                                     <Label text="Plant" />
                                     <HBox alignItems="Center">
                                         <Input
+                                            id="idPlantFrom"
                                             width="8rem"
                                             value="{ui>/filters/plantFrom}"
                                             showValueHelp="true"
@@ -94,6 +91,7 @@
                                         </Input>
                                         <Text text="to" class="sapUiTinyMarginBeginEnd" />
                                         <Input
+                                            id="idPlantTo"
                                             width="8rem"
                                             value="{ui>/filters/plantTo}"
                                             showValueHelp="true"
@@ -108,18 +106,13 @@
                                                 <core:ListItem text="{ui>key}" additionalText="{ui>text}" />
                                             </suggestionItems>
                                         </Input>
-                                        <Button
-                                            icon="sap-icon://multi-select"
-                                            type="Transparent"
-                                            tooltip="Multiple selection"
-                                            press=".onMultiSelect"
-                                        />
                                     </HBox>
                                 </VBox>
 
                                 <VBox>
                                     <Label text="Status" />
                                     <ComboBox
+                                        id="idStatusCombo"
                                         width="100%"
                                         selectedKey="{ui>/filters/status}"
                                         items="{ui>/statuses}"
@@ -130,18 +123,28 @@
 
                                 <VBox>
                                     <Label text="Customer" />
-                                    <ComboBox
+                                    <Input
+                                        id="idCustomerCombo"
                                         width="100%"
-                                        selectedKey="{ui>/filters/customer}"
-                                        items="{ui>/customers}"
+                                        value="{ui>/filters/customer}"
+                                        showValueHelp="true"
+                                        valueHelpRequest=".onCustomerValueHelp"
+                                        showSuggestion="true"
+                                        startSuggestion="0"
+                                        filterSuggests="false"
+                                        suggest=".onCustomerSuggest"
+                                        suggestionItems="{ui>/customers}"
                                     >
-                                        <core:Item key="{ui>key}" text="{ui>text}" />
-                                    </ComboBox>
+                                        <suggestionItems>
+                                            <core:ListItem text="{ui>key}" additionalText="{ui>text}" />
+                                        </suggestionItems>
+                                    </Input>
                                 </VBox>
 
                                 <VBox>
                                     <Label text="Paper Machine" />
                                     <ComboBox
+                                        id="idPaperMachineCombo"
                                         width="100%"
                                         selectedKey="{ui>/filters/paperMachine}"
                                         items="{ui>/paperMachines}"
@@ -159,6 +162,12 @@
                                     type="Emphasized"
                                     press=".onSearch"
                                 />
+                                <Button
+                                    id="idBidReportResetBtn"
+                                    text="Reset"
+                                    class="sapUiTinyMarginBegin"
+                                    press=".onReset"
+                                />
                             </HBox>
                         </VBox>
                     </content>
@@ -170,6 +179,28 @@
                     class="sapUiNoContentPadding sapUiSmallMarginTop"
                 >
                     <content>
+                        <OverflowToolbar>
+                            <ToolbarSpacer />
+                            <SearchField
+                                id="idBidReportTableSearch"
+                                width="14rem"
+                                placeholder="Search"
+                                liveChange=".onTableSearch"
+                                search=".onTableSearch"
+                            />
+                            <Button
+                                text="Export"
+                                icon="sap-icon://download"
+                                type="Transparent"
+                                press=".onExport"
+                            />
+                            <Button
+                                icon="sap-icon://action-settings"
+                                type="Transparent"
+                                visible="false"
+                                press=".onSettings"
+                            />
+                        </OverflowToolbar>
                         <ScrollContainer horizontal="true" vertical="false" width="100%">
                             <Table
                                 id="idBidReportTable"
@@ -180,29 +211,6 @@
                                 class="bidReportTable"
                                 noDataText="No data"
                             >
-                                <headerToolbar>
-                                    <OverflowToolbar>
-                                        <ToolbarSpacer />
-                                        <SearchField
-                                            id="idBidReportTableSearch"
-                                            width="14rem"
-                                            placeholder="Search"
-                                            liveChange=".onTableSearch"
-                                            search=".onTableSearch"
-                                        />
-                                        <Button
-                                            text="Export"
-                                            icon="sap-icon://download"
-                                            type="Transparent"
-                                            press=".onExport"
-                                        />
-                                        <Button
-                                            icon="sap-icon://action-settings"
-                                            type="Transparent"
-                                            press=".onSettings"
-                                        />
-                                    </OverflowToolbar>
-                                </headerToolbar>
 
                                 <columns>
                                     <Column width="10rem"><Text text="Customer" class="sapUiTinyMarginBegin" /></Column>
