@@ -33,7 +33,8 @@ sap.ui.define([
                 filtersVisible: true,
                 filters: {
                     lotRefNo: "",
-                    customer: ""
+                    customer: "",
+                    customerName: ""
                 },
                 references: [],
                 customers: [],
@@ -78,6 +79,49 @@ sap.ui.define([
                     MessageToast.show("Unable to load customers");
                 }
             });
+        },
+
+        onCustomerSuggest(oEvent) {
+            const oBinding = oEvent.getSource().getBinding("suggestionItems");
+            if (oBinding) {
+                const sValue = (oEvent.getParameter("suggestValue") || "").trim();
+                oBinding.filter(sValue ? [new Filter("text", FilterOperator.Contains, sValue)] : []);
+            }
+        },
+
+        onCustomerValueHelp(oEvent) {
+            const oInput = oEvent.getSource();
+            const oBinding = oInput.getBinding("suggestionItems");
+            if (oBinding) {
+                oBinding.filter([]);
+            }
+            oInput.focus();
+            setTimeout(() => oInput.showItems(() => true), 0);
+        },
+
+        onCustomerSelected(oEvent) {
+            const oItem = oEvent.getParameter("selectedItem");
+            if (oItem) {
+                const oUi = this.getView().getModel("ui");
+                oUi.setProperty("/filters/customer", oItem.getKey());
+                oUi.setProperty("/filters/customerName", oItem.getText());
+            }
+        },
+
+        onCustomerChange(oEvent) {
+            const oUi = this.getView().getModel("ui");
+            const sValue = (oEvent.getParameter("value") || "").trim();
+            if (!sValue) {
+                oUi.setProperty("/filters/customer", "");
+                return;
+            }
+            const sKey = oUi.getProperty("/filters/customer");
+            const aCust = oUi.getProperty("/customers") || [];
+            if (aCust.some((o) => o.key === sKey && o.text === sValue)) {
+                return;
+            }
+            const oMatch = aCust.find((o) => String(o.text || "").toLowerCase() === sValue.toLowerCase());
+            oUi.setProperty("/filters/customer", oMatch ? oMatch.key : "");
         },
 
         onToggleFilters() {

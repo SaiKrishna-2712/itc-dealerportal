@@ -76,7 +76,7 @@ sap.ui.define([
                 success: (oData) => {
                     oUi.setProperty("/plants", (oData.results || []).map((o) => ({
                         key: String(o.Plant_ID || o.Plant || "").trim(),
-                        text: o.Plant_Name || o.Plant_ID || o.Plant || ""
+                        text: o.Name || o.Plant_Name || o.Plant_ID || o.Plant || ""
                     })));
                 },
                 error: () => {
@@ -150,14 +150,64 @@ sap.ui.define([
             });
         },
 
+        _plantFilter(sValue) {
+            if (!sValue) {
+                return [];
+            }
+            return [new Filter({
+                filters: [
+                    new Filter("key", FilterOperator.Contains, sValue),
+                    new Filter("text", FilterOperator.Contains, sValue)
+                ],
+                and: false
+            })];
+        },
+
+        onPlantSuggest(oEvent) {
+            const oBinding = oEvent.getSource().getBinding("suggestionItems");
+            if (oBinding) {
+                oBinding.filter(this._plantFilter((oEvent.getParameter("suggestValue") || "").trim()));
+            }
+        },
+
+        onPlantValueHelp(oEvent) {
+            const oInput = oEvent.getSource();
+            const oBinding = oInput.getBinding("suggestionItems");
+            if (oBinding) {
+                oBinding.filter([]);
+            }
+            oInput.focus();
+            setTimeout(() => oInput.showItems(() => true), 0);
+        },
+
         onToggleFilters() {
             const oUi = this.getView().getModel("ui");
             oUi.setProperty("/filtersVisible", !oUi.getProperty("/filtersVisible"));
         },
 
+        onRefNoChange(oEvent) {
+            const oCombo = oEvent.getSource();
+            if (oCombo.getSelectedKey()) {
+                oCombo.setValueState("None");
+                oCombo.setValueStateText("");
+            }
+        },
+
         onSearch() {
             const oUi = this.getView().getModel("ui");
             const oF = oUi.getProperty("/filters");
+
+            // Mandatory: Stock lot reference number
+            const oRefCombo = this.byId("idStockLotRefCombo");
+            if (!oF.stockLotRefNo || !String(oF.stockLotRefNo).trim()) {
+                oRefCombo.setValueState("Error");
+                oRefCombo.setValueStateText("Please select a Stock lot reference number");
+                oUi.setProperty("/resultsVisible", false);
+                MessageToast.show("Please select a Stock lot reference number to search");
+                return;
+            }
+            oRefCombo.setValueState("None");
+            oRefCombo.setValueStateText("");
             const esc = (s) => String(s).trim().replace(/'/g, "''");
             const sCustomer = oF.customer ? esc(oF.customer) : "";
 

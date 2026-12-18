@@ -35,11 +35,13 @@
                             <l:Grid defaultSpan="XL4 L4 M6 S12" hSpacing="1" vSpacing="0">
 
                                 <VBox>
-                                    <Label text="Stock lot reference number" />
+                                    <Label text="Stock lot reference number" required="true" labelFor="idStockLotRefCombo" />
                                     <ComboBox
+                                        id="idStockLotRefCombo"
                                         width="100%"
                                         selectedKey="{ui>/filters/stockLotRefNo}"
                                         items="{ui>/auctionRefs}"
+                                        selectionChange=".onRefNoChange"
                                     >
                                         <core:Item key="{ui>key}" text="{ui>text}" />
                                     </ComboBox>
@@ -75,21 +77,37 @@
                                 <VBox>
                                     <Label text="Plant" />
                                     <HBox alignItems="Center">
-                                        <ComboBox
+                                        <Input
                                             width="8rem"
-                                            selectedKey="{ui>/filters/plantFrom}"
-                                            items="{ui>/plants}"
+                                            value="{ui>/filters/plantFrom}"
+                                            showValueHelp="true"
+                                            valueHelpRequest=".onPlantValueHelp"
+                                            showSuggestion="true"
+                                            startSuggestion="0"
+                                            filterSuggests="false"
+                                            suggest=".onPlantSuggest"
+                                            suggestionItems="{ui>/plants}"
                                         >
-                                            <core:Item key="{ui>key}" text="{ui>key}" />
-                                        </ComboBox>
+                                            <suggestionItems>
+                                                <core:ListItem text="{ui>key}" additionalText="{ui>text}" />
+                                            </suggestionItems>
+                                        </Input>
                                         <Text text="to" class="sapUiTinyMarginBeginEnd" />
-                                        <ComboBox
+                                        <Input
                                             width="8rem"
-                                            selectedKey="{ui>/filters/plantTo}"
-                                            items="{ui>/plants}"
+                                            value="{ui>/filters/plantTo}"
+                                            showValueHelp="true"
+                                            valueHelpRequest=".onPlantValueHelp"
+                                            showSuggestion="true"
+                                            startSuggestion="0"
+                                            filterSuggests="false"
+                                            suggest=".onPlantSuggest"
+                                            suggestionItems="{ui>/plants}"
                                         >
-                                            <core:Item key="{ui>key}" text="{ui>key}" />
-                                        </ComboBox>
+                                            <suggestionItems>
+                                                <core:ListItem text="{ui>key}" additionalText="{ui>text}" />
+                                            </suggestionItems>
+                                        </Input>
                                         <Button
                                             icon="sap-icon://multi-select"
                                             type="Transparent"

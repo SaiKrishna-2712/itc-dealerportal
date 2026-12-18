@@ -60,14 +60,24 @@
                                     </VBox>
                                     <VBox class="sapUiMediumMarginEnd">
                                         <Label text="Customer" />
-                                        <ComboBox
+                                        <Input
                                             width="22rem"
                                             placeholder="Select customer"
-                                            selectedKey="{ui>/filters/customer}"
-                                            items="{ui>/customers}"
+                                            value="{ui>/filters/customerName}"
+                                            showValueHelp="true"
+                                            valueHelpRequest=".onCustomerValueHelp"
+                                            showSuggestion="true"
+                                            startSuggestion="0"
+                                            filterSuggests="false"
+                                            suggest=".onCustomerSuggest"
+                                            suggestionItemSelected=".onCustomerSelected"
+                                            change=".onCustomerChange"
+                                            suggestionItems="{ui>/customers}"
                                         >
-                                            <core:Item key="{ui>key}" text="{ui>text}" />
-                                        </ComboBox>
+                                            <suggestionItems>
+                                                <core:ListItem key="{ui>key}" text="{ui>text}" />
+                                            </suggestionItems>
+                                        </Input>
                                     </VBox>
                                     <Button text="Search" type="Emphasized" press=".onSearch" />
                                 </HBox>
