@@ -100,6 +100,34 @@ sap.ui.define([
     return Controller.extend("com.itc.dealerportal.controller.OrderEnquiry", {
         onInit: function () {
             this.getView().setModel(new JSONModel(createModelData()), "oe");
+            this._loadReelInnerDiameters();
+        },
+
+        _loadReelInnerDiameters: function () {
+            var oDiametersModel = new JSONModel({ value: [] });
+            this.getView().setModel(oDiametersModel, "reelDiameters");
+
+            oDiametersModel.attachRequestCompleted(function (oEvent) {
+                if (!oEvent.getParameter("success")) {
+                    return;
+                }
+
+                var oResponse = oDiametersModel.getData();
+                oDiametersModel.setData({
+                    value: (oResponse.value || []).map(function (oDiameter) {
+                        return {
+                            code: String(oDiameter.code || ""),
+                            description: String(oDiameter.description || "")
+                        };
+                    })
+                });
+            });
+
+            oDiametersModel.attachRequestFailed(function () {
+                MessageToast.show("Unable to load Reel Inner Diameter options.");
+            });
+
+            oDiametersModel.loadData("/pspd_routing/odata/v4/sales/getReelInnerDiameters", null, true, "GET");
         },
 
         _text: function (sKey) {

@@ -76,7 +76,7 @@ sap.ui.define([
         const aCustomers = Array.isArray(oData)
           ? oData
           : (oData.value || oData.results || (oData.d && oData.d.results) || []);
-        this._aCustomerOptions = [{ key: "", name: this.getView().getModel("i18n").getResourceBundle().getText("allCustomers") }]
+        this._aCustomerOptions = [{ key: "*", name: this.getView().getModel("i18n").getResourceBundle().getText("allCustomers") }]
           .concat(aCustomers.map((oCustomer) => {
           const sId = String(oCustomer.Customer_ID || "").trim();
           const sName = String(oCustomer.Customer_Name || "").trim();
@@ -93,7 +93,7 @@ sap.ui.define([
       const sTab = this.getView().getModel("filter").getProperty("/tab");
       const aFilters = sTab === "overview" ? [] : [new Filter("group", FilterOperator.EQ, sTab)];
 
-      this.byId("idClaimsOverviewTable").getBinding("items").filter(aFilters);
+      this.byId("idClaimsOverviewTable").getBinding("rows").filter(aFilters);
     },
 
     _setTab(sTab) {
@@ -143,13 +143,14 @@ sap.ui.define([
       var oFilters = this.getView().getModel("filter").getData();
       var sQuery = String(oFilters.search || "").trim().toLowerCase();
       return aRows.filter(function (oRow) {
+        var sCustomerFilter = oFilters.customer === "*" ? "" : oFilters.customer;
         var aCustomerValues = [oRow.customerId, oRow.customerName, oRow.customer];
         var oCustomer = this._aCustomerOptions.find(function (oOption) {
-          return String(oOption.key) === String(oFilters.customer);
+          return String(oOption.key) === String(sCustomerFilter);
         });
-        var bCustomerMatch = !oFilters.customer || !aCustomerValues.some(Boolean)
+        var bCustomerMatch = !sCustomerFilter || !aCustomerValues.some(Boolean)
           || aCustomerValues.some(function (sValue) {
-            return [oFilters.customer, oCustomer && oCustomer.name].filter(Boolean)
+            return [sCustomerFilter, oCustomer && oCustomer.name].filter(Boolean)
               .some(function (sExpected) {
                 return String(sValue).toLowerCase() === String(sExpected).toLowerCase();
               });
@@ -307,7 +308,7 @@ sap.ui.define([
 
     onSort() {
       this._bDescending = !this._bDescending;
-      this.byId("idClaimsOverviewTable").getBinding("items").sort(new Sorter("description", this._bDescending));
+      this.byId("idClaimsOverviewTable").getBinding("rows").sort(new Sorter("description", this._bDescending));
     },
 
     onRefresh() {
@@ -317,6 +318,10 @@ sap.ui.define([
       } else {
         this._loadStatusClaims(sTab);
       }
+    },
+
+    onNewClaim() {
+      this.getRouter().navTo("RouteClaims");
     },
 
     onApplyFilter() {

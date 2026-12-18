@@ -5,6 +5,7 @@
     xmlns:f="sap.f"
     xmlns:card="sap.f.cards"
     xmlns:grid="sap.ui.layout.cssgrid"
+    xmlns:table="sap.ui.table"
     xmlns="sap.m"
     core:require="{ formatter: 'com/itc/dealerportal/utils/formatter' }"
 >
@@ -616,8 +617,10 @@
                                 gridGap="1rem"
                             >
 
-                                <Select
+                                <ComboBox
                                     forceSelection="false"
+                                    placeholder="{i18n>selectCustomer}"
+                                    maxPickerHeight="16rem"
                                     selectedKey="{filter>/customer}"
                                     items="{claims>/filterOptions/customers}"
                                 >
@@ -627,7 +630,7 @@
                                         text="{claims>name}"
                                     />
 
-                                </Select>
+                                </ComboBox>
 
 
                                 <DateRangeSelection
@@ -933,83 +936,62 @@
 
                     <f:content>
 
-                        <Table
+                        <table:Table
                             id="idClaimsOverviewTable"
-                            class="dpPaymentsTable"
-                            items="{claims>/rows}"
+                            width="100%"
+                            rows="{claims>/rows}"
+                            selectionMode="None"
+                            visibleRowCountMode="Fixed"
+                            visibleRowCount="6"
+                            ariaLabelledBy="claimsOverviewTableTitle"
                         >
 
-                            <columns>
+                            <table:columns>
 
-                                <Column width="50%">
+                                <table:Column width="60%">
 
-                                    <HBox alignItems="Center">
+                                    <table:label>
+                                        <HBox alignItems="Center">
 
-                                        <Text
-                                            text="{i18n>colClaimDescription}"
-                                        />
+                                            <Text id="claimsOverviewTableTitle" text="{i18n>colClaimDescription}" />
 
-                                        <Button
-                                            icon="sap-icon://sort"
-                                            type="Transparent"
-                                            press=".onSort"
-                                        />
+                                            <Button icon="sap-icon://sort" type="Transparent" press=".onSort" />
 
-                                    </HBox>
+                                        </HBox>
+                                    </table:label>
+                                    <table:template>
+                                        <Link text="{claims>description}" press=".onClaimDescriptionPress" />
+                                    </table:template>
 
-                                </Column>
-
-
-                                <Column>
-
-                                    <Text
-                                        text="{i18n>colCustomer}"
-                                    />
-
-                                </Column>
+                                </table:Column>
 
 
-                                <Column>
+                                <table:Column width="20%">
 
-                                    <Text
-                                        text="{i18n>colFlag}"
-                                    />
+                                    <table:label>
+                                        <Text text="{i18n>colCustomer}" />
+                                    </table:label>
+                                    <table:template>
+                                        <ObjectNumber number="{path:'claims>customerValue', formatter:'formatter.amount'}" />
+                                    </table:template>
 
-                                </Column>
-
-                            </columns>
+                                </table:Column>
 
 
-                            <items>
+                                <table:Column width="20%">
 
-                                <ColumnListItem vAlign="Middle">
+                                    <table:label>
+                                        <Text text="{i18n>colFlag}" />
+                                    </table:label>
+                                    <table:template>
+                                        <Link text="{claims>flag}" emphasized="true" />
+                                    </table:template>
 
-                                    <cells>
+                                </table:Column>
 
-                                        <Link
-                                            text="{claims>description}"
-                                            press=".onClaimDescriptionPress"
-                                        />
+                            </table:columns>
 
-                                        <ObjectNumber
-                                            number="{
-                                                path:'claims>customerValue',
-                                                formatter:'formatter.amount'
-                                            }"
-                                        />
-
-                                        <Link
-                                            text="{claims>flag}"
-                                            emphasized="true"
-                                        />
-
-                                    </cells>
-
-                                </ColumnListItem>
-
-                            </items>
-
-                        </Table>
+                        </table:Table>
 
                     </f:content>
 

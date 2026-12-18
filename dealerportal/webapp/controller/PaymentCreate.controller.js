@@ -72,6 +72,21 @@ sap.ui.define([
 
     _resetForm() {
       this.getView().getModel("form").setData(this._getDefaultForm());
+      this._clearRequiredValueStates();
+    },
+
+    _clearRequiredValueStates() {
+      [
+        "idCustomer", "idPaymentType", "idInstrumentType", "idDraweeBank", "idInstrumentNo",
+        "idInstrumentAmount", "idPaymentDate", "idAdvanceInstrumentType", "idAdvanceDraweeBank",
+        "idAdvanceInstrumentNo", "idAdvanceInstrumentAmount", "idAdvancePaymentDate", "idAdvanceBusinessArea"
+      ].forEach((sId) => {
+        const oControl = this.byId(sId);
+        if (oControl) {
+          oControl.setValueState("None");
+          oControl.setValueStateText("");
+        }
+      });
     },
 
     _resetUi() {
@@ -83,7 +98,11 @@ sap.ui.define([
       return oOptions
         .loadData(sap.ui.require.toUrl("com/itc/dealerportal/model/mockData/paymentCreate.json"))
         .then(() => {
-          oOptions.setProperty("/paymentTypes", []);
+          // The finance endpoint loads in parallel; don't let this mock-data
+          // request clear types that already arrived from the service.
+          if (!this._bPaymentTypesLoaded) {
+            oOptions.setProperty("/paymentTypes", []);
+          }
         })
         .catch(() => MessageToast.show("Unable to load payment options"));
     },
@@ -147,7 +166,7 @@ sap.ui.define([
         { Accept: "application/json" }
       ).then(() => {
         const oData = oRequest.getData();
-        this._setPaymentTypes(oData.value || []);
+        this._setPaymentTypes(oData.value || oData.results || (oData.d && oData.d.results) || []);
       }).catch((oError) => {
         console.error("Unable to load finance payment types", oError);
         MessageToast.show("Unable to load payment types");
@@ -155,9 +174,18 @@ sap.ui.define([
     },
 
     _setPaymentTypes(aPaymentTypes) {
-      const aActivePaymentTypes = aPaymentTypes
-        .filter((oType) => oType.active === true)
-        .map((oType) => ({ key: String(oType.code), name: oType.description }));
+      const aActivePaymentTypes = (Array.isArray(aPaymentTypes) ? aPaymentTypes : [])
+        .filter((oType) => {
+          const vActive = oType.active !== undefined ? oType.active : oType.Active;
+          return vActive !== false && vActive !== "false" && vActive !== 0 && vActive !== "0";
+        })
+        .map((oType) => {
+          const sCode = String(oType.code || oType.Code || "").trim();
+          const sDescription = String(oType.description || oType.Description || "").trim();
+          return sCode && sDescription ? { key: sCode, name: sDescription } : null;
+        })
+        .filter(Boolean);
+      this._bPaymentTypesLoaded = true;
       this.getView().getModel("options").setProperty("/paymentTypes", aActivePaymentTypes);
     },
 
@@ -206,7 +234,61 @@ sap.ui.define([
       this.getView().getModel("form").setProperty("/instrumentAmount", nBalance);
     },
 
+    _validateRequiredFields(aFields) {
+      let bValid = true;
+      let oFirstInvalid = null;
+
+      aFields.forEach((oField) => {
+        const oControl = this.byId(oField.id);
+        const bFieldValid = oField.isValid
+          ? oField.isValid(oField.value)
+          : oField.value !== null && oField.value !== undefined && String(oField.value).trim() !== "";
+
+        oControl.setValueState(bFieldValid ? "None" : "Error");
+        oControl.setValueStateText(bFieldValid ? "" : "This field is required.");
+        if (!bFieldValid) {
+          bValid = false;
+          oFirstInvalid = oFirstInvalid || oControl;
+        }
+      });
+
+      if (oFirstInvalid) {
+        oFirstInvalid.focus();
+        MessageToast.show("Complete the required fields before continuing.");
+      }
+
+      return bValid;
+    },
+
+    _validateCustomerAndPaymentType() {
+      const oForm = this.getView().getModel("form").getData();
+      return this._validateRequiredFields([
+        { id: "idCustomer", value: oForm.customer },
+        { id: "idPaymentType", value: oForm.paymentType }
+      ]);
+    },
+
+    onRequiredFieldChange(oEvent) {
+      const oControl = oEvent.getSource();
+      const vValue = oControl.getDateValue
+        ? oControl.getDateValue()
+        : (oControl.getSelectedKey ? oControl.getSelectedKey() : oControl.getValue());
+      const bAmountField = /InstrumentAmount$/.test(oControl.getId());
+      const bValid = bAmountField
+        ? Number.isFinite(Number(vValue)) && Number(vValue) > 0
+        : vValue !== null && vValue !== undefined && String(vValue).trim() !== "";
+
+      if (bValid) {
+        oControl.setValueState("None");
+        oControl.setValueStateText("");
+      }
+    },
+
     onSearch() {
+      if (!this._validateCustomerAndPaymentType()) {
+        return;
+      }
+
       const oForm = this.getView().getModel("form").getData();
       const oUi = this.getView().getModel("ui");
       const oOptions = this.getView().getModel("options");
@@ -229,6 +311,7 @@ sap.ui.define([
     },
 
     onPaymentTypeChange(oEvent) {
+      this.onRequiredFieldChange(oEvent);
       const sType = oEvent.getSource().getSelectedKey();
       const oUi = this.getView().getModel("ui");
       const oOptions = this.getView().getModel("options");
@@ -261,6 +344,10 @@ sap.ui.define([
     },
 
     onNext() {
+      if (!this._validateCustomerAndPaymentType()) {
+        return;
+      }
+
       const bAdvancePayment = this._isAdvancePayment(
         this.getView().getModel("form").getProperty("/paymentType")
       );
@@ -268,8 +355,37 @@ sap.ui.define([
         .getSelectedContexts()
         .map((oContext) => ({ ...oContext.getObject() }));
 
+      if (!bAdvancePayment && !aItems.length) {
+        MessageToast.show("Select at least one document before continuing.");
+        return;
+      }
+
       this._setSelected(aItems);
       this.getView().getModel("ui").setProperty("/step", 2);
+    },
+
+    onSubmit() {
+      const oForm = this.getView().getModel("form").getData();
+      const bAdvancePayment = this._isAdvancePayment(oForm.paymentType);
+      const aFields = [
+        { id: bAdvancePayment ? "idAdvanceInstrumentType" : "idInstrumentType", value: oForm.instrumentType },
+        { id: bAdvancePayment ? "idAdvanceDraweeBank" : "idDraweeBank", value: oForm.draweeBank },
+        { id: bAdvancePayment ? "idAdvanceInstrumentNo" : "idInstrumentNo", value: oForm.instrumentNo },
+        {
+          id: bAdvancePayment ? "idAdvanceInstrumentAmount" : "idInstrumentAmount",
+          value: oForm.instrumentAmount,
+          isValid: (vValue) => Number.isFinite(Number(vValue)) && Number(vValue) > 0
+        },
+        { id: bAdvancePayment ? "idAdvancePaymentDate" : "idPaymentDate", value: oForm.paymentDate }
+      ];
+
+      if (bAdvancePayment) {
+        aFields.push({ id: "idAdvanceBusinessArea", value: oForm.businessArea });
+      }
+
+      if (this._validateRequiredFields(aFields)) {
+        MessageToast.show("Payment details are ready for submission.");
+      }
     },
 
     onBack() {

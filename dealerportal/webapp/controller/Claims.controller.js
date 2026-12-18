@@ -41,6 +41,7 @@ sap.ui.define([
                 filtersVisible: true,
                 resultCount: 0,
                 selectedCount: 0,
+                allResultsSelected: false,
                 selectedClaimCount: 0,
                 selectedClaims: [],
                 totalAmount: 0
@@ -516,6 +517,11 @@ sap.ui.define([
             this._updateSelectedCount();
         },
 
+        onSelectAllCheckbox: function (oEvent) {
+            this._setAllResultsSelected(oEvent.getParameter("selected"));
+            this._updateSelectedCount();
+        },
+
         onDeselectAll: function () {
             this._setAllResultsSelected(false);
             this._updateSelectedCount();
@@ -528,7 +534,9 @@ sap.ui.define([
         _updateSelectedCount: function () {
             var aClaims = this.getView().getModel("claims").getProperty("/claims") || [];
             var iCount = aClaims.filter(function (oClaim) { return oClaim.selected; }).length;
-            this.getView().getModel("ui").setProperty("/selectedCount", iCount);
+            var oUi = this.getView().getModel("ui");
+            oUi.setProperty("/selectedCount", iCount);
+            oUi.setProperty("/allResultsSelected", aClaims.length > 0 && iCount === aClaims.length);
         },
 
         _setAllResultsSelected: function (bSelected) {
