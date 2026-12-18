@@ -1,0 +1,18 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+>
+    <SelectDialog
+        id="idPlantValueHelp"
+        title="Select Plant"
+        items="{ui>/plants}"
+        growing="true"
+        growingThreshold="50"
+        search=".onPlantVHSearch"
+        liveChange=".onPlantVHSearch"
+        confirm=".onPlantVHConfirm"
+        cancel=".onPlantVHCancel"
+    >
+        <StandardListItem title="{ui>key}" description="{ui>text}" />
+    </SelectDialog>
+</core:FragmentDefinition>

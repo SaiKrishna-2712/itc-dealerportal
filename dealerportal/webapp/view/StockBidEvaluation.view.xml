@@ -1,0 +1,328 @@
+<mvc:View
+    controllerName="com.itc.dealerportal.controller.StockBidEvaluation"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:grid="sap.ui.layout.cssgrid"
+    xmlns="sap.m"
+    displayBlock="true"
+>
+    <Page
+        id="idStockBidEvaluationPage"
+        class="dpPayments"
+        showHeader="false"
+        enableScrolling="true"
+        showFooter="{ui>/searched}"
+        backgroundDesign="Transparent"
+    >
+        <content>
+            <VBox class="sapUiSmallMargin">
+
+                <!-- Title / back -->
+                <HBox alignItems="Center" class="sapUiSmallMarginBottom">
+                    <Button
+                        icon="sap-icon://nav-back"
+                        type="Transparent"
+                        visible="{= ${ui>/mode} === 'detail' }"
+                        press=".onNavBack"
+                    />
+                    <Title text="Bid Evaluation" level="H2" />
+                </HBox>
+
+                <!-- ============ LIST MODE ============ -->
+                <VBox visible="{= ${ui>/mode} === 'list' }">
+
+                    <!-- Search Criteria -->
+                    <Panel class="sapUiNoContentPadding sapUiSmallMarginBottom">
+                        <headerToolbar>
+                            <Toolbar>
+                                <Title text="Search Criteria" level="H5" />
+                                <ToolbarSpacer />
+                                <Link
+                                    text="{= ${ui>/filtersVisible} ? 'Hide Filters' : 'Show Filters' }"
+                                    press=".onToggleFilters"
+                                />
+                            </Toolbar>
+                        </headerToolbar>
+                        <content>
+                            <VBox visible="{ui>/filtersVisible}" class="sapUiSmallMargin">
+                                <HBox alignItems="End" wrap="Wrap">
+                                    <VBox class="sapUiMediumMarginEnd">
+                                        <Label text="Stock lot reference number" required="true" />
+                                        <ComboBox
+                                            id="idEvalLotRef"
+                                            width="22rem"
+                                            placeholder="Select lot reference number"
+                                            value="{ui>/filters/lotRefNo}"
+                                            items="{ui>/references}"
+                                        >
+                                            <core:Item key="{ui>key}" text="{ui>text}" />
+                                        </ComboBox>
+                                    </VBox>
+                                    <VBox class="sapUiMediumMarginEnd">
+                                        <Label text="Customer" />
+                                        <Input
+                                            width="22rem"
+                                            placeholder="Select customer"
+                                            value="{ui>/filters/customerName}"
+                                            showValueHelp="true"
+                                            valueHelpRequest=".onCustomerValueHelp"
+                                            showSuggestion="true"
+                                            startSuggestion="0"
+                                            filterSuggests="false"
+                                            suggest=".onCustomerSuggest"
+                                            suggestionItemSelected=".onCustomerSelected"
+                                            change=".onCustomerChange"
+                                            suggestionItems="{ui>/customers}"
+                                        >
+                                            <suggestionItems>
+                                                <core:ListItem key="{ui>key}" text="{ui>text}" />
+                                            </suggestionItems>
+                                        </Input>
+                                    </VBox>
+                                    <Button text="Search" type="Emphasized" press=".onSearch" />
+                                </HBox>
+                            </VBox>
+                        </content>
+                    </Panel>
+
+                    <!-- Lot summary -->
+                    <HBox
+                        class="bidStocksSummary sapUiSmallMarginBottom"
+                        wrap="NoWrap"
+                        alignItems="Center"
+                        visible="{ui>/searched}"
+                    >
+                        <VBox class="bidStocksSummaryItem">
+                            <Label text="Lot / Reference Number" />
+                            <Text text="{ui>/summary/lotRefNo}" />
+                        </VBox>
+                        <VBox class="bidStocksSummaryItem">
+                            <Label text="Stock Type" />
+                            <Text text="{ui>/summary/stockType}" />
+                        </VBox>
+                        <VBox class="bidStocksSummaryItem bidStocksSummaryWide">
+                            <Label text="Bidding Period" />
+                            <Text text="{ui>/summary/biddingPeriod}" />
+                        </VBox>
+                        <VBox class="bidStocksSummaryItem">
+                            <Label text="Invite Dealers" />
+                            <Text text="{ui>/summary/invitedDealers}" />
+                        </VBox>
+                        <VBox class="bidStocksSummaryItem">
+                            <Label text="Bids Received" />
+                            <Text text="{ui>/summary/bidsReceived}" />
+                        </VBox>
+                        <VBox class="bidStocksSummaryItem">
+                            <ObjectStatus
+                                class="bidStatusNoWrap"
+                                text="{ui>/summary/status}"
+                                inverted="true"
+                                state="Success"
+                            />
+                        </VBox>
+                    </HBox>
+
+                    <!-- Table toolbar (outside scroll area so it stays in view) -->
+                    <OverflowToolbar visible="{ui>/searched}">
+                        <ToolbarSpacer />
+                        <SearchField
+                            id="idEvalTableSearch"
+                            width="14rem"
+                            placeholder="Search"
+                            liveChange=".onTableSearch"
+                            search=".onTableSearch"
+                        />
+                        <Button
+                            text="Export"
+                            icon="sap-icon://download"
+                            type="Transparent"
+                            press=".onExport"
+                        />
+                        <Button
+                            icon="sap-icon://action-settings"
+                            type="Transparent"
+                            press=".onSettings"
+                        />
+                    </OverflowToolbar>
+
+                    <!-- Results (horizontal scroll) -->
+                    <ScrollContainer
+                        width="100%"
+                        horizontal="true"
+                        vertical="false"
+                        visible="{ui>/searched}"
+                    >
+                        <Table
+                            id="idEvalTable"
+                            class="bidEvalTable"
+                            width="160rem"
+                            fixedLayout="Strict"
+                            mode="SingleSelectLeft"
+                            selectionChange=".onRowSelect"
+                            items="{ui>/rows}"
+                            growing="true"
+                            growingThreshold="20"
+                            backgroundDesign="Solid"
+                            noDataText="No data"
+                        >
+                            <columns>
+                                <Column width="5rem"><Text text="GSM" /></Column>
+                                <Column width="5rem"><Text text="Width" /></Column>
+                                <Column width="5rem"><Text text="Length" /></Column>
+                                <Column width="5rem"><Text text="Roll" /></Column>
+                                <Column width="6rem"><Text text="Net" /></Column>
+                                <Column width="7rem"><Text text="Floor Price" /></Column>
+                                <Column width="8rem"><Text text="Dealer Quotation" /></Column>
+                                <Column width="7rem"><Text text="Customer" /></Column>
+                                <Column width="16rem"><Text text="Customer Name" /></Column>
+                                <Column width="8rem"><Text text="Available Bid Quantity" /></Column>
+                                <Column width="7rem"><Text text="Bid Quantity" /></Column>
+                                <Column width="9rem"><Text text="Max Quote by No. of Customers" /></Column>
+                                <Column width="7rem"><Text text="Material Class" /></Column>
+                                <Column width="6rem"><Text text="Sloc" /></Column>
+                                <Column width="5rem"><Text text="Age" /></Column>
+                                <Column width="10rem"><Text text="Material Classic" /></Column>
+                                <Column width="10rem"><Text text="Division Description" /></Column>
+                                <Column width="9rem"><Text text="Quality Defect" /></Column>
+                                <Column width="7rem"><Text text="Payment Terms" /></Column>
+                                <Column width="12rem"><Text text="Ship To" /></Column>
+                            </columns>
+
+                            <items>
+                                <ColumnListItem>
+                                    <cells>
+                                        <Text text="{ui>gsm}" />
+                                        <Text text="{ui>width}" />
+                                        <Text text="{ui>length}" />
+                                        <Text text="{ui>roll}" />
+                                        <Text text="{ui>net}" />
+                                        <Text text="{ui>floorPrice}" />
+                                        <Text text="{ui>dealerQuotation}" />
+                                        <Text text="{ui>customer}" />
+                                        <Text text="{ui>customerName}" />
+                                        <Text text="{ui>availableBidQty}" />
+                                        <Text text="{ui>bidQty}" />
+                                        <Text text="{ui>maxQuote}" />
+                                        <Text text="{ui>materialClass}" />
+                                        <Text text="{ui>sloc}" />
+                                        <Text text="{ui>age}" />
+                                        <Text text="{ui>materialClassic}" />
+                                        <Text text="{ui>divisionDescription}" />
+                                        <Text text="{ui>qualityDefect}" />
+                                        <Text text="{ui>paymentTerms}" />
+                                        <Text text="{ui>shipTo}" />
+                                    </cells>
+                                </ColumnListItem>
+                            </items>
+                        </Table>
+                    </ScrollContainer>
+                </VBox>
+
+                <!-- ============ DETAIL MODE ============ -->
+                <VBox visible="{= ${ui>/mode} === 'detail' }">
+
+                    <!-- Lot summary + Won -->
+                    <HBox
+                        class="bidEvalCard sapUiSmallMarginBottom"
+                        wrap="NoWrap"
+                        alignItems="Center"
+                    >
+                        <VBox class="bidStocksSummaryItem">
+                            <Label text="Lot / Reference Number" />
+                            <Text text="{ui>/summary/lotRefNo}" />
+                        </VBox>
+                        <VBox class="bidStocksSummaryItem">
+                            <Label text="Stock Type" />
+                            <Text text="{ui>/summary/stockType}" />
+                        </VBox>
+                        <VBox class="bidStocksSummaryItem bidStocksSummaryWide">
+                            <Label text="Bidding Period" />
+                            <Text text="{ui>/summary/biddingPeriod}" />
+                        </VBox>
+                        <VBox class="bidStocksSummaryItem">
+                            <Label text="Invite Dealers" />
+                            <Text text="{ui>/summary/invitedDealers}" />
+                        </VBox>
+                        <VBox class="bidStocksSummaryItem">
+                            <Label text="Bids Received" />
+                            <Text text="{ui>/summary/bidsReceived}" />
+                        </VBox>
+                        <HBox alignItems="Center">
+                            <ObjectStatus
+                                class="bidStatusNoWrap"
+                                text="Won"
+                                inverted="true"
+                                state="Success"
+                            />
+                            <Text text="🏆" class="sapUiTinyMarginBegin" />
+                        </HBox>
+                    </HBox>
+
+                    <!-- Bid details -->
+                    <VBox class="bidEvalCard sapUiSmallMarginBottom">
+                        <grid:CSSGrid gridTemplateColumns="repeat(5, 1fr)" gridGap="1rem 1.5rem">
+                            <VBox><Label text="Customer Name" /><Text text="{ui>/selected/customerName}" /></VBox>
+                            <VBox><Label text="Customer" /><Text text="{ui>/selected/customerNumber}" /></VBox>
+                            <VBox><Label text="Material Number" /><Text text="{ui>/selected/materialNumber}" /></VBox>
+                            <VBox><Label text="Product Code" /><Text text="{ui>/selected/productCode}" /></VBox>
+                            <VBox><Label text="Floor Price" /><Text text="{ui>/selected/floorPrice}" /></VBox>
+                            <VBox><Label text="Dealer Quotation" /><Text text="{ui>/selected/dealerQuotation}" /></VBox>
+                            <VBox><Label text="Available Bid Quantity" /><Text text="{ui>/selected/availableBidQty}" /></VBox>
+                            <VBox><Label text="Bid Quantity" /><Text text="{ui>/selected/bidQty}" /></VBox>
+                        </grid:CSSGrid>
+                    </VBox>
+
+                    <!-- Stock attributes -->
+                    <VBox class="bidEvalCard sapUiSmallMarginBottom">
+                        <grid:CSSGrid gridTemplateColumns="repeat(5, 1fr)" gridGap="1rem 1.5rem">
+                            <VBox><Label text="GSM" /><Text text="{ui>/selected/gsm}" /></VBox>
+                            <VBox><Label text="Width" /><Text text="{ui>/selected/width}" /></VBox>
+                            <VBox><Label text="Length" /><Text text="{ui>/selected/length}" /></VBox>
+                            <VBox><Label text="Roll" /><Text text="{ui>/selected/roll}" /></VBox>
+                            <VBox><Label text="Net" /><Text text="{ui>/selected/net}" /></VBox>
+                            <VBox><Label text="Age" /><Text text="{ui>/selected/age}" /></VBox>
+                            <VBox><Label text="Payment Terms" /><Text text="{ui>/selected/paymentTerms}" /></VBox>
+                            <VBox><Label text="Max Quote by No. of Customers" /><Text text="{ui>/selected/maxQuote}" /></VBox>
+                            <VBox><Label text="Material Class" /><Text text="{ui>/selected/materialClass}" /></VBox>
+                            <VBox><Label text="Sloc" /><Text text="{ui>/selected/sloc}" /></VBox>
+                            <VBox><Label text="Material Classic" /><Text text="{ui>/selected/materialClassic}" /></VBox>
+                            <VBox><Label text="Division Description" /><Text text="{ui>/selected/divisionDescription}" /></VBox>
+                            <VBox><Label text="Quality Defect" /><Text text="{ui>/selected/qualityDefect}" /></VBox>
+                            <VBox><Label text="Ship To" /><Text text="{ui>/selected/shipTo}" /></VBox>
+                        </grid:CSSGrid>
+                    </VBox>
+
+                    <!-- Remarks -->
+                    <Label text="Remarks" />
+                    <TextArea
+                        value="{ui>/remarks}"
+                        placeholder="Enter remarks here..."
+                        rows="3"
+                        width="100%"
+                    />
+                </VBox>
+
+            </VBox>
+        </content>
+
+        <footer>
+            <OverflowToolbar>
+                <ToolbarSpacer />
+                <Button text="Cancel" type="Transparent" press=".onCancel" />
+                <Button
+                    text="Approve"
+                    type="Emphasized"
+                    visible="{= ${ui>/mode} === 'list' }"
+                    enabled="{= !!${ui>/selected} }"
+                    press=".onApprove"
+                />
+                <Button
+                    text="Confirm"
+                    type="Emphasized"
+                    visible="{= ${ui>/mode} === 'detail' }"
+                    press=".onConfirm"
+                />
+            </OverflowToolbar>
+        </footer>
+    </Page>
+</mvc:View>

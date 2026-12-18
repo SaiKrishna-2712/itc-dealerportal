@@ -28,7 +28,7 @@
         }
       },
       "customerlookupService": {
-        "uri": "/pspd_routing/odata/v2/zdealer-portal-srv/",
+        "uri": "/pspd_routing/odata/v2/zdealerportal/",
         "type": "OData",
         "settings": {
           "odataVersion": "2.0"
@@ -78,7 +78,8 @@
         "sap.ui.layout": {},
         "sap.ui.comp": {},
         "sap.ui.table": {},
-        "sap.viz": {}
+        "sap.viz": {},
+        "sap.ui.export": {}
       }
     },
     "contentDensities": {
@@ -151,8 +152,7 @@
         "type": "View",
         "viewType": "XML",
         "path": "com.itc.dealerportal.view",
-        "async": true,
-        "viewPath": "com.itc.dealerportal.view"
+        "async": true
       },
       "routes": [
         {
@@ -289,10 +289,31 @@
           ]
         },
         {
+          "name": "RouteStockBidEvaluation",
+          "pattern": "stockbidevaluation",
+          "target": [
+            "TargetStockBidEvaluation"
+          ]
+        },
+        {
+          "name": "RouteStockBidOverview",
+          "pattern": "stockbidoverview",
+          "target": [
+            "TargetStockBidOverview"
+          ]
+        },
+        {
           "name": "RouteStockBidReport",
           "pattern": "stockbidreport",
           "target": [
             "TargetStockBidReport"
+          ]
+        },
+        {
+          "name": "RouteStockLotApplication",
+          "pattern": "stock-lot-application",
+          "target": [
+            "TargetStockLotApplication"
           ]
         },
         {
@@ -385,9 +406,21 @@
           "id": "idCreateStockLotPage",
           "name": "CreateStockLot"
         },
+        "TargetStockBidEvaluation": {
+          "id": "idStockBidEvaluationPage",
+          "name": "StockBidEvaluation"
+        },
+        "TargetStockBidOverview": {
+          "id": "idStockBidOverviewPage",
+          "name": "StockBidOverview"
+        },
         "TargetStockBidReport": {
           "id": "idStockBidReportPage",
           "name": "StockBidReport"
+        },
+        "TargetStockLotApplication": {
+          "id": "idStockLotApplicationPage",
+          "name": "StockLotApplication"
         },
         "TargetClaimFlag": {
           "id": "idClaimFlag",

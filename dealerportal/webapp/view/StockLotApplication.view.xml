@@ -1,0 +1,129 @@
+<mvc:View
+    controllerName="com.itc.dealerportal.controller.StockLotApplication"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:l="sap.ui.layout"
+    xmlns:f="sap.ui.layout.form"
+    xmlns:mvc="sap.ui.core.mvc">
+
+    <Page id="stockLotPage" title="Stock lot Application" enableScrolling="true" backgroundDesign="Solid">
+        <content>
+            <!-- Search panel -->
+            <Panel class="sapUiSmallMargin" width="auto">
+                <HBox alignItems="End">
+                    <VBox class="sapUiSmallMarginEnd">
+                        <Label text="Search Reference Number" labelFor="refSelect"/>
+                        <Select id="refSelect" width="16rem"
+                            selectedKey="{stockLot>/header/referenceNo}"
+                            items="{stockLot>/references}">
+                            <core:Item key="{stockLot>key}" text="{stockLot>text}"/>
+                        </Select>
+                    </VBox>
+                    <Button text="Search" type="Emphasized" press=".onSearch" class="sapUiTinyMarginEnd"/>
+                    <Button text="Reset" type="Transparent" press=".onResetSearch"/>
+                </HBox>
+            </Panel>
+
+            <!-- Header defaults panel -->
+            <Panel class="sapUiSmallMarginBeginEnd sapUiSmallMarginBottom" width="auto">
+                <HBox alignItems="End" wrap="Wrap">
+                    <VBox class="sapUiMediumMarginEnd">
+                        <Label text="Consignee"/>
+                        <Select width="16rem" forceSelection="false"
+                            selectedKey="{stockLot>/header/consignee}"
+                            items="{stockLot>/consignees}">
+                            <core:Item key="{stockLot>key}" text="{stockLot>text}"/>
+                        </Select>
+                    </VBox>
+                    <VBox class="sapUiMediumMarginEnd">
+                        <Label text="Dealer Quotation"/>
+                        <Input width="16rem" placeholder="Enter Dealer Quotation"
+                            value="{stockLot>/header/dealerQuotation}"
+                            showValueHelp="true" valueHelpRequest=".onQuotationVH"/>
+                    </VBox>
+                    <VBox class="sapUiMediumMarginEnd">
+                        <Label text="Delivery Address"/>
+                        <Select width="20rem" forceSelection="false"
+                            selectedKey="{stockLot>/header/deliveryAddress}"
+                            items="{stockLot>/addresses}">
+                            <core:Item key="{stockLot>key}" text="{stockLot>text}"/>
+                        </Select>
+                    </VBox>
+                    <Button text="Copy Values" icon="sap-icon://duplicate" type="Transparent" press=".onCopyValues"/>
+                </HBox>
+            </Panel>
+
+            <!-- Stocks table -->
+            <Panel class="sapUiSmallMarginBeginEnd" width="auto">
+                <ScrollContainer horizontal="true" vertical="false" width="100%">
+                    <Table id="stocksTable" items="{stockLot>/stocks}" mode="MultiSelect"
+                        sticky="ColumnHeaders,HeaderToolbar" growing="true" growingThreshold="50"
+                        noDataText="No stocks found">
+                        <headerToolbar>
+                            <OverflowToolbar>
+                                <Title text="Stocks" level="H3"/>
+                                <ToolbarSpacer/>
+                                <Button text="Download Template" icon="sap-icon://download" press=".onDownloadTemplate"/>
+                                <Button text="Upload" icon="sap-icon://upload" press=".onUpload"/>
+                                <Button text="Export" icon="sap-icon://excel-attachment" press=".onExport"/>
+                            </OverflowToolbar>
+                        </headerToolbar>
+                        <columns>
+                            <Column minScreenWidth="Tablet" width="8rem"><Text text="Stock Log Ref"/></Column>
+                            <Column width="7rem"><Text text="Paper Machine"/></Column>
+                            <Column width="8rem"><Text text="Material Code"/></Column>
+                            <Column width="10rem"><Text text="Material Description"/></Column>
+                            <Column width="6rem"><Text text="Packing Type"/></Column>
+                            <Column width="4rem" hAlign="End"><Text text="GSM"/></Column>
+                            <Column width="5rem" hAlign="End"><Text text="Width (CM)"/></Column>
+                            <Column width="5rem" hAlign="End"><Text text="Length (CM)"/></Column>
+                            <Column width="5rem" hAlign="End"><Text text="Roll OD (cm)"/></Column>
+                            <Column width="4rem"><Text text="Core"/></Column>
+                            <Column width="4rem" hAlign="End"><Text text="Age"/></Column>
+                            <Column width="6rem" hAlign="End"><Text text="Net WT (in MT)"/></Column>
+                            <Column width="6rem"><Text text="Payment Terms"/></Column>
+                            <Column width="6rem" hAlign="End"><Text text="Available Bid Qty"/></Column>
+                            <Column width="9rem"><Text text="Bid Price (Rs / MT)"/></Column>
+                            <Column width="8rem"><Text text="Bid Quantity"/></Column>
+                            <Column width="10rem"><Text text="Consignee"/></Column>
+                            <Column width="12rem"><Text text="Delivery Address"/></Column>
+                        </columns>
+                        <items>
+                            <ColumnListItem>
+                                <cells>
+                                    <Text text="{stockLot>stockLogRef}"/>
+                                    <Text text="{stockLot>paperMachine}"/>
+                                    <Text text="{stockLot>materialCode}"/>
+                                    <Text text="{stockLot>materialDesc}"/>
+                                    <Text text="{stockLot>packingType}"/>
+                                    <Text text="{stockLot>gsm}"/>
+                                    <Text text="{stockLot>width}"/>
+                                    <Text text="{stockLot>length}"/>
+                                    <Text text="{stockLot>rollOD}"/>
+                                    <Text text="{stockLot>core}"/>
+                                    <Text text="{stockLot>age}"/>
+                                    <Text text="{stockLot>netWt}"/>
+                                    <Text text="{stockLot>paymentTerms}"/>
+                                    <Text text="{stockLot>availableBid}"/>
+                                    <Input type="Number" value="{stockLot>bidPrice}" valueState="{stockLot>priceState}"/>
+                                    <Input type="Number" value="{stockLot>bidQty}" placeholder="Placeholder"
+                                        valueState="{stockLot>qtyState}" valueStateText="Exceeds available bid qty"/>
+                                    <Input value="{stockLot>consignee}" placeholder="Placeholder"/>
+                                    <Input value="{stockLot>deliveryAddress}" placeholder="Placeholder"/>
+                                </cells>
+                            </ColumnListItem>
+                        </items>
+                    </Table>
+                </ScrollContainer>
+            </Panel>
+        </content>
+
+        <footer>
+            <OverflowToolbar>
+                <ToolbarSpacer/>
+                <Button text="Reset" type="Transparent" press=".onReset"/>
+                <Button text="Submit" type="Emphasized" press=".onSubmit"/>
+            </OverflowToolbar>
+        </footer>
+    </Page>
+</mvc:View>

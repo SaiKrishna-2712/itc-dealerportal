@@ -76,14 +76,15 @@
                             >
                                 <VBox>
                                     <Label text="Plant" required="true" />
-                                    <Select
+                                    <ComboBox
                                         id="plantSelect"
                                         width="100%"
+                                        placeholder="Select plant"
                                         selectedKey="{form>/plant}"
                                         items="{ui>/plants}"
                                     >
                                         <core:Item key="{ui>key}" text="{ui>text}" />
-                                    </Select>
+                                    </ComboBox>
                                 </VBox>
 
                                 <VBox>
@@ -91,6 +92,7 @@
                                     <MultiComboBox
                                         id="dealersMCB"
                                         width="100%"
+                                        placeholder="Select eligible dealers"
                                         selectedKeys="{ui>/selectedDealers}"
                                         items="{ui>/dealers}"
                                     >
@@ -127,14 +129,15 @@
                                 class="sapUiSmallMarginBottom"
                             >
                                 <Label text="Stock type" required="true" />
-                                <Select
+                                <ComboBox
                                     id="stockTypeSelect"
                                     width="100%"
+                                    placeholder="Select stock type"
                                     selectedKey="{form>/stockType}"
                                     items="{ui>/stockTypes}"
                                 >
                                     <core:Item key="{ui>key}" text="{ui>text}" />
-                                </Select>
+                                </ComboBox>
                             </VBox>
 
                             <HBox>

@@ -172,6 +172,8 @@
                     ${authorizationModel>/permissions/canViewDispatch}
                     ||
                     ${authorizationModel>/permissions/canViewDeliveryConfirmation}
+                    ||
+                    ${authorizationModel>/permissions/canViewStockLotApplication}
                 }"
                     >
                         <tnt:NavigationListItem
@@ -202,6 +204,12 @@
                             key="RouteDeliveryConfirmation"
                             text="{i18n>deliveryConfirmationTitle}"
                             visible="{authorizationModel>/permissions/canViewDeliveryConfirmation}"
+                        />
+
+                        <tnt:NavigationListItem
+                            key="RouteStockLotApplication"
+                            text="{i18n>stockLotApplicationTitle}"
+                            visible="{authorizationModel>/permissions/canViewStockLotApplication}"
                         />
                     </tnt:NavigationListItem>
 
@@ -256,12 +264,26 @@
                         icon="sap-icon://bbyd-dashboard"
                         selectable="false"
                         visible="{=${authorizationModel>/permissions/canViewStockLotDashboard}
+                        ||${authorizationModel>/permissions/canViewStockBidOverview}
+                        ||${authorizationModel>/permissions/canViewStockBidEvaluation}
                         ||${authorizationModel>/permissions/canViewStockBidReport}}"
                     >
                         <tnt:NavigationListItem
                             key="RouteStockLotDashboard"
                             text="{i18n>creation}"
                             visible="{authorizationModel>/permissions/canViewStockLotDashboard}"
+                        />
+
+                        <tnt:NavigationListItem
+                            key="RouteStockBidOverview"
+                            text="{i18n>bidOverview}"
+                            visible="{authorizationModel>/permissions/canViewStockBidOverview}"
+                        />
+
+                        <tnt:NavigationListItem
+                            key="RouteStockBidEvaluation"
+                            text="{i18n>bidEvaluation}"
+                            visible="{authorizationModel>/permissions/canViewStockBidEvaluation}"
                         />
 
                         <tnt:NavigationListItem

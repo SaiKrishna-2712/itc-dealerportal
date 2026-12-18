@@ -259,6 +259,7 @@ sap.ui.define([
                         canCreateSalesOrder: false,
                         canViewDispatch: false,
                         canViewDeliveryConfirmation: false,
+                        canViewStockLotApplication: false,
 
                         canViewFinance: false,
                         canViewPayments: false,
@@ -273,6 +274,8 @@ sap.ui.define([
 
                         canViewStockLot: false,
                         canViewStockLotDashboard: false,
+                        canViewStockBidOverview: false,
+                        canViewStockBidEvaluation: false,
                         canViewStockBidReport: false
                     }
                 );
@@ -322,6 +325,11 @@ sap.ui.define([
                 canViewDeliveryConfirmation:
                     AuthorizationService.hasScope(
                         "DeliveryConfirmation.Read"
+                    ),
+
+                canViewStockLotApplication:
+                    AuthorizationService.hasScope(
+                        "StockLot.Bid"
                     ),
 
                 /*
@@ -419,6 +427,16 @@ sap.ui.define([
                 canViewStockLotDashboard:
                     AuthorizationService.hasScope(
                         "StockLot.Read"
+                    ),
+
+                canViewStockBidOverview:
+                    AuthorizationService.hasScope(
+                        "StockLot.Read"
+                    ),
+
+                canViewStockBidEvaluation:
+                    AuthorizationService.hasScope(
+                        "StockLot.Bid"
                     ),
 
                 canViewStockBidReport:
