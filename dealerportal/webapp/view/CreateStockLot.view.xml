@@ -101,13 +101,13 @@
                                 </VBox>
 
                                 <VBox>
-                                    <Label text="Start Date &amp; Time" />
+                                    <Label text="Start Date &amp; Time" required="true" />
                                     <DateTimePicker
                                         id="startDP"
                                         width="100%"
-                                        editable="false"
                                         dateValue="{ui>/startDate}"
                                         displayFormat="d/M/yyyy, h:mm a"
+                                        placeholder="Select start date &amp; time"
                                     />
                                 </VBox>
 

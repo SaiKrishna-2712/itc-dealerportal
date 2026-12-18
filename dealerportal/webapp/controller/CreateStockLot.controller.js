@@ -21,7 +21,7 @@ sap.ui.define([
 
             // UI-only model: plants and dealers come from the API, stock types are static
             this.getView().setModel(new sap.ui.model.json.JSONModel({
-                startDate: new Date(),
+                startDate: null,
                 plants: [],
                 stockTypes: [],
                 dealers: [],
@@ -46,6 +46,12 @@ sap.ui.define([
                     this._clearState("dealersMCB");
                 }
             }, this);
+            var oStartDP = this.byId("startDP");
+            if (oStartDP && oStartDP.attachChange) {
+                oStartDP.attachChange(function () {
+                    this._clearState("startDP");
+                }, this);
+            }
             var oEndDP = this.byId("endDP");
             if (oEndDP && oEndDP.attachChange) {
                 oEndDP.attachChange(function () {
@@ -231,7 +237,7 @@ sap.ui.define([
         },
 
         _clearAllStates: function () {
-            ["fileUploader", "stockTypeSelect", "plantSelect", "dealersMCB", "endDP"]
+            ["fileUploader", "stockTypeSelect", "plantSelect", "dealersMCB", "startDP", "endDP"]
                 .forEach(this._clearState, this);
         },
 
@@ -260,8 +266,18 @@ sap.ui.define([
                 this._setError("dealersMCB", "Please select at least one eligible dealer");
                 bValid = false;
             }
-            if (!oView.byId("endDP").getDateValue()) {
+
+            var dStart = oView.byId("startDP").getDateValue();
+            var dEnd = oView.byId("endDP").getDateValue();
+            if (!dStart) {
+                this._setError("startDP", "Please select start date & time");
+                bValid = false;
+            }
+            if (!dEnd) {
                 this._setError("endDP", "Please select validity end date & time");
+                bValid = false;
+            } else if (dStart && dEnd <= dStart) {
+                this._setError("endDP", "End date & time must be after start date & time");
                 bValid = false;
             }
 
@@ -318,7 +334,7 @@ sap.ui.define([
                     stockType: oForm.getProperty("/stockType"),
                     plant: oForm.getProperty("/plant"),
                     invitedDealers: aInvitedDealers,
-                    startDateTime: (oUi.getProperty("/startDate") || new Date()).toISOString(),
+                    startDateTime: oView.byId("startDP").getDateValue().toISOString(),
                     validityEndDateTime: oView.byId("endDP").getDateValue().toISOString()
                 };
 
@@ -387,7 +403,8 @@ sap.ui.define([
             oForm.setProperty("/plant", "");
             oForm.setProperty("/stockType", "");
             oUi.setProperty("/selectedDealers", []);
-            oUi.setProperty("/startDate", new Date());
+            oUi.setProperty("/startDate", null);
+            oView.byId("startDP").setValue("");
 
             // end date is not bound
             oView.byId("endDP").setValue("");
