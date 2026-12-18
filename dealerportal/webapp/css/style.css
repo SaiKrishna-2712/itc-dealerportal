@@ -2743,3 +2743,44 @@
 .dpPortalLockEndIcon {
     margin-left: 0.5rem;
 }
+
+.dpLotDialog .dpLotTable,
+.dpLotDialog .dpLotTable > table {
+    min-width: 110rem;
+}
+
+.dpLotDialog .dpLotHeaderBox {
+    gap: 1rem 2rem;
+}
+
+/* Stock lot / Bid overview list pages: shared responsive behaviour */
+.dpLotKpiGrid .dpKpiTile {
+    min-height: 5.5rem;
+}
+
+/* Table never squeezes below this width; the ScrollContainer scrolls sideways instead */
+.dpLotListTable,
+.dpLotListTable > table {
+    min-width: 68rem;
+}
+
+.dpLotListTable .sapMListTblHeaderCell {
+    height: 3rem;
+}
+
+@media (max-width: 1100px) {
+    .dpLotKpiGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+
+@media (max-width: 600px) {
+    .dpLotKpiGrid {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .dpPayments .dpPageTitle.sapMTB {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+}

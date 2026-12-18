@@ -9,6 +9,7 @@
         resizable="true"
         draggable="true"
         verticalScrolling="true"
+        verticalScrolling="true"
         busy="{detail>/busy}"
         class="sapUiSizeCompact dpLotDialog"
     >
