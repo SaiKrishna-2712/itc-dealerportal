@@ -184,9 +184,6 @@ sap.ui.define([
         _loadReferences: function () {
             var oModel = this.getView().getModel("stockLot");
             this._get(this._getV4Base() + "/getOpenAuctionReferencesForDealer")
-                .catch(function () {
-                    return this._get(this._getV4Base() + "/StockLotAuctions?$select=referenceNo");
-                }.bind(this))
                 .then(function (oData) {
                     var oSeen = {};
                     var aRefs = (oData.value || [])
@@ -365,8 +362,6 @@ sap.ui.define([
                 if (oAddr) { oModel.setProperty("deliveryAddress", oAddr.text, oCtx); }
             });
         },
-
-        onDownloadTemplate: function () { MessageToast.show("Download template - to be implemented"); },
 
         // Upload: user picks an Excel file, sent as multipart (referenceNo + file)
         onUpload: function () {

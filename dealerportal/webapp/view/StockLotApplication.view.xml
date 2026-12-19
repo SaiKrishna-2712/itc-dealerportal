@@ -68,7 +68,6 @@
                 <OverflowToolbar>
                     <Title text="Stocks" level="H3"/>
                     <ToolbarSpacer/>
-                    <Button text="Download Template" icon="sap-icon://download" press=".onDownloadTemplate"/>
                     <Button text="Upload" icon="sap-icon://upload" press=".onUpload"/>
                     <Button text="Export" icon="sap-icon://excel-attachment" press=".onExport"/>
                 </OverflowToolbar>
