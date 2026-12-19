@@ -35,6 +35,7 @@ sap.ui.define([
             this._resetAll();
             this._loadReferences();
             this._loadConsignees();
+            this._loadAddresses();
         },
 
         _loadConsignees: function () {
@@ -70,6 +71,60 @@ sap.ui.define([
                 })
                 .catch(function () {
                     MessageToast.show("Unable to load consignees");
+                });
+        },
+
+        _loadAddresses: function () {
+            var oModel = this.getView().getModel("stockLot");
+            var sBase = this.getOwnerComponent().getModel("stockLotOdataModel").sServiceUrl
+                .replace(/\/odata\/v[24]\/.*$/, "/odata/v4/zdealerportal");
+            var aAll = [];
+
+            var pick = function (o, aKeys) {
+                for (var i = 0; i < aKeys.length; i++) {
+                    if (o[aKeys[i]] !== undefined && o[aKeys[i]] !== null && o[aKeys[i]] !== "") {
+                        return String(o[aKeys[i]]).trim();
+                    }
+                }
+                return "";
+            };
+
+            // follows @odata.nextLink (server returns 1000 records per page)
+            var fnPage = function (sUrl) {
+                return this._get(sUrl).then(function (oData) {
+                    aAll = aAll.concat(oData.value || []);
+                    var sNext = oData["@odata.nextLink"];
+                    if (sNext) {
+                        return fnPage(/^https?:/.test(sNext) ? sNext : sBase + "/" + sNext);
+                    }
+                });
+            }.bind(this);
+
+            fnPage(sBase + "/Delivery_AddSet?$filter=" + encodeURIComponent("Account_group eq 'ZDLY'"))
+                .then(function () {
+                    var oSeen = {};
+                    var aAddr = [];
+                    aAll.forEach(function (o) {
+                        var sKey = pick(o, ["Customer_Id", "Customer", "Kunnr", "ID"]);
+                        if (!sKey || oSeen[sKey]) {
+                            return;
+                        }
+                        oSeen[sKey] = true;
+                        var sName = pick(o, ["Name", "Name1"]);
+                        var sAddress = [
+                            pick(o, ["Street", "Address"]),
+                            pick(o, ["City"]),
+                            pick(o, ["Postal_Code", "Postal_code", "Pincode"])
+                        ].filter(Boolean).join(", ");
+                        aAddr.push({
+                            key: sKey,
+                            text: [sKey, sName, sAddress].filter(Boolean).join(" - ")
+                        });
+                    });
+                    oModel.setProperty("/addresses", aAddr);
+                })
+                .catch(function () {
+                    MessageToast.show("Unable to load delivery addresses");
                 });
         },
 
@@ -128,11 +183,18 @@ sap.ui.define([
         // Only fills the dropdown: nothing is selected and no stocks are loaded until the user clicks Search
         _loadReferences: function () {
             var oModel = this.getView().getModel("stockLot");
-            this._get(this._getV4Base() + "/StockLotAuctions?$select=referenceNo")
+            this._get(this._getV4Base() + "/getOpenAuctionReferencesForDealer")
+                .catch(function () {
+                    return this._get(this._getV4Base() + "/StockLotAuctions?$select=referenceNo");
+                }.bind(this))
                 .then(function (oData) {
                     var oSeen = {};
                     var aRefs = (oData.value || [])
-                        .map(function (o) { return o.referenceNo; })
+                        .map(function (o) {
+                            return (o && typeof o === "object")
+                                ? (o.referenceNo || o.ReferenceNo || o.reference_no)
+                                : o;
+                        })
                         .filter(function (s) {
                             if (!s || oSeen[s]) { return false; }
                             oSeen[s] = true;
@@ -142,6 +204,7 @@ sap.ui.define([
                     oModel.setProperty("/references", aRefs);
                 })
                 .catch(function () {
+                    oModel.setProperty("/references", []);
                     MessageToast.show("Unable to load reference numbers");
                 });
         },
@@ -166,7 +229,6 @@ sap.ui.define([
 
             this._get(sUrl)
                 .then(function (oData) {
-                    console.log("StockLots", oData);
                     var aRows = (oData.value || []).map(function (o) {
                         return {
                             id: pick(o, ["ID"]),
@@ -267,31 +329,155 @@ sap.ui.define([
             setTimeout(function () { oInput.showItems(function () { return true; }); }, 0);
         },
 
-        onQuotationVH: function () {
-            MessageToast.show("Dealer Quotation value help - to be implemented");
-        },
-
+        // Copies the header Consignee / Delivery Address into every selected row
         onCopyValues: function () {
             var oModel = this.getView().getModel("stockLot");
             var oTable = this.byId("stocksTable");
-            var aCtx = oTable.getSelectedContexts();
+            var aCtx = oTable.getSelectedItems().map(function (oItem) {
+                return oItem.getBindingContext("stockLot");
+            }).filter(Boolean);
             if (!aCtx.length) {
                 MessageToast.show("Select at least one row");
                 return;
             }
-            var sConsKey = oModel.getProperty("/header/consignee");
-            var sAddrKey = oModel.getProperty("/header/deliveryAddress");
-            var oCons = (oModel.getProperty("/consignees") || []).find(function (c) { return c.key === sConsKey; });
-            var oAddr = (oModel.getProperty("/addresses") || []).find(function (a) { return a.key === sAddrKey; });
+            var sCons = String(oModel.getProperty("/header/consignee") || "").trim();
+            var sAddrKey = String(oModel.getProperty("/header/deliveryAddress") || "").trim();
+            var sConsLc = sCons.toLowerCase();
+
+            // Consignee: match on ID, "ID - Name" text or name; otherwise use what the user typed
+            var oCons = sCons && (oModel.getProperty("/consignees") || []).find(function (c) {
+                return c.key.toLowerCase() === sConsLc
+                    || c.text.toLowerCase() === sConsLc
+                    || (c.name && c.name.toLowerCase() === sConsLc);
+            });
+            var sConsText = oCons ? oCons.text : sCons;
+
+            var oAddr = sAddrKey && (oModel.getProperty("/addresses") || []).find(function (a) {
+                return a.key === sAddrKey;
+            });
+
+            if (!sConsText && !oAddr) {
+                MessageToast.show("Enter a Consignee or select a Delivery Address first");
+                return;
+            }
             aCtx.forEach(function (oCtx) {
-                if (oCons) { oModel.setProperty("consignee", oCons.text, oCtx); }
+                if (sConsText) { oModel.setProperty("consignee", sConsText, oCtx); }
                 if (oAddr) { oModel.setProperty("deliveryAddress", oAddr.text, oCtx); }
             });
         },
 
         onDownloadTemplate: function () { MessageToast.show("Download template - to be implemented"); },
-        onUpload: function () { MessageToast.show("Upload - to be implemented"); },
-        onExport: function () { MessageToast.show("Export - to be implemented"); },
+
+        // Upload: user picks an Excel file, sent as multipart (referenceNo + file)
+        onUpload: function () {
+            var that = this;
+            var oModel = this.getView().getModel("stockLot");
+            var sRef = oModel.getProperty("/header/referenceNo");
+            if (!sRef) {
+                MessageToast.show("Select a reference number first");
+                return;
+            }
+
+            var oPicker = document.createElement("input");
+            oPicker.type = "file";
+            oPicker.accept = ".xlsx,.xls";
+            oPicker.onchange = function () {
+                var oFile = oPicker.files && oPicker.files[0];
+                if (!oFile) {
+                    return;
+                }
+                var oForm = new FormData();
+                oForm.append("referenceNo", sRef);
+                oForm.append("file", oFile, oFile.name);
+
+                var sUrl = that._getV4Base().replace("/odata/v4/stock-lot", "/api/stock-lot") + "/importstocklotbid";
+
+                // No Content-Type header: the browser sets the multipart boundary itself
+                fetch(sUrl, { method: "POST", body: oForm, credentials: "include" })
+                    .then(function (oResp) {
+                        if (!oResp.ok) {
+                            return oResp.text().then(function (sText) {
+                                var sMsg = "Upload failed (" + oResp.status + ")";
+                                try {
+                                    var oErr = JSON.parse(sText);
+                                    sMsg = (oErr.error && oErr.error.message) || oErr.message || sMsg;
+                                } catch (e) { /* non-JSON body */ }
+                                throw new Error(sMsg);
+                            });
+                        }
+                        MessageToast.show("Bids uploaded successfully");
+                        that._applySearch();
+                    })
+                    .catch(function (oErr) {
+                        MessageBox.error(oErr.message || "Unable to upload stock lot bids");
+                    });
+            };
+            oPicker.click();
+        },
+
+        // Export: downloads the Excel returned by exportstocklotbid for the selected reference
+        onExport: function () {
+            var oModel = this.getView().getModel("stockLot");
+            var sRef = oModel.getProperty("/header/referenceNo");
+            if (!sRef) {
+                MessageToast.show("Select a reference number first");
+                return;
+            }
+            var sUrl = this._getV4Base() + "/exportstocklotbid(referenceNo='" +
+                encodeURIComponent(String(sRef).replace(/'/g, "''")) + "')";
+
+            fetch(sUrl, { credentials: "include", cache: "no-store" })
+                .then(function (oResp) {
+                    if (!oResp.ok) {
+                        throw new Error(oResp.status);
+                    }
+                    var sType = oResp.headers.get("Content-Type") || "";
+                    var sDisp = oResp.headers.get("Content-Disposition") || "";
+                    var oMatch = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(sDisp);
+                    var sName = oMatch ? decodeURIComponent(oMatch[1]) : "StockLotBid_" + sRef + ".xlsx";
+
+                    // Function returned JSON (e.g. base64 content in "value") instead of a raw file
+                    if (sType.indexOf("application/json") !== -1) {
+                        return oResp.json().then(function (oData) {
+                            var sB64 = typeof oData.value === "string" ? oData.value : "";
+                            if (!sB64) {
+                                throw new Error("Empty export");
+                            }
+                            var sBin = atob(sB64);
+                            var aBytes = new Uint8Array(sBin.length);
+                            for (var i = 0; i < sBin.length; i++) {
+                                aBytes[i] = sBin.charCodeAt(i);
+                            }
+                            return { blob: new Blob([aBytes]), name: sName };
+                        });
+                    }
+                    return oResp.blob().then(function (oBlob) {
+                        return { blob: oBlob, name: sName };
+                    });
+                })
+                .then(function (oFile) {
+                    var sObjUrl = URL.createObjectURL(oFile.blob);
+                    var oLink = document.createElement("a");
+                    oLink.href = sObjUrl;
+                    oLink.download = oFile.name;
+                    document.body.appendChild(oLink);
+                    oLink.click();
+                    document.body.removeChild(oLink);
+                    URL.revokeObjectURL(sObjUrl);
+                })
+                .catch(function () {
+                    MessageToast.show("Unable to export stock lot bids");
+                });
+        },
+
+        // Clears the red state of the row as soon as the user edits a bid field
+        onBidEdit: function (oEvent) {
+            var oCtx = oEvent.getSource().getBindingContext("stockLot");
+            if (!oCtx) { return; }
+            var oModel = oCtx.getModel();
+            oModel.setProperty("priceState", "None", oCtx);
+            oModel.setProperty("qtyState", "None", oCtx);
+        },
 
         onReset: function () {
             this._applySearch();
@@ -301,7 +487,9 @@ sap.ui.define([
         onSubmit: function () {
             var oModel = this.getView().getModel("stockLot");
             var oTable = this.byId("stocksTable");
-            var aCtx = oTable.getSelectedContexts();
+            var aCtx = oTable.getSelectedItems().map(function (oItem) {
+                return oItem.getBindingContext("stockLot");
+            }).filter(Boolean);
             if (!aCtx.length) {
                 MessageToast.show("Select at least one row");
                 return;
@@ -322,8 +510,53 @@ sap.ui.define([
                 MessageBox.error("Fix highlighted fields. Bid Quantity must be > 0 and <= Available Bid Qty.");
                 return;
             }
-            console.log("Submit payload", aPayload);
-            MessageToast.show("Submit API not integrated yet");
+            var that = this;
+            var sRef = oModel.getProperty("/header/referenceNo");
+
+
+            // Rows hold "ID - Name" text for display; the backend gets only the ID
+            var fnKey = function (s) { return String(s || "").split(" - ")[0].trim(); };
+
+            var oBody = {
+                referenceNo: sRef,
+                bids: aPayload.map(function (o) {
+                    return {
+                        stockLotID: o.id,
+                        bidPrice: parseFloat(o.bidPrice),
+                        bidQty: parseFloat(o.bidQty),
+                        deliveryAddress: fnKey(o.deliveryAddress)
+                    };
+                })
+            };
+
+            oTable.setBusy(true);
+            fetch(this._getV4Base() + "/submitBid", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Accept: "application/json" },
+                credentials: "include",
+                body: JSON.stringify(oBody)
+            })
+                .then(function (oResp) {
+                    if (!oResp.ok) {
+                        return oResp.text().then(function (sText) {
+                            var sMsg = "Submit failed (" + oResp.status + ")";
+                            try {
+                                var oErr = JSON.parse(sText);
+                                sMsg = (oErr.error && oErr.error.message) || oErr.message || sMsg;
+                            } catch (e) { /* non-JSON body */ }
+                            throw new Error(sMsg);
+                        });
+                    }
+                    MessageToast.show("Bids submitted successfully");
+                    oTable.removeSelections(true);
+                    that._applySearch();
+                })
+                .catch(function (oErr) {
+                    MessageBox.error(oErr.message || "Unable to submit bids");
+                })
+                .finally(function () {
+                    oTable.setBusy(false);
+                });
         }
     });
 });

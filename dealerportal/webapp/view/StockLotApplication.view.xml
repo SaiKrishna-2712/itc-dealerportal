@@ -49,8 +49,7 @@
                     <VBox class="sapUiMediumMarginEnd">
                         <Label text="Dealer Quotation"/>
                         <Input width="16rem" placeholder="Enter Dealer Quotation"
-                            value="{stockLot>/header/dealerQuotation}"
-                            showValueHelp="true" valueHelpRequest=".onQuotationVH"/>
+                            value="{stockLot>/header/dealerQuotation}"/>
                     </VBox>
                     <VBox class="sapUiMediumMarginEnd">
                         <Label text="Delivery Address"/>
@@ -114,9 +113,12 @@
                                     <Text text="{stockLot>netWt}"/>
                                     <Text text="{stockLot>paymentTerms}"/>
                                     <Text text="{stockLot>availableBid}"/>
-                                    <Input type="Number" value="{stockLot>bidPrice}" placeholder="Enter price" valueState="{stockLot>priceState}"/>
-                                    <Input type="Number" value="{stockLot>bidQty}" placeholder="Placeholder"
-                                        valueState="{stockLot>qtyState}" valueStateText="Exceeds available bid qty"/>
+                                    <Input type="Number" value="{stockLot>bidPrice}" placeholder="Enter price"
+                                        valueState="{stockLot>priceState}" valueStateText="Enter a price greater than 0"
+                                        liveChange=".onBidEdit"/>
+                                    <Input type="Number" value="{stockLot>bidQty}" placeholder="Enter quantity"
+                                        valueState="{stockLot>qtyState}" valueStateText="Quantity must be > 0 and not exceed Available Bid Qty"
+                                        liveChange=".onBidEdit"/>
                                     <Input value="{stockLot>consignee}" placeholder="Placeholder"/>
                                     <Input value="{stockLot>deliveryAddress}" placeholder="Placeholder"/>
                                 </cells>
