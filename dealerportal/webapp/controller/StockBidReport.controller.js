@@ -344,6 +344,7 @@ sap.ui.define([
                     aLots.forEach((oLot) => {
                         const oBase = {
                             customer: oLot.ID || "",
+                            lotNumber: oLot.lotNumber || "",
                             stockLotRefNo: oLot.auction_referenceNo || "",
                             oldSalesOrder: oLot.orderId || "",
                             oldSalesItem: oLot.item || "",
@@ -410,7 +411,7 @@ sap.ui.define([
                 return;
             }
             const aFields = [
-                "customer", "stockLotRefNo", "oldSalesOrder", "oldSalesItem", "oldCustomer",
+                "customer", "lotNumber", "stockLotRefNo", "oldSalesOrder", "oldSalesItem", "oldCustomer",
                 "oldCustomerName", "matClassification", "statusOfSlotItem", "plant",
                 "salesOffice", "paperMachine", "type", "description", "storageLocation", "materialNumber"
             ];
@@ -424,6 +425,7 @@ sap.ui.define([
             const aData = this.getView().getModel("ui").getProperty("/results");
             const aCols = [
                 { label: "Customer", property: "customer" },
+                { label: "Lot Number", property: "lotNumber" },
                 { label: "Stock lot Ref No", property: "stockLotRefNo" },
                 { label: "Old Sales Order", property: "oldSalesOrder" },
                 { label: "Old Sales Item", property: "oldSalesItem" },

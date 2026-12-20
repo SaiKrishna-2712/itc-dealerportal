@@ -207,13 +207,14 @@
                                 items="{ui>/results}"
                                 growing="true"
                                 growingThreshold="20"
-                                width="154rem"
+                                width="166rem"
                                 class="bidReportTable"
                                 noDataText="No data"
                             >
 
                                 <columns>
                                     <Column width="10rem"><Text text="Customer" class="sapUiTinyMarginBegin" /></Column>
+                                    <Column width="12rem"><Text text="Lot Number" /></Column>
                                     <Column width="16rem"><Text text="Stock lot Ref No" /></Column>
                                     <Column width="10rem"><Text text="Old Sales Order" /></Column>
                                     <Column width="8rem"><Text text="Old Sales Item" /></Column>
@@ -234,6 +235,7 @@
                                     <ColumnListItem>
                                         <cells>
                                             <ObjectIdentifier title="{ui>customer}" />
+                                            <Text text="{ui>lotNumber}" />
                                             <Text text="{ui>stockLotRefNo}" />
                                             <Text text="{ui>oldSalesOrder}" />
                                             <Text text="{ui>oldSalesItem}" />
