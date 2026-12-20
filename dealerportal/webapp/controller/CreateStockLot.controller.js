@@ -20,13 +20,16 @@ sap.ui.define([
             }), "form");
 
             // UI-only model: plants and dealers come from the API, stock types are static
-            this.getView().setModel(new sap.ui.model.json.JSONModel({
+            var oUiModel = new sap.ui.model.json.JSONModel({
                 startDate: null,
                 plants: [],
                 stockTypes: [],
                 dealers: [],
                 selectedDealers: []
-            }), "ui");
+            });
+            // JSONModel list bindings show only 100 entries by default
+            oUiModel.setSizeLimit(100000);
+            this.getView().setModel(oUiModel, "ui");
 
             this._loadPlants();
             this._loadDealers();
@@ -93,22 +96,40 @@ sap.ui.define([
         _loadDealers: function () {
             var oUiModel = this.getView().getModel("ui");
             var oDataModel = this.getOwnerComponent().getModel("customerOdataModel");
+            var aAll = [];
+            var iPageSize = 1000;
 
-            oDataModel.read("/Customers", {
-                success: function (oData) {
-                    console.log("Customers", oData.results);
-                    // keep only the two fields the API expects in invitedDealers (drops __metadata)
-                    oUiModel.setProperty("/dealers", (oData.results || []).map(function (oCust) {
-                        return {
-                            customerId: (oCust.Customer_ID || "").trim(),
-                            customerName: oCust.Customer_Name
-                        };
-                    }));
-                },
-                error: function () {
-                    MessageToast.show("Unable to load dealers");
-                }
-            });
+            // Keep reading pages until the server returns no more rows
+            // (skip by the actual rows received, so a lower server-side cap still works)
+            var fnLoadPage = function (iSkip) {
+                oDataModel.read("/Customers", {
+                    urlParameters: {
+                        "$top": iPageSize,
+                        "$skip": iSkip,
+                        "$orderby": "Customer_ID"
+                    },
+                    success: function (oData) {
+                        var aPage = oData.results || [];
+                        if (aPage.length) {
+                            aAll = aAll.concat(aPage);
+                            fnLoadPage(iSkip + aPage.length);
+                            return;
+                        }
+                        // keep only the two fields the API expects in invitedDealers (drops __metadata)
+                        oUiModel.setProperty("/dealers", aAll.map(function (oCust) {
+                            return {
+                                customerId: (oCust.Customer_ID || "").trim(),
+                                customerName: oCust.Customer_Name
+                            };
+                        }));
+                    },
+                    error: function () {
+                        MessageToast.show("Unable to load dealers");
+                    }
+                });
+            };
+
+            fnLoadPage(0);
         },
 
         _loadStockTypes: function () {
