@@ -340,10 +340,18 @@ sap.ui.define([
                     const aLots = Array.isArray(oData) ? oData : (oData.value || []);
 
                     // One row per bid; a lot without bids still gets one row
+                    // customer ID -> customer name lookup from the loaded customers list
+                    const oCustMap = {};
+                    (oUi.getProperty("/customers") || []).forEach((c) => {
+                        oCustMap[c.key] = c.text;
+                    });
+
                     const aRows = [];
                     aLots.forEach((oLot) => {
+                        const sCustId = String(oLot.customerId || oLot.customer_ID || oLot.customer || "").trim();
                         const oBase = {
-                            customer: oLot.ID || "",
+                            customer: sCustId,
+                            customerName: oCustMap[sCustId] || "",
                             lotNumber: oLot.lotNumber || "",
                             stockLotRefNo: oLot.auction_referenceNo || "",
                             oldSalesOrder: oLot.orderId || "",
@@ -411,7 +419,7 @@ sap.ui.define([
                 return;
             }
             const aFields = [
-                "customer", "lotNumber", "stockLotRefNo", "oldSalesOrder", "oldSalesItem", "oldCustomer",
+                "customer", "customerName", "lotNumber", "stockLotRefNo", "oldSalesOrder", "oldSalesItem", "oldCustomer",
                 "oldCustomerName", "matClassification", "statusOfSlotItem", "plant",
                 "salesOffice", "paperMachine", "type", "description", "storageLocation", "materialNumber"
             ];
@@ -425,6 +433,7 @@ sap.ui.define([
             const aData = this.getView().getModel("ui").getProperty("/results");
             const aCols = [
                 { label: "Customer", property: "customer" },
+                { label: "Customer Name", property: "customerName" },
                 { label: "Lot Number", property: "lotNumber" },
                 { label: "Stock lot Ref No", property: "stockLotRefNo" },
                 { label: "Old Sales Order", property: "oldSalesOrder" },
