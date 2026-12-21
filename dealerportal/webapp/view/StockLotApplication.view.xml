@@ -42,7 +42,7 @@
                             suggest=".onConsigneeSuggest"
                             suggestionItems="{stockLot>/consignees}">
                             <suggestionItems>
-                                <core:ListItem text="{stockLot>key}" additionalText="{stockLot>name}"/>
+                                <core:ListItem text="{stockLot>name}" additionalText="{stockLot>key}"/>
                             </suggestionItems>
                         </Input>
                     </VBox>

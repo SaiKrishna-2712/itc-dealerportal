@@ -49,8 +49,6 @@
                                         name="file"
                                         fileType="xlsx,xls"
                                         uploadOnChange="false"
-                                        sendXHR="true"
-                                        useMultipart="true"
                                         placeholder="Choose Excel file"
                                         buttonText="Upload File"
                                         icon="sap-icon://upload"
@@ -89,15 +87,16 @@
 
                                 <VBox>
                                     <Label text="Eligible Dealers" required="true" />
-                                    <MultiComboBox
+                                    <MultiInput
                                         id="dealersMCB"
+                                        class="dpDealerInput"
                                         width="100%"
-                                        placeholder="Type to search dealers"
-                                        selectedKeys="{ui>/selectedDealers}"
-                                        items="{ui>/dealerOptions}"
-                                    >
-                                        <core:Item key="{ui>customerId}" text="{ui>customerName} ({ui>customerId})" />
-                                    </MultiComboBox>
+                                        placeholder="Select eligible dealers"
+                                        showValueHelp="true"
+                                        valueHelpOnly="true"
+                                        valueHelpRequest="onDealerValueHelp"
+                                        tokenUpdate="onDealerTokenUpdate"
+                                    />
                                 </VBox>
 
                                 <VBox>
@@ -108,6 +107,7 @@
                                         dateValue="{ui>/startDate}"
                                         displayFormat="d/M/yyyy, h:mm a"
                                         placeholder="Select start date &amp; time"
+                                        change="onDateChange"
                                     />
                                 </VBox>
 
@@ -119,15 +119,13 @@
                                         displayFormat="d/M/yyyy, h:mm a"
                                         minDate="{ui>/startDate}"
                                         placeholder="Select end date &amp; time"
+                                        change="onDateChange"
                                     />
                                 </VBox>
                             </grid:CSSGrid>
 
                             <!-- Stock type -->
-                            <VBox
-                                width="25%"
-                                class="sapUiSmallMarginBottom"
-                            >
+                            <VBox width="25%" class="sapUiSmallMarginBottom">
                                 <Label text="Stock type" required="true" />
                                 <ComboBox
                                     id="stockTypeSelect"

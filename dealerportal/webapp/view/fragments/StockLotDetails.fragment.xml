@@ -1,144 +1,111 @@
 <core:FragmentDefinition
     xmlns="sap.m"
     xmlns:core="sap.ui.core"
-    xmlns:l="sap.ui.layout"
 >
     <Dialog
         contentWidth="80%"
         stretch="{= ${device>/system/phone} }"
-        resizable="true"
+        resizable="false"
         draggable="true"
         verticalScrolling="true"
+        horizontalScrolling="false"
         busy="{detail>/busy}"
         class="sapUiSizeCompact dpLotDialog"
     >
         <customHeader>
             <Bar>
                 <contentLeft>
-                    <Title
-                        text="Stocks"
-                        titleStyle="H5"
-                    />
+                    <Title text="Stocks" titleStyle="H5" />
                 </contentLeft>
                 <contentRight>
-                    <Button
-                        icon="sap-icon://decline"
-                        type="Transparent"
-                        tooltip="Close"
-                        press="onCloseDetails"
-                    />
+                    <Button icon="sap-icon://decline" type="Transparent" tooltip="Close" press="onCloseDetails" />
                 </contentRight>
             </Bar>
         </customHeader>
 
         <content>
-            <!-- Header summary: 6 across on large screens, 3 on tablet, 2 on phone -->
-            <l:Grid
-                class="dpLotHeaderBox sapUiSmallMargin"
-                defaultSpan="XL2 L2 M4 S6"
-                hSpacing="1"
-                vSpacing="1"
-            >
-                <VBox>
+            <FlexBox class="dpLotHeaderBox sapUiSmallMargin" wrap="Wrap" renderType="Bare" alignItems="Start">
+                <VBox class="sapUiTinyMargin">
+                    <layoutData><FlexItemData growFactor="1" baseSize="10rem" /></layoutData>
                     <Label text="Lot / Reference Number" wrapping="true" />
-                    <Text
-                        class="dpLotVal"
-                        text="{detail>/header/referenceNo}"
-                    />
+                    <Text class="dpLotVal" text="{detail>/header/referenceNo}" />
                 </VBox>
-                <VBox>
+                <VBox class="sapUiTinyMargin">
+                    <layoutData><FlexItemData growFactor="1" baseSize="10rem" /></layoutData>
                     <Label text="Stock Type" wrapping="true" />
-                    <Text
-                        class="dpLotVal"
-                        text="{detail>/header/stockType}"
-                    />
+                    <Text class="dpLotVal" text="{detail>/header/stockType}" />
                 </VBox>
-                <VBox>
+                <VBox class="sapUiTinyMargin">
+                    <layoutData><FlexItemData growFactor="1" baseSize="10rem" /></layoutData>
                     <Label text="Bidding Period" wrapping="true" />
-                    <Text
-                        class="dpLotVal"
-                        text="{detail>/header/biddingPeriod}"
-                    />
+                    <Text class="dpLotVal" text="{detail>/header/biddingPeriod}" />
                 </VBox>
-                <VBox>
+                <VBox class="sapUiTinyMargin">
+                    <layoutData><FlexItemData growFactor="1" baseSize="10rem" /></layoutData>
                     <Label text="Invited Dealers" wrapping="true" />
-                    <Text
-                        class="dpLotVal"
-                        text="{detail>/header/totalInvitedDealers}"
-                    />
+                    <Text class="dpLotVal" text="{detail>/header/totalInvitedDealers}" />
                 </VBox>
-                <VBox>
+                <VBox class="sapUiTinyMargin">
+                    <layoutData><FlexItemData growFactor="1" baseSize="10rem" /></layoutData>
                     <Label text="Bids Received" wrapping="true" />
-                    <Text
-                        class="dpLotVal"
-                        text="{detail>/header/totalBidsReceived}"
-                    />
+                    <Text class="dpLotVal" text="{detail>/header/totalBidsReceived}" />
                 </VBox>
-                <VBox>
+                <VBox class="sapUiTinyMargin">
+                    <layoutData><FlexItemData growFactor="1" baseSize="10rem" /></layoutData>
                     <Label text="Status" wrapping="true" />
-                    <ObjectStatus
-                        text="{detail>/header/status}"
-                        state="{detail>/header/state}"
-                        inverted="true"
-                    />
+                    <ObjectStatus text="{detail>/header/status}" state="{detail>/header/state}" inverted="true" />
                 </VBox>
-            </l:Grid>
+            </FlexBox>
 
-            <!-- Every column title has its own fixed width, so words are never squeezed together.
-                 On small screens the table scrolls sideways inside the dialog. -->
-            <ScrollContainer
-                horizontal="true"
-                vertical="false"
-                width="100%"
+            <ScrollContainer horizontal="true" vertical="false" width="100%">
+            <Table
+                class="dpLotTable"
+                width="131rem"
+                fixedLayout="Strict"
+                items="{detail>/items}"
+                noDataText="No stock lines found"
             >
-                <Table
-                    class="sapUiSmallMarginBegin sapUiSmallMarginEnd dpLotTable"
-                    width="131rem"
-                    fixedLayout="Strict"
-                    items="{detail>/items}"
-                    noDataText="No stock lines found"
-                >
-                    <columns>
-                        <Column width="11rem"><Text text="Stock Lot Ref" wrapping="false" /></Column>
-                        <Column width="10rem"><Text text="Paper Machine" wrapping="false" /></Column>
-                        <Column width="10rem"><Text text="Material Code" wrapping="false" /></Column>
-                        <Column width="16rem"><Text text="Material Description" wrapping="false" /></Column>
-                        <Column width="10rem"><Text text="Packing Type" wrapping="false" /></Column>
-                        <Column width="6rem"><Text text="GSM" wrapping="false" /></Column>
-                        <Column width="8rem"><Text text="Width (CM)" wrapping="false" /></Column>
-                        <Column width="8rem"><Text text="Length (CM)" wrapping="false" /></Column>
-                        <Column width="9rem"><Text text="Roll OD (cm)" wrapping="false" /></Column>
-                        <Column width="6rem"><Text text="Core" wrapping="false" /></Column>
-                        <Column width="5rem"><Text text="Age" wrapping="false" /></Column>
-                        <Column width="6rem"><Text text="Net Wt" wrapping="false" /></Column>
-                        <Column width="6rem"><Text text="Plant" wrapping="false" /></Column>
-                        <Column width="6rem"><Text text="SLoc" wrapping="false" /></Column>
-                        <Column width="9rem"><Text text="Order ID" wrapping="false" /></Column>
-                        <Column width="5rem"><Text text="Item" wrapping="false" /></Column>
-                    </columns>
-                    <items>
-                        <ColumnListItem>
-                            <cells>
-                                <Text text="{detail>lotNumber}" />
-                                <Text text="{detail>machine}" />
-                                <Text text="{detail>materialNo}" />
-                                <Text text="{detail>prod_code}" />
-                                <Text text="{detail>packing}" />
-                                <Text text="{detail>gsm}" />
-                                <Text text="{detail>width}" />
-                                <Text text="{detail>length}" />
-                                <Text text="{detail>roll_od}" />
-                                <Text text="{detail>coreType}" />
-                                <Text text="{detail>age}" />
-                                <Text text="{detail>net_wt}" />
-                                <Text text="{detail>plant}" />
-                                <Text text="{detail>sloc}" />
-                                <Text text="{detail>orderId}" />
-                                <Text text="{detail>item}" />
-                            </cells>
-                        </ColumnListItem>
-                    </items>
-                </Table>
+                <columns>
+                    <Column width="11rem" importance="High"><Text text="Stock Lot Ref" /></Column>
+                    <Column width="10rem"><Text text="Paper Machine" /></Column>
+                    <Column width="10rem" importance="High"><Text text="Material Code" /></Column>
+                    <Column width="16rem" importance="High"><Text text="Material Description" /></Column>
+                    <Column width="10rem"><Text text="Packing Type" /></Column>
+                    <Column width="6rem"><Text text="GSM" /></Column>
+                    <Column width="8rem"><Text text="Width (CM)" /></Column>
+                    <Column width="8rem"><Text text="Length (CM)" /></Column>
+                    <Column width="9rem"><Text text="Roll OD (cm)" /></Column>
+                    <Column width="6rem"><Text text="Core" /></Column>
+                    <Column width="5rem"><Text text="Age" /></Column>
+                    <Column width="6rem"><Text text="Net Wt" /></Column>
+                    <Column width="6rem"><Text text="Plant" /></Column>
+                    <Column width="6rem"><Text text="SLoc" /></Column>
+                    <Column width="9rem"><Text text="Order ID" /></Column>
+                    <Column width="5rem"><Text text="Item" /></Column>
+                </columns>
+                <items>
+                    <ColumnListItem vAlign="Top">
+                        <cells>
+                            <Text text="{detail>lotNumber}" />
+                            <Text text="{detail>machine}" />
+                            <Text text="{detail>materialNo}" />
+                            <Text text="{detail>prod_code}" />
+                            <Text text="{detail>packing}" />
+                            <Text text="{detail>gsm}" />
+                            <Text text="{detail>width}" />
+                            <Text text="{detail>length}" />
+                            <Text text="{detail>roll_od}" />
+                            <Text text="{detail>coreType}" />
+                            <Text text="{detail>age}" />
+                            <Text text="{detail>net_wt}" />
+                            <Text text="{detail>plant}" />
+                            <Text text="{detail>sloc}" />
+                            <Text text="{detail>orderId}" />
+                            <Text text="{detail>item}" />
+                        </cells>
+                    </ColumnListItem>
+                </items>
+            </Table>
             </ScrollContainer>
         </content>
     </Dialog>
