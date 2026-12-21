@@ -4,9 +4,41 @@ sap.ui.define([
     "sap/m/MessageToast",
     "sap/m/MessageBox",
     "sap/ui/model/Filter",
-    "sap/ui/model/FilterOperator"
-], function (Controller, JSONModel, MessageToast, MessageBox, Filter, FilterOperator) {
+    "sap/ui/model/FilterOperator",
+    "sap/ui/model/odata/v2/ODataModel",
+    "sap/ui/thirdparty/jquery"
+], function (Controller, JSONModel, MessageToast, MessageBox, Filter, FilterOperator, ODataModel, jQuery) {
     "use strict";
+
+    // first non-empty value among the given keys
+    var pick = function (o, aKeys) {
+        for (var i = 0; i < aKeys.length; i++) {
+            var v = o[aKeys[i]];
+            if (v !== undefined && v !== null && v !== "") {
+                return v;
+            }
+        }
+        return "";
+    };
+    var pickText = function (o, aKeys) {
+        return String(pick(o, aKeys)).trim();
+    };
+    // V2 returns decimals as strings ("80.000")
+    var pickNum = function (o, aKeys) {
+        var v = pick(o, aKeys);
+        return v === "" ? "" : parseFloat(v);
+    };
+    var quote = function (s) {
+        return "'" + String(s).replace(/'/g, "''") + "'";
+    };
+    var errorMessage = function (oError, sFallback) {
+        try {
+            var vMsg = JSON.parse(oError.responseText).error.message;
+            return vMsg.value || vMsg || sFallback;
+        } catch (e) {
+            return sFallback;
+        }
+    };
 
     return Controller.extend("com.itc.dealerportal.controller.StockLotApplication", {
 
@@ -30,7 +62,12 @@ sap.ui.define([
                 .attachPatternMatched(this._onRouteMatched, this);
         },
 
-        // Runs every time this page is navigated to: start with a clean page
+        onExit: function () {
+            if (this._oDealerModel) {
+                this._oDealerModel.destroy();
+            }
+        },
+
         _onRouteMatched: function () {
             this._resetAll();
             this._loadReferences();
@@ -38,25 +75,53 @@ sap.ui.define([
             this._loadAddresses();
         },
 
+        // ---- OData V2 helpers ----
+        _getStockModel: function () {
+            return this.getOwnerComponent().getModel("stockLotOdataModel");
+        },
+
+        // zdealerportal is a separate service, so it needs its own V2 model
+        _getDealerModel: function () {
+            if (!this._oDealerModel) {
+                var sUrl = this._getStockModel().sServiceUrl
+                    .replace(/\/odata\/v[24]\/.*$/, "/odata/v2/zdealerportal/");
+                this._oDealerModel = new ODataModel(sUrl);
+            }
+            return this._oDealerModel;
+        },
+
+        // Reads every page of an entity set (follows __next)
+        _readAll: function (oModel, sPath, mParams) {
+            return new Promise(function (resolve, reject) {
+                var aAll = [];
+                var fnRead = function (mUrlParams) {
+                    oModel.read(sPath, {
+                        urlParameters: mUrlParams,
+                        success: function (oData) {
+                            aAll = aAll.concat(oData.results || []);
+                            var aNext = oData.__next &&
+                                /[?&](\$skiptoken|\$skip)=([^&]+)/.exec(decodeURIComponent(oData.__next));
+                            if (aNext) {
+                                var mNext = Object.assign({}, mParams);
+                                mNext[aNext[1]] = aNext[2];
+                                fnRead(mNext);
+                            } else {
+                                resolve(aAll);
+                            }
+                        },
+                        error: reject
+                    });
+                };
+                fnRead(mParams || {});
+            });
+        },
+
+        // ---- Dropdown data ----
         _loadConsignees: function () {
             var oModel = this.getView().getModel("stockLot");
-            var sBase = this.getOwnerComponent().getModel("stockLotOdataModel").sServiceUrl
-                .replace(/\/odata\/v[24]\/.*$/, "/odata/v4/zdealerportal");
-            var aAll = [];
 
-            // follows @odata.nextLink (server returns 1000 records per page)
-            var fnPage = function (sUrl) {
-                return this._get(sUrl).then(function (oData) {
-                    aAll = aAll.concat(oData.value || []);
-                    var sNext = oData["@odata.nextLink"];
-                    if (sNext) {
-                        return fnPage(/^https?:/.test(sNext) ? sNext : sBase + "/" + sNext);
-                    }
-                });
-            }.bind(this);
-
-            fnPage(sBase + "/ConsigneeSet?$filter=" + encodeURIComponent("App eq 'S_create'"))
-                .then(function () {
+            this._readAll(this._getDealerModel(), "/ConsigneeSet", { "$filter": "App eq 'S_create'" })
+                .then(function (aAll) {
                     var oSeen = {};
                     var aCons = [];
                     aAll.forEach(function (o) {
@@ -76,45 +141,22 @@ sap.ui.define([
 
         _loadAddresses: function () {
             var oModel = this.getView().getModel("stockLot");
-            var sBase = this.getOwnerComponent().getModel("stockLotOdataModel").sServiceUrl
-                .replace(/\/odata\/v[24]\/.*$/, "/odata/v4/zdealerportal");
-            var aAll = [];
 
-            var pick = function (o, aKeys) {
-                for (var i = 0; i < aKeys.length; i++) {
-                    if (o[aKeys[i]] !== undefined && o[aKeys[i]] !== null && o[aKeys[i]] !== "") {
-                        return String(o[aKeys[i]]).trim();
-                    }
-                }
-                return "";
-            };
-
-            // follows @odata.nextLink (server returns 1000 records per page)
-            var fnPage = function (sUrl) {
-                return this._get(sUrl).then(function (oData) {
-                    aAll = aAll.concat(oData.value || []);
-                    var sNext = oData["@odata.nextLink"];
-                    if (sNext) {
-                        return fnPage(/^https?:/.test(sNext) ? sNext : sBase + "/" + sNext);
-                    }
-                });
-            }.bind(this);
-
-            fnPage(sBase + "/Delivery_AddSet?$filter=" + encodeURIComponent("Account_group eq 'ZDLY'"))
-                .then(function () {
+            this._readAll(this._getDealerModel(), "/Delivery_AddSet", { "$filter": "Account_group eq 'ZDLY'" })
+                .then(function (aAll) {
                     var oSeen = {};
                     var aAddr = [];
                     aAll.forEach(function (o) {
-                        var sKey = pick(o, ["Customer_Id", "Customer", "Kunnr", "ID"]);
+                        var sKey = pickText(o, ["Customer_Id", "Customer", "Kunnr", "ID"]);
                         if (!sKey || oSeen[sKey]) {
                             return;
                         }
                         oSeen[sKey] = true;
-                        var sName = pick(o, ["Name", "Name1"]);
+                        var sName = pickText(o, ["Name", "Name1"]);
                         var sAddress = [
-                            pick(o, ["Street", "Address"]),
-                            pick(o, ["City"]),
-                            pick(o, ["Postal_Code", "Postal_code", "Pincode"])
+                            pickText(o, ["Street", "Address"]),
+                            pickText(o, ["City"]),
+                            pickText(o, ["Postal_Code", "Postal_code", "Pincode"])
                         ].filter(Boolean).join(", ");
                         aAddr.push({
                             key: sKey,
@@ -128,22 +170,83 @@ sap.ui.define([
                 });
         },
 
-        _getV4Base: function () {
-            return this.getOwnerComponent().getModel("stockLotOdataModel").sServiceUrl
-                .replace("/odata/v2", "/odata/v4").replace(/\/$/, "");
+        // Only fills the dropdown: stocks load when the user clicks Search
+        _loadReferences: function () {
+            var oModel = this.getView().getModel("stockLot");
+
+            this._getStockModel().read("/getOpenAuctionReferencesForDealer", {
+                success: function (oData) {
+                    var vRes = oData.getOpenAuctionReferencesForDealer || oData;
+                    var aList = Array.isArray(vRes) ? vRes : (vRes.results || []);
+                    var oSeen = {};
+                    var aRefs = aList
+                        .map(function (o) {
+                            return (o && typeof o === "object")
+                                ? (o.referenceNo || o.ReferenceNo || o.reference_no)
+                                : o;
+                        })
+                        .filter(function (s) {
+                            if (!s || oSeen[s]) { return false; }
+                            oSeen[s] = true;
+                            return true;
+                        })
+                        .map(function (s) { return { key: s, text: s }; });
+                    oModel.setProperty("/references", aRefs);
+                },
+                error: function () {
+                    oModel.setProperty("/references", []);
+                    MessageToast.show("Unable to load reference numbers");
+                }
+            });
         },
 
-        _get: function (sUrl) {
-            return fetch(sUrl, { headers: { Accept: "application/json" }, credentials: "include", cache: "no-store" })
-                .then(function (oResp) {
-                    if (!oResp.ok) {
-                        throw new Error(oResp.status);
-                    }
-                    return oResp.json();
+        // ---- Stocks ----
+        _applySearch: function () {
+            var oModel = this.getView().getModel("stockLot");
+            var sRef = oModel.getProperty("/header/referenceNo");
+            if (!sRef) {
+                oModel.setProperty("/stocks", []);
+                return;
+            }
+
+            this._readAll(this._getStockModel(), "/StockLots", { "$filter": "auction/referenceNo eq " + quote(sRef) })
+                .then(function (aLots) {
+                    var aRows = aLots.map(function (o) {
+                        return {
+                            id: pick(o, ["ID"]),
+                            ref: sRef,
+                            stockLogRef: pick(o, ["stockLogRef", "stock_log_ref", "lotNumber", "referenceNo"]),
+                            paperMachine: pick(o, ["paperMachine", "paper_machine", "machine"]),
+                            materialCode: pick(o, ["materialNo", "materialCode", "prod_code"]),
+                            materialDesc: pick(o, ["description", "materialDesc", "materialDescription"]),
+                            packingType: pick(o, ["packingType", "packing_type", "category"]),
+                            gsm: pickNum(o, ["gsm"]),
+                            width: pickNum(o, ["width"]),
+                            length: pickNum(o, ["length"]),
+                            rollOD: pick(o, ["roll_od", "rollOD"]),
+                            core: pick(o, ["core"]),
+                            age: pick(o, ["age"]),
+                            netWt: pickNum(o, ["net_wt", "netWt"]),
+                            paymentTerms: pick(o, ["payment_terms", "paymentTerms"]),
+                            availableBid: pickNum(o, ["aval_qty", "availableBid"]),
+                            bidPrice: "",
+                            bidQty: "",
+                            consignee: "",
+                            deliveryAddress: "",
+                            priceState: "None",
+                            qtyState: "None"
+                        };
+                    });
+                    oModel.setProperty("/stocks", aRows);
+                    oModel.setProperty("/searched", true);
+                })
+                .catch(function () {
+                    oModel.setProperty("/stocks", []);
+                    MessageToast.show("Unable to load stocks");
                 });
         },
 
-        // Clears the model data, table selection and any text / error state left in the input controls
+        // ---- Reset / search ----
         _resetAll: function () {
             var oModel = this.getView().getModel("stockLot");
             oModel.setProperty("/header", { referenceNo: "", consignee: "", dealerQuotation: "", deliveryAddress: "" });
@@ -156,7 +259,7 @@ sap.ui.define([
             this._clearInputControls();
         },
 
-        // Text typed without picking a value is not in the model, so clear the controls themselves too.
+        // Text typed without picking a value is not in the model, so clear the controls too.
         // Inputs inside the stocks table are skipped: their rows are rebuilt from the model.
         _clearInputControls: function () {
             var oTable = this.byId("stocksTable");
@@ -180,94 +283,11 @@ sap.ui.define([
             });
         },
 
-        // Only fills the dropdown: nothing is selected and no stocks are loaded until the user clicks Search
-        _loadReferences: function () {
-            var oModel = this.getView().getModel("stockLot");
-            this._get(this._getV4Base() + "/getOpenAuctionReferencesForDealer")
-                .then(function (oData) {
-                    var oSeen = {};
-                    var aRefs = (oData.value || [])
-                        .map(function (o) {
-                            return (o && typeof o === "object")
-                                ? (o.referenceNo || o.ReferenceNo || o.reference_no)
-                                : o;
-                        })
-                        .filter(function (s) {
-                            if (!s || oSeen[s]) { return false; }
-                            oSeen[s] = true;
-                            return true;
-                        })
-                        .map(function (s) { return { key: s, text: s }; });
-                    oModel.setProperty("/references", aRefs);
-                })
-                .catch(function () {
-                    oModel.setProperty("/references", []);
-                    MessageToast.show("Unable to load reference numbers");
-                });
-        },
-
-        _applySearch: function () {
-            var oModel = this.getView().getModel("stockLot");
-            var sRef = oModel.getProperty("/header/referenceNo");
-            if (!sRef) {
-                oModel.setProperty("/stocks", []);
-                return;
-            }
-            var pick = function (o, aKeys) {
-                for (var i = 0; i < aKeys.length; i++) {
-                    if (o[aKeys[i]] !== undefined && o[aKeys[i]] !== null) {
-                        return o[aKeys[i]];
-                    }
-                }
-                return "";
-            };
-            var sFilter = "auction/referenceNo eq '" + String(sRef).replace(/'/g, "''") + "'";
-            var sUrl = this._getV4Base() + "/StockLots?$filter=" + encodeURIComponent(sFilter);
-
-            this._get(sUrl)
-                .then(function (oData) {
-                    var aRows = (oData.value || []).map(function (o) {
-                        return {
-                            id: pick(o, ["ID"]),
-                            ref: sRef,
-                            stockLogRef: pick(o, ["stockLogRef", "stock_log_ref", "lotNumber", "referenceNo"]),
-                            paperMachine: pick(o, ["paperMachine", "paper_machine", "machine"]),
-                            materialCode: pick(o, ["materialNo", "materialCode", "prod_code"]),
-                            materialDesc: pick(o, ["description", "materialDesc", "materialDescription"]),
-                            packingType: pick(o, ["packingType", "packing_type", "category"]),
-                            gsm: pick(o, ["gsm"]),
-                            width: pick(o, ["width"]),
-                            length: pick(o, ["length"]),
-                            rollOD: pick(o, ["roll_od", "rollOD"]),
-                            core: pick(o, ["core"]),
-                            age: pick(o, ["age"]),
-                            netWt: pick(o, ["net_wt", "netWt"]),
-                            paymentTerms: pick(o, ["payment_terms", "paymentTerms"]),
-                            availableBid: pick(o, ["aval_qty", "availableBid"]),
-                            bidPrice: "",
-                            bidQty: "",
-                            consignee: "",
-                            deliveryAddress: "",
-                            priceState: "None",
-                            qtyState: "None"
-                        };
-                    });
-                    oModel.setProperty("/stocks", aRows);
-                    oModel.setProperty("/searched", true);
-                })
-                .catch(function () {
-                    oModel.setProperty("/stocks", []);
-                    MessageToast.show("Unable to load stocks");
-                });
-        },
-
-        // Search: the reference number must be picked from the dropdown first
         onSearch: function () {
             var oModel = this.getView().getModel("stockLot");
             var oRef = this.byId("refSelect");
-            var sRef = oModel.getProperty("/header/referenceNo");
 
-            if (!sRef) {
+            if (!oModel.getProperty("/header/referenceNo")) {
                 oRef.setValueState("Error");
                 oRef.setValueStateText("Please select a reference number");
                 oModel.setProperty("/stocks", []);
@@ -280,7 +300,6 @@ sap.ui.define([
             this._applySearch();
         },
 
-        // Clears the error as soon as the user picks a reference number
         onRefChange: function (oEvent) {
             var oRef = oEvent.getSource();
             if (oRef.getSelectedKey()) {
@@ -326,13 +345,10 @@ sap.ui.define([
             setTimeout(function () { oInput.showItems(function () { return true; }); }, 0);
         },
 
-        // Copies the header Consignee / Delivery Address into every selected row
+        // Copies the header Consignee / Quotation / Address into every selected row
         onCopyValues: function () {
             var oModel = this.getView().getModel("stockLot");
-            var oTable = this.byId("stocksTable");
-            var aCtx = oTable.getSelectedItems().map(function (oItem) {
-                return oItem.getBindingContext("stockLot");
-            }).filter(Boolean);
+            var aCtx = this._getSelectedContexts();
             if (!aCtx.length) {
                 MessageToast.show("Select at least one row");
                 return;
@@ -341,33 +357,49 @@ sap.ui.define([
             var sAddrKey = String(oModel.getProperty("/header/deliveryAddress") || "").trim();
             var sConsLc = sCons.toLowerCase();
 
-            // Consignee: match on ID, "ID - Name" text or name; otherwise use what the user typed
             var oCons = sCons && (oModel.getProperty("/consignees") || []).find(function (c) {
                 return c.key.toLowerCase() === sConsLc
                     || c.text.toLowerCase() === sConsLc
                     || (c.name && c.name.toLowerCase() === sConsLc);
             });
-            var sConsText = oCons ? oCons.text : sCons;
+            var sConsText = oCons ? (oCons.name || oCons.key) : sCons;
 
             var oAddr = sAddrKey && (oModel.getProperty("/addresses") || []).find(function (a) {
                 return a.key === sAddrKey;
             });
 
-            if (!sConsText && !oAddr) {
-                MessageToast.show("Enter a Consignee or select a Delivery Address first");
+            var sQuote = String(oModel.getProperty("/header/dealerQuotation") || "").trim();
+            var fQuote = Number(sQuote);
+
+            if (sQuote && !(fQuote > 0 && isFinite(fQuote))) {
+                MessageToast.show("Dealer Quotation must be a number greater than 0");
+                return;
+            }
+            if (!sConsText && !oAddr && !sQuote) {
+                MessageToast.show("Enter a Consignee, Dealer Quotation or Delivery Address first");
                 return;
             }
             aCtx.forEach(function (oCtx) {
                 if (sConsText) { oModel.setProperty("consignee", sConsText, oCtx); }
                 if (oAddr) { oModel.setProperty("deliveryAddress", oAddr.text, oCtx); }
+                if (sQuote) {
+                    var bTooHigh = fQuote > parseFloat(oCtx.getProperty("availableBid"));
+                    oModel.setProperty("bidQty", sQuote, oCtx);
+                    oModel.setProperty("qtyState", bTooHigh ? "Error" : "None", oCtx);
+                }
             });
         },
 
-        // Upload: user picks an Excel file, sent as multipart (referenceNo + file)
+        _getSelectedContexts: function () {
+            return this.byId("stocksTable").getSelectedItems().map(function (oItem) {
+                return oItem.getBindingContext("stockLot");
+            }).filter(Boolean);
+        },
+
+        // ---- Upload: multipart file to a custom REST endpoint (not OData) ----
         onUpload: function () {
             var that = this;
-            var oModel = this.getView().getModel("stockLot");
-            var sRef = oModel.getProperty("/header/referenceNo");
+            var sRef = this.getView().getModel("stockLot").getProperty("/header/referenceNo");
             if (!sRef) {
                 MessageToast.show("Select a reference number first");
                 return;
@@ -385,87 +417,83 @@ sap.ui.define([
                 oForm.append("referenceNo", sRef);
                 oForm.append("file", oFile, oFile.name);
 
-                var sUrl = that._getV4Base().replace("/odata/v4/stock-lot", "/api/stock-lot") + "/importstocklotbid";
+                var sUrl = that._getStockModel().sServiceUrl
+                    .replace(/\/odata\/v[24]\/stock-lot\/?$/, "/api/stock-lot") + "/importstocklotbid";
 
-                // No Content-Type header: the browser sets the multipart boundary itself
-                fetch(sUrl, { method: "POST", body: oForm, credentials: "include" })
-                    .then(function (oResp) {
-                        if (!oResp.ok) {
-                            return oResp.text().then(function (sText) {
-                                var sMsg = "Upload failed (" + oResp.status + ")";
-                                try {
-                                    var oErr = JSON.parse(sText);
-                                    sMsg = (oErr.error && oErr.error.message) || oErr.message || sMsg;
-                                } catch (e) { /* non-JSON body */ }
-                                throw new Error(sMsg);
-                            });
-                        }
-                        MessageToast.show("Bids uploaded successfully");
-                        that._applySearch();
-                    })
-                    .catch(function (oErr) {
-                        MessageBox.error(oErr.message || "Unable to upload stock lot bids");
-                    });
+                jQuery.ajax({
+                    url: sUrl,
+                    method: "POST",
+                    data: oForm,
+                    processData: false,
+                    contentType: false
+                }).done(function () {
+                    MessageToast.show("Bids uploaded successfully");
+                    that._applySearch();
+                }).fail(function (oXhr) {
+                    var oErr = oXhr.responseJSON || {};
+                    MessageBox.error((oErr.error && oErr.error.message) || oErr.message
+                        || "Upload failed (" + oXhr.status + ")");
+                });
             };
             oPicker.click();
         },
 
-        // Export: downloads the Excel returned by exportstocklotbid for the selected reference
+        // ---- Export: file download (ODataModel cannot return a binary file) ----
         onExport: function () {
-            var oModel = this.getView().getModel("stockLot");
-            var sRef = oModel.getProperty("/header/referenceNo");
+            var sRef = this.getView().getModel("stockLot").getProperty("/header/referenceNo");
             if (!sRef) {
                 MessageToast.show("Select a reference number first");
                 return;
             }
-            var sUrl = this._getV4Base() + "/exportstocklotbid(referenceNo='" +
-                encodeURIComponent(String(sRef).replace(/'/g, "''")) + "')";
+            var sUrl = this._getStockModel().sServiceUrl.replace(/\/$/, "") +
+                "/exportstocklotbid?referenceNo=" + encodeURIComponent(quote(sRef));
 
-            fetch(sUrl, { credentials: "include", cache: "no-store" })
-                .then(function (oResp) {
-                    if (!oResp.ok) {
-                        throw new Error(oResp.status);
-                    }
-                    var sType = oResp.headers.get("Content-Type") || "";
-                    var sDisp = oResp.headers.get("Content-Disposition") || "";
-                    var oMatch = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(sDisp);
-                    var sName = oMatch ? decodeURIComponent(oMatch[1]) : "StockLotBid_" + sRef + ".xlsx";
+            jQuery.ajax({
+                url: sUrl,
+                method: "GET",
+                cache: false,
+                xhrFields: { responseType: "blob" }
+            }).done(function (oBlob, sStatus, oXhr) {
+                var sType = oXhr.getResponseHeader("Content-Type") || "";
+                var sDisp = oXhr.getResponseHeader("Content-Disposition") || "";
+                var oMatch = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(sDisp);
+                var sName = oMatch ? decodeURIComponent(oMatch[1]) : "StockLotBid_" + sRef + ".xlsx";
 
-                    // Function returned JSON (e.g. base64 content in "value") instead of a raw file
-                    if (sType.indexOf("application/json") !== -1) {
-                        return oResp.json().then(function (oData) {
-                            var sB64 = typeof oData.value === "string" ? oData.value : "";
-                            if (!sB64) {
-                                throw new Error("Empty export");
-                            }
-                            var sBin = atob(sB64);
-                            var aBytes = new Uint8Array(sBin.length);
-                            for (var i = 0; i < sBin.length; i++) {
-                                aBytes[i] = sBin.charCodeAt(i);
-                            }
-                            return { blob: new Blob([aBytes]), name: sName };
-                        });
-                    }
-                    return oResp.blob().then(function (oBlob) {
-                        return { blob: oBlob, name: sName };
-                    });
-                })
-                .then(function (oFile) {
-                    var sObjUrl = URL.createObjectURL(oFile.blob);
+                var fnSave = function (oFile) {
+                    var sObjUrl = URL.createObjectURL(oFile);
                     var oLink = document.createElement("a");
                     oLink.href = sObjUrl;
-                    oLink.download = oFile.name;
+                    oLink.download = sName;
                     document.body.appendChild(oLink);
                     oLink.click();
                     document.body.removeChild(oLink);
                     URL.revokeObjectURL(sObjUrl);
-                })
-                .catch(function () {
+                };
+
+                if (sType.indexOf("application/json") === -1) {
+                    fnSave(oBlob);
+                    return;
+                }
+
+                // JSON response: the file is base64 inside the V2 "d" wrapper
+                oBlob.text().then(function (sText) {
+                    var oData = JSON.parse(sText);
+                    var vRes = oData.d || oData;
+                    var sB64 = vRes.exportstocklotbid || vRes.value;
+                    var sBin = atob(sB64);
+                    var aBytes = new Uint8Array(sBin.length);
+                    for (var i = 0; i < sBin.length; i++) {
+                        aBytes[i] = sBin.charCodeAt(i);
+                    }
+                    fnSave(new Blob([aBytes]));
+                }).catch(function () {
                     MessageToast.show("Unable to export stock lot bids");
                 });
+            }).fail(function () {
+                MessageToast.show("Unable to export stock lot bids");
+            });
         },
 
-        // Clears the red state of the row as soon as the user edits a bid field
         onBidEdit: function (oEvent) {
             var oCtx = oEvent.getSource().getBindingContext("stockLot");
             if (!oCtx) { return; }
@@ -479,12 +507,12 @@ sap.ui.define([
             this.byId("stocksTable").removeSelections(true);
         },
 
+        // ---- Submit ----
         onSubmit: function () {
+            var that = this;
             var oModel = this.getView().getModel("stockLot");
             var oTable = this.byId("stocksTable");
-            var aCtx = oTable.getSelectedItems().map(function (oItem) {
-                return oItem.getBindingContext("stockLot");
-            }).filter(Boolean);
+            var aCtx = this._getSelectedContexts();
             if (!aCtx.length) {
                 MessageToast.show("Select at least one row");
                 return;
@@ -492,10 +520,10 @@ sap.ui.define([
             var bValid = true;
             var aPayload = aCtx.map(function (oCtx) {
                 var o = oCtx.getObject();
-                var iQty = parseFloat(o.bidQty);
-                var iPrice = parseFloat(o.bidPrice);
-                var bQtyBad = isNaN(iQty) || iQty <= 0 || iQty > parseFloat(o.availableBid);
-                var bPriceBad = isNaN(iPrice) || iPrice <= 0;
+                var fQty = parseFloat(o.bidQty);
+                var fPrice = parseFloat(o.bidPrice);
+                var bQtyBad = isNaN(fQty) || fQty <= 0 || fQty > parseFloat(o.availableBid);
+                var bPriceBad = isNaN(fPrice) || fPrice <= 0;
                 oModel.setProperty("qtyState", bQtyBad ? "Error" : "None", oCtx);
                 oModel.setProperty("priceState", bPriceBad ? "Error" : "None", oCtx);
                 if (bQtyBad || bPriceBad) { bValid = false; }
@@ -505,15 +533,12 @@ sap.ui.define([
                 MessageBox.error("Fix highlighted fields. Bid Quantity must be > 0 and <= Available Bid Qty.");
                 return;
             }
-            var that = this;
-            var sRef = oModel.getProperty("/header/referenceNo");
-
 
             // Rows hold "ID - Name" text for display; the backend gets only the ID
             var fnKey = function (s) { return String(s || "").split(" - ")[0].trim(); };
 
             var oBody = {
-                referenceNo: sRef,
+                referenceNo: oModel.getProperty("/header/referenceNo"),
                 bids: aPayload.map(function (o) {
                     return {
                         stockLotID: o.id,
@@ -525,33 +550,19 @@ sap.ui.define([
             };
 
             oTable.setBusy(true);
-            fetch(this._getV4Base() + "/submitBid", {
-                method: "POST",
-                headers: { "Content-Type": "application/json", Accept: "application/json" },
-                credentials: "include",
-                body: JSON.stringify(oBody)
-            })
-                .then(function (oResp) {
-                    if (!oResp.ok) {
-                        return oResp.text().then(function (sText) {
-                            var sMsg = "Submit failed (" + oResp.status + ")";
-                            try {
-                                var oErr = JSON.parse(sText);
-                                sMsg = (oErr.error && oErr.error.message) || oErr.message || sMsg;
-                            } catch (e) { /* non-JSON body */ }
-                            throw new Error(sMsg);
-                        });
-                    }
+            // create() sends a JSON body; callFunction() cannot send an array of bids
+            this._getStockModel().create("/submitBid", oBody, {
+                success: function () {
+                    oTable.setBusy(false);
                     MessageToast.show("Bids submitted successfully");
                     oTable.removeSelections(true);
                     that._applySearch();
-                })
-                .catch(function (oErr) {
-                    MessageBox.error(oErr.message || "Unable to submit bids");
-                })
-                .finally(function () {
+                },
+                error: function (oError) {
                     oTable.setBusy(false);
-                });
+                    MessageBox.error(errorMessage(oError, "Unable to submit bids"));
+                }
+            });
         }
     });
 });

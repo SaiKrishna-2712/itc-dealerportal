@@ -4,43 +4,25 @@
     xmlns:core="sap.ui.core"
     xmlns:grid="sap.ui.layout.cssgrid"
     xmlns="sap.m"
-    displayBlock="true"
->
-    <Page
-        id="idStockBidEvaluationPage"
-        class="dpPayments"
-        showHeader="false"
-        enableScrolling="true"
-        showFooter="{ui>/searched}"
-        backgroundDesign="Transparent"
-    >
+    displayBlock="true">
+    <Page id="idStockBidEvaluationPage" class="dpPayments" showHeader="false" enableScrolling="true"
+        showFooter="{ui>/searched}" backgroundDesign="Transparent">
         <content>
             <VBox class="sapUiSmallMargin">
 
-                <!-- Title / back -->
                 <HBox alignItems="Center" class="sapUiSmallMarginBottom">
-                    <Button
-                        icon="sap-icon://nav-back"
-                        type="Transparent"
-                        visible="{= ${ui>/mode} === 'detail' }"
-                        press=".onNavBack"
-                    />
+                    <Button icon="sap-icon://nav-back" type="Transparent" visible="{= ${ui>/mode} === 'detail' }" press=".onNavBack" />
                     <Title text="Bid Evaluation" level="H2" />
                 </HBox>
 
-                <!-- ============ LIST MODE ============ -->
+                <!-- LIST MODE -->
                 <VBox visible="{= ${ui>/mode} === 'list' }">
-
-                    <!-- Search Criteria -->
                     <Panel class="sapUiNoContentPadding sapUiSmallMarginBottom">
                         <headerToolbar>
                             <Toolbar>
                                 <Title text="Search Criteria" level="H5" />
                                 <ToolbarSpacer />
-                                <Link
-                                    text="{= ${ui>/filtersVisible} ? 'Hide Filters' : 'Show Filters' }"
-                                    press=".onToggleFilters"
-                                />
+                                <Link text="{= ${ui>/filtersVisible} ? 'Hide Filters' : 'Show Filters' }" press=".onToggleFilters" />
                             </Toolbar>
                         </headerToolbar>
                         <content>
@@ -48,55 +30,24 @@
                                 <HBox alignItems="End" wrap="Wrap">
                                     <VBox class="sapUiMediumMarginEnd">
                                         <Label text="Stock lot reference number" required="true" />
-                                        <ComboBox
-                                            id="idEvalLotRef"
-                                            width="22rem"
-                                            placeholder="Select lot reference number"
-                                            value="{ui>/filters/lotRefNo}"
-                                            items="{ui>/references}"
-                                        >
+                                        <ComboBox id="idEvalLotRef" width="22rem" placeholder="Select lot reference number"
+                                            value="{ui>/filters/lotRefNo}" items="{ui>/references}">
                                             <core:Item key="{ui>key}" text="{ui>text}" />
                                         </ComboBox>
                                     </VBox>
                                     <VBox class="sapUiMediumMarginEnd">
                                         <Label text="Customer" />
-                                        <Input
-                                            width="22rem"
-                                            placeholder="Select customer"
-                                            value="{ui>/filters/customerName}"
-                                            showValueHelp="true"
-                                            valueHelpRequest=".onCustomerValueHelp"
-                                            showSuggestion="true"
-                                            startSuggestion="0"
-                                            filterSuggests="false"
-                                            suggest=".onCustomerSuggest"
-                                            suggestionItemSelected=".onCustomerSelected"
-                                            change=".onCustomerChange"
-                                            suggestionItems="{ui>/customers}"
-                                        >
-                                            <suggestionItems>
-                                                <core:ListItem key="{ui>key}" text="{ui>text}" />
-                                            </suggestionItems>
-                                        </Input>
+                                        <MultiInput id="idEvalCustomer" width="22rem" placeholder="Select customer"
+                                            showValueHelp="true" valueHelpOnly="true" valueHelpRequest=".onCustomerValueHelp" />
                                     </VBox>
                                     <Button text="Search" type="Emphasized" press=".onSearch" />
-                                    <Button
-                                        text="Reset"
-                                        class="sapUiTinyMarginBegin"
-                                        press=".onReset"
-                                    />
+                                    <Button text="Reset" class="sapUiTinyMarginBegin" press=".onReset" />
                                 </HBox>
                             </VBox>
                         </content>
                     </Panel>
 
-                    <!-- Lot summary -->
-                    <HBox
-                        class="bidStocksSummary sapUiSmallMarginBottom"
-                        wrap="NoWrap"
-                        alignItems="Center"
-                        visible="{ui>/searched}"
-                    >
+                    <HBox class="bidStocksSummary sapUiSmallMarginBottom" wrap="NoWrap" alignItems="Center" visible="{ui>/searched}">
                         <VBox class="bidStocksSummaryItem">
                             <Label text="Lot / Reference Number" />
                             <Text text="{ui>/summary/lotRefNo}" />
@@ -118,58 +69,22 @@
                             <Text text="{ui>/summary/bidsReceived}" />
                         </VBox>
                         <VBox class="bidStocksSummaryItem">
-                            <ObjectStatus
-                                class="bidStatusNoWrap"
-                                text="{ui>/summary/status}"
-                                inverted="true"
-                                state="Success"
-                            />
+                            <ObjectStatus class="bidStatusNoWrap" text="{ui>/summary/status}" inverted="true" state="Success" />
                         </VBox>
                     </HBox>
 
-                    <!-- Table toolbar (outside scroll area so it stays in view) -->
                     <OverflowToolbar visible="{ui>/searched}">
                         <ToolbarSpacer />
-                        <SearchField
-                            id="idEvalTableSearch"
-                            width="14rem"
-                            placeholder="Search"
-                            liveChange=".onTableSearch"
-                            search=".onTableSearch"
-                        />
-                        <Button
-                            text="Export"
-                            icon="sap-icon://download"
-                            type="Transparent"
-                            press=".onExport"
-                        />
-                        <Button
-                            icon="sap-icon://action-settings"
-                            type="Transparent"
-                            press=".onSettings"
-                        />
+                        <SearchField id="idEvalTableSearch" width="14rem" placeholder="Search"
+                            liveChange=".onTableSearch" search=".onTableSearch" />
+                        <Button text="Export" icon="sap-icon://download" type="Transparent" press=".onExport" />
+                        <Button icon="sap-icon://action-settings" type="Transparent" press=".onSettings" />
                     </OverflowToolbar>
 
-                    <!-- Results (horizontal scroll) -->
-                    <ScrollContainer
-                        width="100%"
-                        horizontal="true"
-                        vertical="false"
-                        visible="{ui>/searched}"
-                    >
-                        <Table
-                            id="idEvalTable"
-                            class="bidEvalTable"
-                            width="160rem"
-                            fixedLayout="Strict"
-                            mode="SingleSelectLeft"
-                            selectionChange=".onRowSelect"
-                            items="{ui>/rows}"
-                            growing="true"
-                            growingThreshold="20"
-                            backgroundDesign="Solid"
-                            noDataText="No data"
-                        >
+                    <ScrollContainer width="100%" horizontal="true" vertical="false" visible="{ui>/searched}">
+                        <Table id="idEvalTable" class="bidEvalTable" width="160rem" fixedLayout="Strict"
+                            mode="SingleSelectLeft" selectionChange=".onRowSelect" items="{ui>/rows}"
+                            growing="true" growingThreshold="20" backgroundDesign="Solid" noDataText="No data">
                             <columns>
                                 <Column width="5rem"><Text text="GSM" /></Column>
                                 <Column width="5rem"><Text text="Width" /></Column>
@@ -192,7 +107,6 @@
                                 <Column width="7rem"><Text text="Payment Terms" /></Column>
                                 <Column width="12rem"><Text text="Ship To" /></Column>
                             </columns>
-
                             <items>
                                 <ColumnListItem>
                                     <cells>
@@ -223,15 +137,9 @@
                     </ScrollContainer>
                 </VBox>
 
-                <!-- ============ DETAIL MODE ============ -->
+                <!-- DETAIL MODE -->
                 <VBox visible="{= ${ui>/mode} === 'detail' }">
-
-                    <!-- Lot summary + Won -->
-                    <HBox
-                        class="bidEvalCard sapUiSmallMarginBottom"
-                        wrap="NoWrap"
-                        alignItems="Center"
-                    >
+                    <HBox class="bidEvalCard sapUiSmallMarginBottom" wrap="NoWrap" alignItems="Center">
                         <VBox class="bidStocksSummaryItem">
                             <Label text="Lot / Reference Number" />
                             <Text text="{ui>/summary/lotRefNo}" />
@@ -253,17 +161,11 @@
                             <Text text="{ui>/summary/bidsReceived}" />
                         </VBox>
                         <HBox alignItems="Center">
-                            <ObjectStatus
-                                class="bidStatusNoWrap"
-                                text="Won"
-                                inverted="true"
-                                state="Success"
-                            />
+                            <ObjectStatus class="bidStatusNoWrap" text="Won" inverted="true" state="Success" />
                             <Text text="🏆" class="sapUiTinyMarginBegin" />
                         </HBox>
                     </HBox>
 
-                    <!-- Bid details -->
                     <VBox class="bidEvalCard sapUiSmallMarginBottom">
                         <grid:CSSGrid gridTemplateColumns="repeat(5, 1fr)" gridGap="1rem 1.5rem">
                             <VBox><Label text="Customer Name" /><Text text="{ui>/selected/customerName}" /></VBox>
@@ -277,7 +179,6 @@
                         </grid:CSSGrid>
                     </VBox>
 
-                    <!-- Stock attributes -->
                     <VBox class="bidEvalCard sapUiSmallMarginBottom">
                         <grid:CSSGrid gridTemplateColumns="repeat(5, 1fr)" gridGap="1rem 1.5rem">
                             <VBox><Label text="GSM" /><Text text="{ui>/selected/gsm}" /></VBox>
@@ -297,16 +198,9 @@
                         </grid:CSSGrid>
                     </VBox>
 
-                    <!-- Remarks -->
                     <Label text="Remarks" />
-                    <TextArea
-                        value="{ui>/remarks}"
-                        placeholder="Enter remarks here..."
-                        rows="3"
-                        width="100%"
-                    />
+                    <TextArea value="{ui>/remarks}" placeholder="Enter remarks here..." rows="3" width="100%" />
                 </VBox>
-
             </VBox>
         </content>
 
@@ -314,19 +208,9 @@
             <OverflowToolbar>
                 <ToolbarSpacer />
                 <Button text="Cancel" type="Transparent" press=".onCancel" />
-                <Button
-                    text="Approve"
-                    type="Emphasized"
-                    visible="{= ${ui>/mode} === 'list' }"
-                    enabled="{= !!${ui>/selected} }"
-                    press=".onApprove"
-                />
-                <Button
-                    text="Confirm"
-                    type="Emphasized"
-                    visible="{= ${ui>/mode} === 'detail' }"
-                    press=".onConfirm"
-                />
+                <Button text="Approve" type="Emphasized" visible="{= ${ui>/mode} === 'list' }"
+                    enabled="{= !!${ui>/selected} }" press=".onApprove" />
+                <Button text="Confirm" type="Emphasized" visible="{= ${ui>/mode} === 'detail' }" press=".onConfirm" />
             </OverflowToolbar>
         </footer>
     </Page>

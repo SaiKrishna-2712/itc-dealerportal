@@ -1,32 +1,33 @@
 sap.ui.define([
     "com/itc/dealerportal/controller/BaseController",
-    "sap/ui/Device",
+    "com/itc/dealerportal/utils/service/CustomerValueHelp",
     "sap/m/MessageToast",
     "sap/ui/model/json/JSONModel",
     "sap/ui/model/Filter",
     "sap/ui/model/FilterOperator",
     "sap/ui/core/BusyIndicator",
-    "sap/ui/export/Spreadsheet"
-], (BaseController, Device, MessageToast, JSONModel, Filter, FilterOperator, BusyIndicator, Spreadsheet) => {
+    "sap/ui/export/Spreadsheet",
+    "sap/ui/model/odata/v2/ODataModel"
+], (BaseController, CustomerValueHelp, MessageToast, JSONModel, Filter, FilterOperator, BusyIndicator, Spreadsheet, ODataModel) => {
     "use strict";
+
+    const emptyFilters = () => ({
+        stockLotRefNo: "",
+        salesOfficeFrom: "",
+        salesOfficeTo: "",
+        plantFrom: "",
+        plantTo: "",
+        status: "",
+        paperMachine: ""
+    });
 
     return BaseController.extend("com.itc.dealerportal.controller.StockBidReport", {
 
         onInit() {
-            // UI state
             this.getView().setModel(new JSONModel({
                 filtersVisible: true,
                 resultsVisible: false,
-                filters: {
-                    stockLotRefNo: "",
-                    salesOfficeFrom: "",
-                    salesOfficeTo: "",
-                    plantFrom: "",
-                    plantTo: "",
-                    status: "",
-                    customer: "",
-                    paperMachine: ""
-                },
+                filters: emptyFilters(),
                 statuses: [
                     { key: "OPEN", text: "Open" },
                     { key: "CLOSED", text: "Closed" }
@@ -38,6 +39,8 @@ sap.ui.define([
                 salesOffices: [],
                 results: []
             }), "ui");
+            // JSONModel lists stop at 100 entries by default
+            this.getView().getModel("ui").setSizeLimit(100000);
 
             this._loadCustomers();
             this._loadPlants();
@@ -50,117 +53,123 @@ sap.ui.define([
                 .attachPatternMatched(this._onRouteMatched, this);
         },
 
+        onExit() {
+            if (this._oCodeListModel) {
+                this._oCodeListModel.destroy();
+            }
+        },
+
         // Runs every time this page is navigated to: start with empty filters and no results
         _onRouteMatched() {
             this.getView().getModel("ui").setProperty("/filtersVisible", true);
             this._resetFilters();
         },
 
+        // ---- OData V2 helpers ----
+        _getStockModel() {
+            return this.getOwnerComponent().getModel("stockLotOdataModel");
+        },
+
+        // code-list is a separate service, so it needs its own V2 model
+        _getCodeListModel() {
+            if (!this._oCodeListModel) {
+                const sUrl = this._getStockModel().sServiceUrl
+                    .replace(/\/odata\/v[24]\/.*$/, "/odata/v2/code-list/");
+                this._oCodeListModel = new ODataModel(sUrl);
+            }
+            return this._oCodeListModel;
+        },
+
+        // Reads every page of an entity set (follows __next)
+        _readAll(oModel, sPath, mParams = {}) {
+            return new Promise((resolve, reject) => {
+                const aAll = [];
+                const fnRead = (mUrlParams) => oModel.read(sPath, {
+                    urlParameters: mUrlParams,
+                    success: (oData) => {
+                        aAll.push(...(oData.results || []));
+                        const aNext = oData.__next &&
+                            /[?&](\$skiptoken|\$skip)=([^&]+)/.exec(decodeURIComponent(oData.__next));
+                        if (aNext) {
+                            fnRead(Object.assign({}, mParams, { [aNext[1]]: aNext[2] }));
+                        } else {
+                            resolve(aAll);
+                        }
+                    },
+                    error: reject
+                });
+                fnRead(mParams);
+            });
+        },
+
+        // ---- Dropdown data ----
         _loadSalesOffices() {
             const oUi = this.getView().getModel("ui");
-            const oStock = this.getOwnerComponent().getModel("stockLotOdataModel");
-            const sBase = oStock.sServiceUrl.replace("/odata/v2", "/odata/v4").replace(/\/$/, "");
 
-            fetch(sBase + "/StockLots?$select=sales_office", { headers: { Accept: "application/json" }, credentials: "include" })
-                .then((oResp) => {
-                    if (!oResp.ok) {
-                        throw new Error(oResp.status);
-                    }
-                    return oResp.json();
-                })
-                .then((oData) => {
-                    const aRes = Array.isArray(oData) ? oData : (oData.value || []);
+            this._readAll(this._getStockModel(), "/StockLots", { "$select": "sales_office" })
+                .then((aRes) => {
                     const aUnique = [...new Set(aRes.map((o) => String(o.sales_office || "").trim()).filter(Boolean))].sort();
                     oUi.setProperty("/salesOffices", aUnique.map((s) => ({ key: s, text: s })));
                 })
-                .catch(() => {
-                    MessageToast.show("Unable to load sales offices");
-                });
+                .catch(() => MessageToast.show("Unable to load sales offices"));
         },
 
         _loadPlants() {
             const oUi = this.getView().getModel("ui");
             const oModel = this.getOwnerComponent().getModel("customerOdataModel");
 
-            oModel.read("/Plants", {
-                success: (oData) => {
-                    oUi.setProperty("/plants", (oData.results || []).map((o) => ({
+            this._readAll(oModel, "/Plants")
+                .then((aRes) => {
+                    oUi.setProperty("/plants", aRes.map((o) => ({
                         key: String(o.Plant_ID || o.Plant || "").trim(),
                         text: o.Name || o.Plant_Name || o.Plant_ID || o.Plant || ""
                     })));
-                },
-                error: () => {
-                    MessageToast.show("Unable to load plants");
-                }
-            });
+                })
+                .catch(() => MessageToast.show("Unable to load plants"));
         },
 
         _loadPaperMachines() {
             const oUi = this.getView().getModel("ui");
-            const oStock = this.getOwnerComponent().getModel("stockLotOdataModel");
-            const sUrl = oStock.sServiceUrl.replace(/\/odata\/v[24]\/.*$/, "/odata/v4/code-list/PaperMachine");
 
-            fetch(sUrl, { headers: { Accept: "application/json" }, credentials: "include" })
-                .then((oResp) => {
-                    if (!oResp.ok) {
-                        throw new Error(oResp.status);
-                    }
-                    return oResp.json();
-                })
-                .then((oData) => {
-                    const aRes = (oData.d && oData.d.results) || oData.value || [];
+            this._readAll(this._getCodeListModel(), "/PaperMachine")
+                .then((aRes) => {
                     oUi.setProperty("/paperMachines", aRes.map((o) => ({
                         key: String(o.code || o.Code || "").trim(),
                         text: o.description || o.name || o.code || o.Code || ""
                     })));
                 })
-                .catch(() => {
-                    MessageToast.show("Unable to load paper machines");
-                });
+                .catch(() => MessageToast.show("Unable to load paper machines"));
         },
 
         _loadAuctionRefs() {
             const oUi = this.getView().getModel("ui");
-            const oStock = this.getOwnerComponent().getModel("stockLotOdataModel");
-            const sBase = oStock.sServiceUrl.replace("/odata/v2", "/odata/v4").replace(/\/$/, "");
 
-            fetch(sBase + "/StockLotAuctions?$select=referenceNo", { headers: { Accept: "application/json" }, credentials: "include" })
-                .then((oResp) => {
-                    if (!oResp.ok) {
-                        throw new Error(oResp.status);
-                    }
-                    return oResp.json();
-                })
-                .then((oData) => {
-                    const aRes = Array.isArray(oData) ? oData : (oData.value || []);
-                    oUi.setProperty("/auctionRefs", aRes.map((v) => {
-                        const s = typeof v === "string" ? v : (v.referenceNo || v.auction_referenceNo || "");
+            this._readAll(this._getStockModel(), "/StockLotAuctions", { "$select": "referenceNo" })
+                .then((aRes) => {
+                    oUi.setProperty("/auctionRefs", aRes.map((o) => {
+                        const s = o.referenceNo || o.auction_referenceNo || "";
                         return { key: s, text: s };
                     }));
                 })
-                .catch(() => {
-                    MessageToast.show("Unable to load open auction references");
-                });
+                .catch(() => MessageToast.show("Unable to load open auction references"));
         },
 
         _loadCustomers() {
             const oUi = this.getView().getModel("ui");
             const oModel = this.getOwnerComponent().getModel("customerOdataModel");
 
-            oModel.read("/Customers", {
-                success: (oData) => {
-                    oUi.setProperty("/customers", (oData.results || []).map((o) => ({
+            this._readAll(oModel, "/Customers")
+                .then((aRes) => {
+                    oUi.setProperty("/customers", aRes.map((o) => ({
                         key: (o.Customer_ID || "").trim(),
                         text: o.Customer_Name
                     })));
-                },
-                error: () => {
-                    MessageToast.show("Unable to load customers");
-                }
-            });
+                })
+                .catch(() => MessageToast.show("Unable to load customers"));
         },
 
-        _plantFilter(sValue) {
+        // ---- Suggestions / value help ----
+        _keyTextFilter(sValue) {
             if (!sValue) {
                 return [];
             }
@@ -173,38 +182,33 @@ sap.ui.define([
             })];
         },
 
-        onPlantSuggest(oEvent) {
+        _filterSuggestions(oEvent) {
             const oBinding = oEvent.getSource().getBinding("suggestionItems");
             if (oBinding) {
-                oBinding.filter(this._plantFilter((oEvent.getParameter("suggestValue") || "").trim()));
+                oBinding.filter(this._keyTextFilter((oEvent.getParameter("suggestValue") || "").trim()));
             }
+        },
+
+        _openSuggestions(oEvent) {
+            const oInput = oEvent.getSource();
+            const oBinding = oInput.getBinding("suggestionItems");
+            if (oBinding) {
+                oBinding.filter([]);
+            }
+            oInput.focus();
+            setTimeout(() => oInput.showItems(() => true), 0);
+        },
+
+        onPlantSuggest(oEvent) {
+            this._filterSuggestions(oEvent);
         },
 
         onPlantValueHelp(oEvent) {
-            const oInput = oEvent.getSource();
-            const oBinding = oInput.getBinding("suggestionItems");
-            if (oBinding) {
-                oBinding.filter([]);
-            }
-            oInput.focus();
-            setTimeout(() => oInput.showItems(() => true), 0);
-        },
-
-        onCustomerSuggest(oEvent) {
-            const oBinding = oEvent.getSource().getBinding("suggestionItems");
-            if (oBinding) {
-                oBinding.filter(this._plantFilter((oEvent.getParameter("suggestValue") || "").trim()));
-            }
+            this._openSuggestions(oEvent);
         },
 
         onCustomerValueHelp(oEvent) {
-            const oInput = oEvent.getSource();
-            const oBinding = oInput.getBinding("suggestionItems");
-            if (oBinding) {
-                oBinding.filter([]);
-            }
-            oInput.focus();
-            setTimeout(() => oInput.showItems(() => true), 0);
+            CustomerValueHelp.open(this.getView(), oEvent.getSource());
         },
 
         onToggleFilters() {
@@ -220,29 +224,16 @@ sap.ui.define([
             }
         },
 
-        // ---- Reset button: clears all filters and results, then confirms ----
         onReset() {
             this._resetFilters();
             MessageToast.show("Filters have been reset");
         },
 
-        // Clears all filters and hides the results (dropdown data is kept). No toast.
+        // Clears all filters and hides the results (dropdown data is kept)
         _resetFilters() {
             const oUi = this.getView().getModel("ui");
+            oUi.setProperty("/filters", emptyFilters());
 
-            // bound filters
-            oUi.setProperty("/filters", {
-                stockLotRefNo: "",
-                salesOfficeFrom: "",
-                salesOfficeTo: "",
-                plantFrom: "",
-                plantTo: "",
-                status: "",
-                customer: "",
-                paperMachine: ""
-            });
-
-            // clear any text typed into the fields without selecting an item
             [
                 "idStockLotRefCombo", "idSalesOfficeFrom", "idSalesOfficeTo",
                 "idPlantFrom", "idPlantTo", "idStatusCombo",
@@ -254,33 +245,40 @@ sap.ui.define([
                 }
             });
 
-            // clear the validation state on the mandatory field
+            const oCustomer = this.byId("idCustomerCombo");
+            if (oCustomer) {
+                oCustomer.removeAllTokens();
+            }
+
             const oRefCombo = this.byId("idStockLotRefCombo");
             if (oRefCombo) {
                 oRefCombo.setValueState("None");
                 oRefCombo.setValueStateText("");
             }
 
-            // results + table search
             oUi.setProperty("/results", []);
             oUi.setProperty("/resultsVisible", false);
+            this._clearTableSearch();
+        },
+
+        _clearTableSearch() {
             const oSearchField = this.byId("idBidReportTableSearch");
             if (oSearchField) {
                 oSearchField.setValue("");
             }
             const oTable = this.byId("idBidReportTable");
-            const oBinding = oTable && oTable.getBinding("items");
+            const oBinding = oTable && oTable.getBinding("rows");
             if (oBinding) {
                 oBinding.filter([]);
             }
         },
 
+        // ---- Search ----
         onSearch() {
             const oUi = this.getView().getModel("ui");
             const oF = oUi.getProperty("/filters");
-
-            // Mandatory: Stock lot reference number
             const oRefCombo = this.byId("idStockLotRefCombo");
+
             if (!oF.stockLotRefNo || !String(oF.stockLotRefNo).trim()) {
                 oRefCombo.setValueState("Error");
                 oRefCombo.setValueStateText("Please select a Stock lot reference number");
@@ -290,127 +288,102 @@ sap.ui.define([
             }
             oRefCombo.setValueState("None");
             oRefCombo.setValueStateText("");
-            const esc = (s) => String(s).trim().replace(/'/g, "''");
-            const sCustomer = oF.customer ? esc(oF.customer) : "";
 
-            const aCond = [];
-            if (oF.stockLotRefNo && oF.stockLotRefNo.trim()) {
-                aCond.push(`auction/referenceNo eq '${esc(oF.stockLotRefNo)}'`);
-            }
+            const esc = (s) => String(s).trim().replace(/'/g, "''");
+            const aCond = [`auction/referenceNo eq '${esc(oF.stockLotRefNo)}'`];
+            const addRange = (sField, sFrom, sTo) => {
+                if (sFrom && sTo) {
+                    aCond.push(`${sField} ge '${esc(sFrom)}' and ${sField} le '${esc(sTo)}'`);
+                } else if (sFrom || sTo) {
+                    aCond.push(`${sField} eq '${esc(sFrom || sTo)}'`);
+                }
+            };
             if (oF.status) {
                 aCond.push(`auction/status eq '${esc(oF.status)}'`);
             }
-            if (oF.plantFrom && oF.plantTo) {
-                aCond.push(`plant ge '${esc(oF.plantFrom)}' and plant le '${esc(oF.plantTo)}'`);
-            } else if (oF.plantFrom || oF.plantTo) {
-                aCond.push(`plant eq '${esc(oF.plantFrom || oF.plantTo)}'`);
-            }
-            if (oF.salesOfficeFrom && oF.salesOfficeTo) {
-                aCond.push(`sales_office ge '${esc(oF.salesOfficeFrom)}' and sales_office le '${esc(oF.salesOfficeTo)}'`);
-            } else if (oF.salesOfficeFrom || oF.salesOfficeTo) {
-                aCond.push(`sales_office eq '${esc(oF.salesOfficeFrom || oF.salesOfficeTo)}'`);
-            }
+            addRange("plant", oF.plantFrom, oF.plantTo);
+            addRange("sales_office", oF.salesOfficeFrom, oF.salesOfficeTo);
             if (oF.paperMachine) {
                 aCond.push(`machine eq '${esc(oF.paperMachine)}'`);
             }
 
-
-            const oModel = this.getOwnerComponent().getModel("stockLotOdataModel");
-            const sBase = oModel.sServiceUrl.replace("/odata/v2", "/odata/v4").replace(/\/$/, "");
-
-            // Query options: optional $filter + always $expand=bids($expand=invitedDealer)
-            const aParams = [];
-            if (aCond.length) {
-                aParams.push("$filter=" + encodeURIComponent(aCond.join(" and ")));
-            }
-            aParams.push("$expand=bids($expand=invitedDealer)");
-            const sUrl = sBase + "/StockLots?" + aParams.join("&");
-
             BusyIndicator.show(0);
 
-            fetch(sUrl, { headers: { Accept: "application/json" }, credentials: "include" })
-                .then((oResp) => {
-                    if (!oResp.ok) {
-                        throw new Error(oResp.status);
-                    }
-                    return oResp.json();
-                })
-                .then((oData) => {
-                    console.log("StockLots", oData);
-                    const aLots = Array.isArray(oData) ? oData : (oData.value || []);
-
-                    // One row per bid; a lot without bids still gets one row
-                    // customer ID -> customer name lookup from the loaded customers list
-                    const oCustMap = {};
-                    (oUi.getProperty("/customers") || []).forEach((c) => {
-                        oCustMap[c.key] = c.text;
-                    });
-
-                    const aRows = [];
-                    aLots.forEach((oLot) => {
-                        const sCustId = String(oLot.customerId || oLot.customer_ID || oLot.customer || "").trim();
-                        const oBase = {
-                            customer: sCustId,
-                            customerName: oCustMap[sCustId] || "",
-                            lotNumber: oLot.lotNumber || "",
-                            stockLotRefNo: oLot.auction_referenceNo || "",
-                            oldSalesOrder: oLot.orderId || "",
-                            oldSalesItem: oLot.item || "",
-                            matClassification: oLot.category || "",
-                            plant: oLot.plant || "",
-                            salesOffice: oLot.sales_office || "",
-                            paperMachine: oLot.machine_code || oLot.machine || "",
-                            type: oLot.type_code || oLot.stockType_code || "",
-                            description: oLot.description || oLot.prod_code || "",
-                            storageLocation: oLot.sloc || "",
-                            materialNumber: oLot.materialNo || ""
-                        };
-                        const aBids = Array.isArray(oLot.bids) ? oLot.bids : [];
-
-                        if (!aBids.length) {
-                            aRows.push(Object.assign({}, oBase, {
-                                oldCustomer: "",
-                                oldCustomerName: "",
-                                statusOfSlotItem: ""
-                            }));
-                            return;
-                        }
-
-                        aBids.forEach((oBid) => {
-                            const oDealer = oBid.invitedDealer || {};
-                            aRows.push(Object.assign({}, oBase, {
-                                oldCustomer: oDealer.customerId || "",
-                                oldCustomerName: oDealer.customerName || "",
-                                statusOfSlotItem: oBid.status || ""
-                            }));
-                        });
-                    });
-
+            this._readAll(this._getStockModel(), "/StockLots", {
+                "$filter": aCond.join(" and "),
+                "$expand": "bids/invitedDealer"
+            })
+                .then((aLots) => {
                     BusyIndicator.hide();
-                    oUi.setProperty("/results", aRows);
-                    oUi.setProperty("/resultsVisible", true);
-                    if (!aRows.length) {
-                        MessageToast.show("No records found");
-                    }
-
-                    const oSearchField = this.byId("idBidReportTableSearch");
-                    if (oSearchField) {
-                        oSearchField.setValue("");
-                    }
-                    const oBinding = this.byId("idBidReportTable").getBinding("items");
-                    if (oBinding) {
-                        oBinding.filter([]);
-                    }
+                    this._showResults(aLots);
                 })
-                .catch((oErr) => {
+                .catch(() => {
                     BusyIndicator.hide();
-                    MessageToast.show("Unable to load bid report: " + oErr.message);
+                    MessageToast.show("Unable to load bid report");
                 });
+        },
+
+        // One row per bid; a lot without bids still gets one row
+        _showResults(aLots) {
+            const oUi = this.getView().getModel("ui");
+            const mCustomers = {};
+            (oUi.getProperty("/customers") || []).forEach((c) => {
+                mCustomers[c.key] = c.text;
+            });
+
+            const aRows = [];
+            aLots.forEach((oLot) => {
+                const sCustId = String(oLot.customerId || oLot.customer_ID ||
+                    (typeof oLot.customer === "string" ? oLot.customer : "")).trim();
+                const oBase = {
+                    customer: sCustId,
+                    customerName: mCustomers[sCustId] || "",
+                    lotNumber: String(oLot.lotNumber || ""),
+                    stockLotRefNo: oLot.auction_referenceNo || "",
+                    oldSalesOrder: oLot.orderId || "",
+                    oldSalesItem: String(oLot.item || ""),
+                    matClassification: oLot.category || "",
+                    plant: oLot.plant || "",
+                    salesOffice: oLot.sales_office || "",
+                    paperMachine: oLot.machine_code || (typeof oLot.machine === "string" ? oLot.machine : ""),
+                    type: oLot.type_code || oLot.stockType_code || "",
+                    description: oLot.description || oLot.prod_code || "",
+                    storageLocation: oLot.sloc || "",
+                    materialNumber: oLot.materialNo || ""
+                };
+                // V2 expanded collections arrive as { results: [] }
+                const aBids = (oLot.bids && oLot.bids.results) || [];
+
+                if (!aBids.length) {
+                    aRows.push(Object.assign({}, oBase, {
+                        oldCustomer: "",
+                        oldCustomerName: "",
+                        statusOfSlotItem: ""
+                    }));
+                    return;
+                }
+
+                aBids.forEach((oBid) => {
+                    const oDealer = oBid.invitedDealer || {};
+                    aRows.push(Object.assign({}, oBase, {
+                        oldCustomer: oDealer.customerId || "",
+                        oldCustomerName: oDealer.customerName || "",
+                        statusOfSlotItem: oBid.status || ""
+                    }));
+                });
+            });
+
+            oUi.setProperty("/results", aRows);
+            oUi.setProperty("/resultsVisible", true);
+            this._clearTableSearch();
+            if (!aRows.length) {
+                MessageToast.show("No records found");
+            }
         },
 
         onTableSearch(oEvent) {
             const sQuery = (oEvent.getParameter("newValue") ?? oEvent.getParameter("query") ?? "").trim();
-            const oBinding = this.byId("idBidReportTable").getBinding("items");
+            const oBinding = this.byId("idBidReportTable").getBinding("rows");
             if (!oBinding) {
                 return;
             }

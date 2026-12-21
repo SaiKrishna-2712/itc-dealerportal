@@ -2369,118 +2369,141 @@
   .dpCreateSalesOrder .dpCsoRoot { padding: 0.5rem; }
   .dpCreateSalesOrder .dpCsoFormGrid { grid-template-columns: minmax(0, 1fr) !important; }
 }
-
-.dpKpiTile { padding: 1rem 1.25rem; min-height: 6rem; justify-content: center; border-radius: 0.5rem; box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
-.dpKpiTile[data-tone="total"] { background: #e0f2fe; }
-.dpKpiTile[data-tone="open"]  { background: #ede9fe; }
-.dpKpiTile[data-tone="done"]  { background: #d1fae5; }
-.dpKpiTile[data-tone="so"]    { background: #fff1e0; }
-
-.dpStatusBadge.sapMObjStatus { display: inline-flex; width: auto; max-width: none; }
-.dpStatusBadge .sapMObjStatusText { white-space: nowrap; }
-.dpStockLotCard {
-    min-height: 0;
-    height: auto;
-    align-self: start;
+/* =====================================================
+   Stock lot / Bid: KPI tiles
+   ===================================================== */
+.dpKpiTile,
+.bidKpiTile {
+  --dpTint: var(--sapInformativeColor);
+  box-sizing: border-box;
+  border: 1px solid var(--sapTile_BorderColor, transparent);
+  border-radius: var(--sapTile_BorderCornerRadius);
+  background: color-mix(in srgb, var(--dpTint) 12%, var(--sapBaseColor));
+  box-shadow: var(--sapContent_Shadow0);
+  color: var(--sapTextColor);
 }
-.dpStockLotRow, .dpStockLotRow > td { height: 3.5rem; }
 
-.bidReportTable {
-    min-width: 1200px;
+.dpKpiTile {
+  min-height: 6rem;
+  justify-content: center;
+  padding: 1rem;
 }
 
 .bidKpiTile {
-    min-width: 11rem;
-    padding: 0.75rem 1rem;
-    margin-right: 1rem;
-    margin-bottom: 0.5rem;
-    border-radius: 0.5rem;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  min-width: 11rem;
+  margin: 0 1rem 0.5rem 0;
+  padding: 0.75rem 1rem;
 }
-.bidKpiBlue { background: #dff1fb; }
-.bidKpiPurple { background: #e9e3fb; }
-.bidKpiGreen { background: #dcf5e8; }
-.bidKpiOrange { background: #fdf0e1; }
+
+.dpKpiTile[data-tone="total"], .bidKpiBlue { --dpTint: var(--sapAccentColor6); }
+.dpKpiTile[data-tone="open"], .bidKpiPurple { --dpTint: var(--sapAccentColor5); }
+.dpKpiTile[data-tone="done"], .bidKpiGreen { --dpTint: var(--sapAccentColor8); }
+.dpKpiTile[data-tone="so"], .bidKpiOrange { --dpTint: var(--sapAccentColor1); }
+
 .bidKpiTitle {
-    font-size: 0.75rem;
-    font-weight: 600;
-    padding-bottom: 0.5rem;
+  padding-bottom: 0.5rem;
+  color: var(--sapContent_LabelColor);
+  font-size: var(--sapFontSmallSize);
 }
+
 .bidKpiValue {
-    font-size: 1.25rem;
-    font-weight: 600;
+  font-family: var(--sapFontBoldFamily);
+  font-size: var(--sapFontHeader3Size);
+  font-weight: bold;
 }
 
+/* =====================================================
+   Status + tables
+   ===================================================== */
+.dpStatusBadge.sapMObjStatus {
+  display: inline-flex;
+  width: auto;
+  max-width: none;
+}
+
+.dpStatusBadge .sapMObjStatusText,
 .bidStatusNoWrap .sapMObjStatusText {
-    white-space: nowrap;
+  white-space: nowrap;
 }
 
-/* Bid Evaluation - lot summary strip (Figma style) */
+.dpStockLotCard {
+  min-height: 0;
+  height: auto;
+  align-self: start;
+}
+
+.dpStockLotRow,
+.dpStockLotRow > td {
+  height: 3.5rem;
+}
+
+.bidReportTable {
+  min-width: 75rem;
+}
+
+.dpLotListTable,
+.dpLotListTable > table {
+  min-width: 68rem;
+}
+
+.dpLotListTable .sapMListTblHeaderCell {
+  height: 3rem;
+}
+
+/* =====================================================
+   Bid evaluation
+   ===================================================== */
+.bidStocksSummary,
+.bidEvalCard,
+.dpLotHeaderBox {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--sapGroup_ContentBorderColor);
+  border-radius: var(--sapElement_BorderCornerRadius);
+  background: var(--sapGroup_ContentBackground);
+}
+
 .bidStocksSummary {
-    background: #ffffff;
-    border: 1px solid #e5e5e5;
-    border-radius: 0.5rem;
-    padding: 0.75rem 1rem;
-    align-items: flex-start !important;
-    gap: 1.5rem;
+  align-items: flex-start !important;
+  gap: 1.5rem;
 }
 
 .bidStocksSummaryItem {
-    flex: 1 1 0;
-    min-width: 0;
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .bidStocksSummaryWide {
-    flex: 1.8 1 0;
+  flex: 1.8 1 0;
 }
 
-/* grey label above, dark value below */
+.bidStocksSummaryItem .sapMLabel,
+.dpLotHeaderBox .sapMLabel {
+  color: var(--sapContent_LabelColor);
+  font-size: var(--sapFontSmallSize);
+}
+
 .bidStocksSummaryItem .sapMLabel {
-    font-size: 0.75rem;
-    color: #6a6d70;
-    margin-bottom: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.bidStocksSummaryItem .sapMText,
+.dpLotVal {
+  color: var(--sapTextColor);
+  font-family: var(--sapFontBoldFamily);
+  font-size: var(--sapFontSize);
+  font-weight: bold;
 }
 
 .bidStocksSummaryItem .sapMText {
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: #1d2d3e;
-    white-space: normal;
+  white-space: normal;
 }
 
-/* status pill sits at the end */
 .bidStocksSummary .bidStatusNoWrap {
-    white-space: nowrap;
-    border-radius: 0.375rem;
-    padding: 0.125rem 0.5rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--sapElement_BorderCornerRadius);
+  white-space: nowrap;
 }
 
-.bidEvalCard {
-    background: #fff;
-    border: 1px solid #e0e0e0;
-    border-radius: 0.5rem;
-    padding: 0.75rem 1rem;
-}
-
-.dpLotHeaderBox {
-    border: 1px solid #d9d9d9;
-    border-radius: 0.5rem;
-    padding: 0.75rem 1rem;
-}
-.dpLotHeaderBox .sapMLabel {
-    color: #6a6d70;
-    font-size: 0.75rem;
-}
-.dpLotVal {
-    font-weight: 600;
-    font-size: 0.8125rem;
-}
-.dpLotDialog .sapMListTblHeaderCell .sapMText,
-.dpLotDialog .sapMListTbl .sapMText {
-    font-size: 0.75rem;
-}
-
-/* Bid Evaluation table - remove vertical lines */
 .bidEvalTable,
 .bidEvalTable.sapMList,
 .bidEvalTable table,
@@ -2489,61 +2512,65 @@
 .bidEvalTable .sapMListTblCell,
 .bidEvalTable .sapMListTblHeaderCell,
 .bidEvalTable .sapMListTblSelCol {
-    border-left: none !important;
-    border-right: none !important;
-    box-shadow: none !important;
+  border-left: none !important;
+  border-right: none !important;
+  box-shadow: none !important;
 }
 
-/* Bid Evaluation table - remove row focus outline */
-.bidEvalTable .sapMLIB:focus,
-.bidEvalTable .sapMLIB:focus-visible,
-.bidEvalTable .sapMLIB.sapMLIBFocusable:focus {
-    outline: none;
+/* =====================================================
+   Lot dialog
+   ===================================================== */
+.dpLotDialog .sapMListTblHeaderCell .sapMText,
+.dpLotDialog .sapMListTbl .sapMText {
+  font-size: var(--sapFontSmallSize);
 }
-.bidEvalTable .sapMLIB:focus::after {
-    border: none;
-}
-
 
 .dpLotDialog .dpLotTable,
 .dpLotDialog .dpLotTable > table {
-    min-width: 110rem;
+  min-width: 110rem;
 }
 
 .dpLotDialog .dpLotHeaderBox {
-    gap: 1rem 2rem;
+  gap: 1rem 2rem;
 }
 
-/* Stock lot / Bid overview list pages: shared responsive behaviour */
+/* =====================================================
+   Responsive
+   ===================================================== */
 .dpLotKpiGrid .dpKpiTile {
-    min-height: 5.5rem;
-}
-
-/* Table never squeezes below this width; the ScrollContainer scrolls sideways instead */
-.dpLotListTable,
-.dpLotListTable > table {
-    min-width: 68rem;
-}
-
-.dpLotListTable .sapMListTblHeaderCell {
-    height: 3rem;
+  min-height: 5.5rem;
 }
 
 @media (max-width: 1100px) {
-    .dpLotKpiGrid {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    }
+  .dpLotKpiGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
 }
 
 @media (max-width: 600px) {
-    .dpLotKpiGrid {
-        grid-template-columns: minmax(0, 1fr) !important;
-    }
+  .dpLotKpiGrid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
 
-    .dpPayments .dpPageTitle.sapMTB {
-        flex-wrap: wrap;
-        gap: 0.5rem;
-    }
+  .dpPayments .dpPageTitle.sapMTB {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+}
+.dpKpiTile { padding: 1rem 1.25rem; border: 0; border-radius: 0.5rem; box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
+.dpKpiTile[data-tone="total"] { background: #e0f2fe; }
+.dpKpiTile[data-tone="open"]  { background: #ede9fe; }
+.dpKpiTile[data-tone="done"]  { background: #d1fae5; }
+.dpKpiTile[data-tone="so"]    { background: #fff1e0; }
+
+/* Lot dialog: responsive overrides (keep at end of file) */
+.dpLotDialog .dpLotTable,
+.dpLotDialog .dpLotTable > table {
+    min-width: 0;
+}
+
+.dpLotDialog .dpLotHeaderBox {
+    gap: 0;
 }
 /* Claims overview: claim details */
 .dpClaimsOverview .dpClaimDetails {
@@ -2783,4 +2810,12 @@
         flex-wrap: wrap;
         gap: 0.5rem;
     }
+}
+/* Eligible Dealers: hide tokens so only the "N Dealers" text shows */
+.dpDealerInput .sapMTokenizer {
+    display: none !important;
+}
+
+.dpDealerInput .sapMInputBaseInner {
+    padding-left: 0.625rem !important;
 }
