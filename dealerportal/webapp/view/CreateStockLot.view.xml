@@ -92,11 +92,11 @@
                                     <MultiComboBox
                                         id="dealersMCB"
                                         width="100%"
-                                        placeholder="Select eligible dealers"
+                                        placeholder="Type to search dealers"
                                         selectedKeys="{ui>/selectedDealers}"
-                                        items="{ui>/dealers}"
+                                        items="{ui>/dealerOptions}"
                                     >
-                                        <core:Item key="{ui>customerId}" text="{ui>customerName}" />
+                                        <core:Item key="{ui>customerId}" text="{ui>customerName} ({ui>customerId})" />
                                     </MultiComboBox>
                                 </VBox>
 

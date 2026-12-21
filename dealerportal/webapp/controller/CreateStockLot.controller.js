@@ -7,6 +7,9 @@ sap.ui.define([
 ], (BaseController, Device, MessageToast, MessageBox, BusyIndicator) => {
     "use strict";
 
+    // max unselected dealers rendered in the dropdown at once
+    const DEALER_LIMIT = 100;
+
     return BaseController.extend("com.itc.dealerportal.controller.CreateStockLot", {
         _oFile: null,
 
@@ -19,12 +22,13 @@ sap.ui.define([
                 ]
             }), "form");
 
-            // UI-only model: plants and dealers come from the API, stock types are static
+            // UI-only model: plants, dealers and stock types come from the API
             var oUiModel = new sap.ui.model.json.JSONModel({
                 startDate: null,
                 plants: [],
                 stockTypes: [],
-                dealers: [],
+                dealers: [],        // all dealers
+                dealerOptions: [],  // dealers shown in the dropdown
                 selectedDealers: []
             });
             // JSONModel list bindings show only 100 entries by default
@@ -34,6 +38,18 @@ sap.ui.define([
             this._loadPlants();
             this._loadDealers();
             this._loadStockTypes();
+
+            var oMCB = this.byId("dealersMCB");
+            // match anywhere in "name (id)"
+            oMCB.setFilterFunction(function (sValue, oItem) {
+                return oItem.getText().toLowerCase().indexOf(sValue.toLowerCase()) !== -1;
+            });
+            // true = run before the control's own input handler, so it filters the new options
+            oMCB.addDelegate({
+                oninput: function (oEvent) {
+                    this._updateDealerOptions(oEvent.target.value);
+                }
+            }, true, this);
 
             // Clear a field's error as soon as the user fixes it
             this.getView().getModel("form").attachPropertyChange(function (oEvent) {
@@ -78,7 +94,6 @@ sap.ui.define([
 
             oDataModel.read("/Plants", {
                 success: function (oData) {
-                    console.log("Plants", oData.results);
                     var aPlants = (oData.results || []).map(function (oPlant) {
                         return {
                             key: oPlant.Plant_ID,
@@ -105,8 +120,7 @@ sap.ui.define([
                 oDataModel.read("/Customers", {
                     urlParameters: {
                         "$top": iPageSize,
-                        "$skip": iSkip,
-                        "$orderby": "Customer_ID"
+                        "$skip": iSkip
                     },
                     success: function (oData) {
                         var aPage = oData.results || [];
@@ -116,14 +130,17 @@ sap.ui.define([
                             return;
                         }
                         // keep only the two fields the API expects in invitedDealers (drops __metadata)
-                        oUiModel.setProperty("/dealers", aAll.map(function (oCust) {
+                        var aDealers = aAll.map(function (oCust) {
                             return {
                                 customerId: (oCust.Customer_ID || "").trim(),
                                 customerName: oCust.Customer_Name
                             };
-                        }));
+                        });
+                        oUiModel.setProperty("/dealers", aDealers);
+                        oUiModel.setProperty("/dealerOptions", aDealers.slice(0, DEALER_LIMIT));
                     },
-                    error: function () {
+                    error: function (oError) {
+                        console.error("Dealer page failed at skip", iSkip, oError);
                         MessageToast.show("Unable to load dealers");
                     }
                 });
@@ -146,6 +163,30 @@ sap.ui.define([
                     MessageToast.show("Unable to load stock types");
                 }
             });
+        },
+
+        // Dropdown options = selected dealers first, then up to DEALER_LIMIT matches
+        _updateDealerOptions: function (sValue) {
+            var oUi = this.getView().getModel("ui");
+            var oMCB = this.byId("dealersMCB");
+            var aKeys = (oUi.getProperty("/selectedDealers") || []).slice();
+            var sQuery = (sValue || "").toLowerCase();
+            var aSelected = [];
+            var aMatches = [];
+
+            oUi.getProperty("/dealers").forEach(function (d) {
+                if (aKeys.indexOf(d.customerId) !== -1) {
+                    aSelected.push(d);
+                } else if (aMatches.length < DEALER_LIMIT &&
+                    (d.customerName + " (" + d.customerId + ")").toLowerCase().indexOf(sQuery) !== -1) {
+                    aMatches.push(d);
+                }
+            });
+
+            oUi.setProperty("/dealerOptions", aSelected.concat(aMatches));
+            // re-apply so the ticks follow the reordered items
+            oMCB.setSelectedKeys([]);
+            oMCB.setSelectedKeys(aKeys);
         },
 
         onFileChange: function (oEvent) {
@@ -424,6 +465,7 @@ sap.ui.define([
             oForm.setProperty("/plant", "");
             oForm.setProperty("/stockType", "");
             oUi.setProperty("/selectedDealers", []);
+            this._updateDealerOptions("");
             oUi.setProperty("/startDate", null);
             oView.byId("startDP").setValue("");
 
