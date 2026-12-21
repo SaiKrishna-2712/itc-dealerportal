@@ -6,208 +6,575 @@ sap.ui.define([
     "sap/m/MessageToast",
     "com/itc/dealerportal/utils/formatter",
     "sap/m/MessageBox"
-], function (BaseController, JSONModel, Filter, FilterOperator, MessageToast, formatter, MessageBox) {
+], function (
+    BaseController,
+    JSONModel,
+    Filter,
+    FilterOperator,
+    MessageToast,
+    formatter,
+    MessageBox
+) {
     "use strict";
 
-    return BaseController.extend("com.itc.dealerportal.controller.ClaimFlag", {
+    return BaseController.extend(
+        "com.itc.dealerportal.controller.ClaimFlag",
+        {
 
-        formatter: formatter,
+            formatter: formatter,
 
-        onInit: function () {
-            this.getView().setModel(new JSONModel(), "claimFlagModel");
-            this._getAllLocks();
-        },
+            // ============================================================
+            // Lifecycle
+            // ============================================================
 
-        _getAllLocks: function () {
-            var oDataModel = this.getOwnerComponent().getModel("portalLockOdataModel");
-            var oClaimFlagModel = this.getView().getModel("claimFlagModel");
+            onInit: function () {
+                var oClaimFlagModel = new JSONModel({
+                    selectedTab: "active",
+                    displayRows: [],
+                    lockedCount: 0,
+                    releasedCount: 0,
 
-            oDataModel.read("/getAllLocks", {
-                success: function (oData) {
-                    var aLocks = oData.results || [];
+                    // Create Lock fields
+                    EndDateTime: null,
+                    Remarks: null
+                });
 
-                    var aLocked = aLocks.filter(function (oLock) {
-                        return oLock.Status === "LOCKED";
-                    });
+                this.getView().setModel(
+                    oClaimFlagModel,
+                    "claimFlagModel"
+                );
 
-                    var aReleased = aLocks.filter(function (oLock) {
-                        return oLock.Status === "RELEASED";
-                    });
+                // Load active lock on initial load
+                this._loadActivePortalLock();
+            },
 
-                    oClaimFlagModel.setProperty("/claimFlags", aLocks);
-                    oClaimFlagModel.setProperty("/locked", aLocked);
-                    oClaimFlagModel.setProperty("/released", aReleased);
+            // ============================================================
+            // Active Portal Lock
+            // ============================================================
 
-                    oClaimFlagModel.setProperty("/lockedCount", aLocked.length);
-                    oClaimFlagModel.setProperty("/releasedCount", aReleased.length);
+            _loadActivePortalLock: function () {
+                var oDataModel =
+                    this.getOwnerComponent()
+                        .getModel("portalLockOdataModel");
 
-                    oClaimFlagModel.setProperty("/selectedTab", "active");
-                    oClaimFlagModel.setProperty("/displayRows", aLocked);
-                }.bind(this),
+                var oClaimFlagModel =
+                    this.getView()
+                        .getModel("claimFlagModel");
 
-                error: function (oError) {
-                    console.error("Error fetching portal locks:", oError);
+                var aFilters = [
+                    new Filter(
+                        "Status",
+                        FilterOperator.EQ,
+                        "LOCKED"
+                    )
+                ];
+
+                oDataModel.read("/PortalLocks", {
+                    filters: aFilters,
+
+                    success: function (oData) {
+                        var aLocked = oData.results || [];
+
+                        oClaimFlagModel.setProperty(
+                            "/displayRows",
+                            aLocked
+                        );
+
+                        oClaimFlagModel.setProperty(
+                            "/lockedCount",
+                            aLocked.length
+                        );
+                    }.bind(this),
+
+                    error: function (oError) {
+                        console.error(
+                            "Error fetching active portal lock:",
+                            oError
+                        );
+
+                        oClaimFlagModel.setProperty(
+                            "/displayRows",
+                            []
+                        );
+
+                        oClaimFlagModel.setProperty(
+                            "/lockedCount",
+                            0
+                        );
+                    }
+                });
+            },
+
+            // ============================================================
+            // History
+            // ============================================================
+
+            _loadHistory: function (aAdditionalFilters) {
+                var oDataModel =
+                    this.getOwnerComponent()
+                        .getModel("portalLockOdataModel");
+
+                var oClaimFlagModel =
+                    this.getView()
+                        .getModel("claimFlagModel");
+
+                var aFilters = [
+                    new Filter(
+                        "Status",
+                        FilterOperator.EQ,
+                        "RELEASED"
+                    )
+                ];
+
+                if (aAdditionalFilters &&
+                    aAdditionalFilters.length) {
+
+                    aFilters = aFilters.concat(
+                        aAdditionalFilters
+                    );
                 }
-            });
-        }, onScheduleNewClaimFlag: function () {
-            if (!this._oCreateClaimFlagDialog) {
 
-                this._oCreateClaimFlagDialog =
-                    sap.ui.xmlfragment(
-                        this.getView().getId(),
-                        "com.itc.dealerportal.view.fragments.ScheduleNewClaimFlag",
-                        this
+                oDataModel.read("/PortalLocks", {
+                    filters: aFilters,
+
+                    success: function (oData) {
+                        var aReleased = oData.results || [];
+
+                        oClaimFlagModel.setProperty(
+                            "/displayRows",
+                            aReleased
+                        );
+
+                        oClaimFlagModel.setProperty(
+                            "/releasedCount",
+                            aReleased.length
+                        );
+                    }.bind(this),
+
+                    error: function (oError) {
+                        console.error(
+                            "Error fetching portal lock history:",
+                            oError
+                        );
+
+                        oClaimFlagModel.setProperty(
+                            "/displayRows",
+                            []
+                        );
+
+                        oClaimFlagModel.setProperty(
+                            "/releasedCount",
+                            0
+                        );
+                    }
+                });
+            },
+
+            // ============================================================
+            // Create Portal Lock
+            // ============================================================
+
+            onScheduleNewClaimFlag: function () {
+                if (!this._oCreateClaimFlagDialog) {
+
+                    this._oCreateClaimFlagDialog =
+                        sap.ui.xmlfragment(
+                            this.getView().getId(),
+                            "com.itc.dealerportal.view.fragments.ScheduleNewClaimFlag",
+                            this
+                        );
+
+                    this.getView().addDependent(
+                        this._oCreateClaimFlagDialog
+                    );
+                }
+
+                this._oCreateClaimFlagDialog.open();
+            },
+
+            onConfirmSubmit: function () {
+                var oDataModel =
+                    this.getOwnerComponent()
+                        .getModel("portalLockOdataModel");
+
+                var oClaimFlagModel =
+                    this.getView()
+                        .getModel("claimFlagModel");
+
+                var oDate =
+                    oClaimFlagModel.getProperty(
+                        "/EndDateTime"
                     );
 
-                this.getView().addDependent(
-                    this._oCreateClaimFlagDialog
-                );
-            }
-
-            this._oCreateClaimFlagDialog.open();
-        },
-
-        onConfirmSubmit: function () {
-            var oDataModel = this.getOwnerComponent().getModel("portalLockOdataModel");
-            var that = this;
-            var oClaimFlagModel = this.getView().getModel("claimFlagModel");
-            var sUrl = "/createLock";
-            var oDate = oClaimFlagModel.getProperty("/EndDateTime");
-
-            if (!oDate) {
-                MessageToast.show("Please select a valid End Date & Time.");
-                return;
-            }
-
-            var currentDateTime = new Date();
-            if (oDate <= currentDateTime) {
-                MessageToast.show("End Date & Time must be in the future.");
-                oClaimFlagModel.setProperty("/EndDateTime", null);
-                return;
-            }
-
-            var sDateTime = oDate.toISOString();
-
-            var oPayload = {
-                "endDateTime": sDateTime,
-                "remarks": oClaimFlagModel.getProperty("/Remarks")
-            };
-
-            oDataModel.create(sUrl, oPayload, {
-                success: function (oData) {
-                    MessageToast.show("Claim Flag created successfully");
-                    that._getAllLocks();
-                    oClaimFlagModel.setProperty("/EndDateTime", null);
-                    oClaimFlagModel.setProperty("/Remarks", null);
-                    that._oCreateClaimFlagDialog.close();
-                },
-                error: function (oError) {
-                    MessageToast.show("Error creating Claim Flag");
+                if (!oDate) {
+                    MessageToast.show(
+                        "Please select a valid End Date & Time."
+                    );
+                    return;
                 }
-            });
-        },
 
-        onConfirmCancel: function () {
-            var oClaimFlagModel = this.getView().getModel("claimFlagModel");
-            oClaimFlagModel.setProperty("/EndDateTime", null);
-            oClaimFlagModel.setProperty("/Remarks", null);
+                var oCurrentDateTime = new Date();
 
-            this._oCreateClaimFlagDialog.close();
-        },
+                if (oDate <= oCurrentDateTime) {
+                    MessageToast.show(
+                        "End Date & Time must be in the future."
+                    );
 
-        onStatusRelease: function (oEvent) {
-            var that = this;
-            var oButton = oEvent.getSource();
+                    oClaimFlagModel.setProperty(
+                        "/EndDateTime",
+                        null
+                    );
 
-            // Get the binding context of the selected row
-            var oContext = oButton.getBindingContext("claimFlagModel");
+                    return;
+                }
 
-            if (!oContext) {
-                MessageToast.show("Unable to identify the lock.");
-                return;
-            }
+                var oPayload = {
+                    endDateTime: oDate.toISOString(),
+                    remarks: oClaimFlagModel.getProperty(
+                        "/Remarks"
+                    )
+                };
 
-            var oLockData = oContext.getObject();
+                oDataModel.create(
+                    "/createLock",
+                    oPayload,
+                    {
+                        success: function () {
+                            MessageToast.show(
+                                "Claim Flag created successfully."
+                            );
 
-            // Get the lock ID
-            var sLockId = oLockData.ID;
+                            oClaimFlagModel.setProperty(
+                                "/EndDateTime",
+                                null
+                            );
 
-            if (!sLockId) {
-                MessageToast.show("Lock ID is missing.");
-                return;
-            }
+                            oClaimFlagModel.setProperty(
+                                "/Remarks",
+                                null
+                            );
 
-            MessageBox.confirm(
-                "Are you sure you want to release this lock?",
-                {
-                    title: "Release Lock",
-                    actions: [
-                        MessageBox.Action.OK,
-                        MessageBox.Action.CANCEL
-                    ],
-                    emphasizedAction: MessageBox.Action.OK,
+                            this._oCreateClaimFlagDialog.close();
 
-                    onClose: function (sAction) {
+                            // Reload active lock
+                            this._loadActivePortalLock();
+                        }.bind(this),
 
-                        if (sAction !== MessageBox.Action.OK) {
-                            return;
-                        }
+                        error: function (oError) {
+                            console.error(
+                                "Error creating Claim Flag:",
+                                oError
+                            );
 
-                        var oDataModel = this.getOwnerComponent()
-                            .getModel("portalLockOdataModel");
+                            MessageBox.error(
+                                "Error creating Claim Flag."
+                            );
+                        }.bind(this)
+                    }
+                );
+            },
 
-                        var sPath = "/updateLock";
+            onConfirmCancel: function () {
+                var oClaimFlagModel =
+                    this.getView()
+                        .getModel("claimFlagModel");
 
-                        var oPayload = {
-                            keyID: sLockId
-                        };
+                oClaimFlagModel.setProperty(
+                    "/EndDateTime",
+                    null
+                );
 
-                        oDataModel.create(
-                            sPath,
-                            oPayload,
-                            {
-                                success: function () {
+                oClaimFlagModel.setProperty(
+                    "/Remarks",
+                    null
+                );
 
-                                    MessageToast.show("Lock released successfully.");
+                if (this._oCreateClaimFlagDialog) {
+                    this._oCreateClaimFlagDialog.close();
+                }
+            },
 
-                                    // Refresh the table data
-                                    that._getAllLocks();
+            // ============================================================
+            // Release Portal Lock
+            // ============================================================
 
-                                }.bind(this),
+            onStatusRelease: function (oEvent) {
+                var oButton = oEvent.getSource();
 
-                                error: function (oError) {
+                var oContext =
+                    oButton.getBindingContext(
+                        "claimFlagModel"
+                    );
 
-                                    console.error("Release lock failed:", oError);
+                if (!oContext) {
+                    MessageToast.show(
+                        "Unable to identify the lock."
+                    );
+                    return;
+                }
 
-                                    MessageBox.error(
-                                        "Failed to release the lock."
-                                    );
-                                }.bind(this)
+                var oLockData =
+                    oContext.getObject();
+
+                var sLockId = oLockData.ID;
+
+                if (!sLockId) {
+                    MessageToast.show(
+                        "Lock ID is missing."
+                    );
+                    return;
+                }
+
+                MessageBox.confirm(
+                    "Are you sure you want to release this lock?",
+                    {
+                        title: "Release Lock",
+
+                        actions: [
+                            MessageBox.Action.OK,
+                            MessageBox.Action.CANCEL
+                        ],
+
+                        emphasizedAction:
+                            MessageBox.Action.OK,
+
+                        onClose: function (sAction) {
+
+                            if (
+                                sAction !==
+                                MessageBox.Action.OK
+                            ) {
+                                return;
                             }
-                        );
-                    }.bind(this)
+
+                            this._releaseLock(
+                                sLockId
+                            );
+                        }.bind(this)
+                    }
+                );
+            },
+
+            _releaseLock: function (sLockId) {
+                var oDataModel =
+                    this.getOwnerComponent()
+                        .getModel("portalLockOdataModel");
+
+                var oPayload = {
+                    keyID: sLockId
+                };
+
+                oDataModel.create(
+                    "/updateLock",
+                    oPayload,
+                    {
+                        success: function () {
+                            MessageToast.show(
+                                "Lock released successfully."
+                            );
+
+                            // Reload active lock
+                            this._loadActivePortalLock();
+                        }.bind(this),
+
+                        error: function (oError) {
+                            console.error(
+                                "Release lock failed:",
+                                oError
+                            );
+
+                            MessageBox.error(
+                                "Failed to release the lock."
+                            );
+                        }.bind(this)
+                    }
+                );
+            },
+
+            // ============================================================
+            // Tab Selection
+            // ============================================================
+
+            onFilterSelect: function (oEvent) {
+                var sKey =
+                    oEvent.getParameter("key");
+
+                var oClaimFlagModel =
+                    this.getView()
+                        .getModel("claimFlagModel");
+
+                oClaimFlagModel.setProperty(
+                    "/selectedTab",
+                    sKey
+                );
+
+                if (sKey === "active") {
+
+                    this._loadActivePortalLock();
+
+                } else if (sKey === "history") {
+
+                    // Clear filters whenever history is opened
+                    this._clearHistoryFilters();
+
+                    // Load complete history
+                    this._loadHistory();
                 }
-            );
-        },
+            },
 
-        onFilterSelect: function (oEvent) {
-            var sSelectedKey = oEvent.getParameter("key");
-            var oClaimFlagModel = this.getView().getModel("claimFlagModel");
+            // ============================================================
+            // History Filters
+            // ============================================================
 
-            oClaimFlagModel.setProperty("/selectedTab", sSelectedKey);
+            onHistoryFilterGo: function () {
+                const oModel =
+                    this.getOwnerComponent().getModel("portalLockOdataModel");
 
-            if (sSelectedKey === "history") {
-                oClaimFlagModel.setProperty(
-                    "/displayRows",
-                    oClaimFlagModel.getProperty("/released")
-                );
-            } else {
-                oClaimFlagModel.setProperty(
-                    "/displayRows",
-                    oClaimFlagModel.getProperty("/locked")
-                );
+                const oClaimFlagModel =
+                    this.getView().getModel("claimFlagModel");
+
+                const sUpdatedBy =
+                    this.byId("idUpdatedByFilter").getValue().trim();
+
+                const oFromDateTime =
+                    this.byId("idUpdatedFromFilter").getDateValue();
+
+                const oToDateTime =
+                    this.byId("idUpdatedToFilter").getDateValue();
+
+                // Validate date/time range
+                if (
+                    oFromDateTime &&
+                    oToDateTime &&
+                    oFromDateTime > oToDateTime
+                ) {
+                    MessageToast.show(
+                        "Updated From must be earlier than Updated To."
+                    );
+                    return;
+                }
+
+                // Base filter
+                const aFilters = [
+                    new Filter(
+                        "Status",
+                        FilterOperator.EQ,
+                        "RELEASED"
+                    )
+                ];
+
+                // Updated By
+                if (sUpdatedBy) {
+                    aFilters.push(
+                        new Filter(
+                            "modifiedBy",
+                            FilterOperator.Contains,
+                            sUpdatedBy
+                        )
+                    );
+                }
+
+                // Date/time filters
+                const aDateFilters = [];
+
+                if (oFromDateTime) {
+                    aDateFilters.push(
+                        new Filter(
+                            "modifiedAt",
+                            FilterOperator.GE,
+                            oFromDateTime
+                        )
+                    );
+                }
+
+                if (oToDateTime) {
+                    aDateFilters.push(
+                        new Filter(
+                            "modifiedAt",
+                            FilterOperator.LE,
+                            oToDateTime
+                        )
+                    );
+                }
+
+                // IMPORTANT:
+                // From and To must be combined using AND
+                if (aDateFilters.length > 0) {
+                    aFilters.push(
+                        new Filter({
+                            filters: aDateFilters,
+                            and: true
+                        })
+                    );
+                }
+
+                oModel.read("/PortalLocks", {
+                    filters: aFilters,
+
+                    success: function (oData) {
+                        const aResults = oData.results || [];
+
+                        oClaimFlagModel.setProperty(
+                            "/displayRows",
+                            aResults
+                        );
+
+                        oClaimFlagModel.setProperty(
+                            "/releasedCount",
+                            aResults.length
+                        );
+                    }.bind(this),
+
+                    error: function (oError) {
+                        console.error(
+                            "Failed to fetch portal lock history:",
+                            oError
+                        );
+                    }
+                });
+            },
+
+            onHistoryFilterReset: function () {
+                this.byId("idUpdatedByFilter").setValue("");
+                this.byId("idUpdatedFromFilter").setDateValue(null);
+                this.byId("idUpdatedToFilter").setDateValue(null);
+
+                this._loadHistory();
+            },
+
+            _clearHistoryFilters: function () {
+                var oUpdatedBy =
+                    this.byId(
+                        "idUpdatedByFilter"
+                    );
+
+                var oUpdatedFrom =
+                    this.byId(
+                        "idUpdatedFromFilter"
+                    );
+
+                var oUpdatedTo =
+                    this.byId(
+                        "idUpdatedToFilter"
+                    );
+
+                if (oUpdatedBy) {
+                    oUpdatedBy.setValue("");
+                }
+
+                if (oUpdatedFrom) {
+                    oUpdatedFrom.setDateValue(
+                        null
+                    );
+                }
+
+                if (oUpdatedTo) {
+                    oUpdatedTo.setDateValue(
+                        null
+                    );
+                }
             }
-        }
 
-    });
+        }
+    );
 });
