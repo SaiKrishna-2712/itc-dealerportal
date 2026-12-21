@@ -1,5 +1,8 @@
 {
   "description": "Security profile of called application",
+  "foreign-scope-references": [
+    "user_attributes"
+  ],
   "scopes": [],
   "attributes": [],
   "role-templates": []

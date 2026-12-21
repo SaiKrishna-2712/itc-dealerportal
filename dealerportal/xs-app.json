@@ -17,9 +17,10 @@
       "csrfProtection": false
     },
     {
-      "source": "^/user-api/currentUser$",
-      "target": "/currentUser",
-      "service": "sap-approuter-userapi"
+      "source": "^/user-api(.*)",
+      "target": "$1",
+      "service": "sap-approuter-userapi",
+      "authenticationType": "xsuaa"
     },
     {
       "source": "^/resources/(.*)$",

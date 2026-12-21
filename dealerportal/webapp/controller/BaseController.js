@@ -91,38 +91,6 @@ sap.ui.define([
       return oFormData;
     },
 
-    getCurrentUserDetails: function (controller) {
-      var that = this;
-      var sUrl = "user-api/currentUser";
-      var oUserModel = this.getOwnerComponent().getModel("userModel");
-
-      this.doAjax(sUrl, "GET", null, function (oData) {
-        // Create initials
-        const initials = `${oData.firstname?.[0] || ""}${oData.lastname?.[0] || ""}`.toUpperCase();
-
-        // Create and set user model
-        var oUserData = {
-          fullName: `${oData.firstname || ""} ${oData.lastname || ""}`,
-          email: oData.email || "",
-          initials: initials,
-          firstname: oData.firstname,
-          userName: `${oData.lastname || ""} ${oData.firstname || ""}`
-        };
-        oUserModel.setData(oUserData);
-
-        // Update avatar initials dynamically
-        const oAvatar = controller.byId("profileAvatar");
-        if (oAvatar) {
-          oAvatar.setInitials(initials);
-        }
-        console.log(oData);
-
-      }, function (oError) {
-        console.log(oError);
-      });
-    },
-
-
     getRouter() {
       return this.getOwnerComponent().getRouter();
     },
