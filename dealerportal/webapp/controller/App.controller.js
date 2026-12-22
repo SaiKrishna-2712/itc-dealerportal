@@ -160,19 +160,21 @@ sap.ui.define([
                     }
 
                     /*
-                     * Initialize authorization service
-                     */
-                    AuthorizationService.initialize(
-                        oData
-                    );
-
-                    /*
                      * User is authorized
                      */
                     oAuthorizationModel.setProperty(
                         "/authorized",
                         true
                     );
+
+                    /*
+                     * Initialize authorization service
+                     */
+                    AuthorizationService.initialize(
+                        oData
+                    );
+
+                    
                     /*
                     * Calculate UI permissions
                     */
