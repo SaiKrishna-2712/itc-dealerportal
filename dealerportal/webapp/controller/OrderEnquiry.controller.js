@@ -9,8 +9,6 @@ sap.ui.define([
     "sap/m/Label",
     "sap/m/Button",
     "sap/m/MessageBox",
-    "sap/m/Token",
-    "com/itc/dealerportal/utils/service/CustomerValueHelp",
     "sap/m/ResponsivePopover",
     "sap/m/Toolbar",
     "sap/m/SearchField",
@@ -18,7 +16,7 @@ sap.ui.define([
     "sap/m/StandardListItem",
     "sap/ui/Device",
     "sap/ui/core/BusyIndicator"
-], function (Controller, JSONModel, Filter, FilterOperator, MessageToast, Dialog, Input, Label, Button, MessageBox, Token, CustomerValueHelp,
+], function (Controller, JSONModel, Filter, FilterOperator, MessageToast, Dialog, Input, Label, Button, MessageBox,
     ResponsivePopover, Toolbar, SearchField, List, StandardListItem, Device, BusyIndicator) {
     "use strict";
 
@@ -45,6 +43,7 @@ sap.ui.define([
             bundles: [],
             selectedBundleIcon: "sap-icon://unfavorite",
             selectedBundleColor: "#6a6d70",
+            customers: [],
             locations: [],
             packingTypes: [],
             form: createForm(),
@@ -108,67 +107,22 @@ sap.ui.define([
                         return;
                     }
                     this._sCustomerId = sCustomerId;
-                    this._readCustomers(sCustomerId);
+
+                    var sName = String(oResult.customerName || "").trim();
+                    var oModel = this.getView().getModel("oe");
+                    oModel.setProperty("/customers", [{
+                        key: sCustomerId,
+                        text: sName ? sCustomerId + " - " + sName : sCustomerId
+                    }]);
+                    if (!oModel.getProperty("/form/customer")) {
+                        oModel.setProperty("/form/customer", sCustomerId);
+                    }
+                    this._updateSelectionState();
                 }.bind(this),
                 error: function () {
                     MessageToast.show("Unable to load the logged-in customer.");
                 }
             });
-        },
-
-        _readCustomers: function (sCustomerId) {
-            this._oDealerModel.read("/Customers", {
-                filters: [new Filter("Customer_ID", FilterOperator.EQ, sCustomerId)],
-                success: function (oData) {
-                    var oCustomer = (oData.results || [])[0];
-                    if (!oCustomer) {
-                        return;
-                    }
-                    this._oOwnCustomer = {
-                        id: sCustomerId,
-                        name: oCustomer.Customer_Name || "",
-                        path: "/" + this._oDealerModel.getKey(oCustomer)
-                    };
-                    if (!this.byId("oeCustomer").getTokens().length) {
-                        this._setCustomer(this._oOwnCustomer);
-                    }
-                }.bind(this),
-                error: function () {
-                    MessageToast.show("Unable to load customers.");
-                }
-            });
-        },
-
-        onCustomerValueHelp: function () {
-            CustomerValueHelp.open(this.getView(), this.byId("oeCustomer"), {
-                onChange: this._syncCustomer.bind(this)
-            });
-        },
-
-        onCustomerTokenUpdate: function () {
-            // tokenUpdate fires before the token is actually removed
-            setTimeout(this._syncCustomer.bind(this), 0);
-        },
-
-        _setCustomer: function (oCustomer) {
-            var oInput = this.byId("oeCustomer");
-            oInput.removeAllTokens();
-            if (oCustomer && oCustomer.id) {
-                var oToken = new Token({ key: oCustomer.id, text: oCustomer.name });
-                oToken.data("name", oCustomer.name);
-                oToken.data("path", oCustomer.path);
-                oInput.addToken(oToken);
-            }
-            this._syncCustomer();
-        },
-
-        _syncCustomer: function () {
-            var oInput = this.byId("oeCustomer");
-            var oToken = oInput.getTokens()[0];
-            var sId = CustomerValueHelp.getKey(oInput);
-            oInput.setValue(oToken ? sId + " - " + oToken.data("name") : "");
-            this.getView().getModel("oe").setProperty("/form/customer", sId);
-            this._updateSelectionState();
         },
 
         /* Locations and diameters */
@@ -408,9 +362,6 @@ sap.ui.define([
             });
             oModel.setProperty("/form", oForm);
             oModel.setProperty("/showInventory", false);
-            if (oForm.customer !== CustomerValueHelp.getKey(this.byId("oeCustomer"))) {
-                this._setCustomer({ id: oForm.customer, name: oFavorite.customerName, path: "" });
-            }
 
             var oBundle = (oModel.getProperty("/bundles") || []).find(function (oItem) {
                 return oItem.key === oFavorite.bundleKey;
@@ -515,8 +466,12 @@ sap.ui.define([
 
         onResetForm: function () {
             var oModel = this.getView().getModel("oe");
-            oModel.setProperty("/form", createForm());
-            this._setCustomer(this._oOwnCustomer);
+            var oForm = createForm();
+            var bHasOwnCustomer = oModel.getProperty("/customers").some(function (oCustomer) {
+                return oCustomer.key === this._sCustomerId;
+            }.bind(this));
+            oForm.customer = bHasOwnCustomer ? this._sCustomerId : "";
+            oModel.setProperty("/form", oForm);
             oModel.setProperty("/inventory", []);
             oModel.setProperty("/showInventory", false);
             this._syncPackingTypes();
