@@ -37,8 +37,8 @@
                                 </ComboBox>
                             </VBox>
                             <VBox>
-                                <Label text="{i18n>materialNumber}" labelFor="oeMaterial"/>
-                                <Input id="oeMaterial" width="100%" placeholder="{i18n>select}" value="{oe>/form/material}"
+                                <Label text="{i18n>materialType}" labelFor="oeMaterial"/>
+                                <Input id="oeMaterial" width="100%" placeholder="{i18n>select}" value="{oe>/form/materialType}"
                                     showValueHelp="true" valueHelpOnly="true" valueHelpIconSrc="sap-icon://slim-arrow-down"
                                     valueHelpRequest=".onMaterialValueHelp"/>
                                 <Text class="dpOrderMaterialHint" text="{oe>/form/materialDescription}"/>
