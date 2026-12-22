@@ -89,7 +89,7 @@
                                 gridTemplateColumns="repeat(5, minmax(0, 1fr)) minmax(12rem, auto)"
                                 gridGap="1rem">
 
-                                <!-- Customer -->
+                                <!-- Customer IDs from the Payments response; no Customers API call -->
                                 <ComboBox
                                     width="100%"
                                     maxPickerHeight="12rem"
@@ -97,7 +97,6 @@
                                     placeholder="{i18n>customer}"
                                     selectedKey="{filter>/customer}"
                                     items="{payments>/customers}">
-
                                     <core:Item
                                         key="{payments>key}"
                                         text="{payments>name}"/>

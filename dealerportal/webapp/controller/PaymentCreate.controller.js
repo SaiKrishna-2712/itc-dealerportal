@@ -1,9 +1,11 @@
 sap.ui.define([
   "com/itc/dealerportal/controller/BaseController",
   "sap/ui/model/json/JSONModel",
+  "sap/ui/model/Filter",
+  "sap/ui/model/FilterOperator",
   "sap/ui/core/format/DateFormat",
   "sap/m/MessageToast"
-], (BaseController, JSONModel, DateFormat, MessageToast) => {
+], (BaseController, JSONModel, Filter, FilterOperator, DateFormat, MessageToast) => {
   "use strict";
 
   const DATE_FORMAT = DateFormat.getDateInstance({ pattern: "yyyy-MM-dd" });
@@ -284,12 +286,36 @@ sap.ui.define([
       }
     },
 
+    _loadFilteredPaymentsOData(oForm) {
+      const oODataModel = this.getOwnerComponent().getModel("paymentFinanceV4OdataModel");
+      if (!oODataModel) {
+        console.error("Payment Finance OData V4 model is not configured");
+        return Promise.resolve([]);
+      }
+
+      const aFilters = [
+        new Filter("customer", FilterOperator.EQ, oForm.customer),
+        new Filter("paymentTypeCode", FilterOperator.EQ, oForm.paymentType)
+      ];
+      const oBinding = oODataModel.bindList("/payments", null, null, aFilters);
+      return oBinding.requestContexts(0, 100).then((aContexts) => {
+        const aPayments = aContexts.map((oContext) => oContext.getObject());
+        console.log("Filtered payments API response:", aPayments);
+        return aPayments;
+      }).catch((oError) => {
+        console.error("Unable to load filtered payments", oError);
+        MessageToast.show("Unable to load filtered payments");
+        return [];
+      }).finally(() => oBinding.destroy());
+    },
+
     onSearch() {
       if (!this._validateCustomerAndPaymentType()) {
         return;
       }
 
       const oForm = this.getView().getModel("form").getData();
+      this._loadFilteredPaymentsOData(oForm);
       const oUi = this.getView().getModel("ui");
       const oOptions = this.getView().getModel("options");
       const aAll = oOptions.getProperty("/openItems") || [];

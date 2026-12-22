@@ -18,7 +18,6 @@ sap.ui.define([
 
             this._loadClaimTypes();
             this._loadSubClaimTypes();
-            this._loadCustomers();
             this._loadBusinessAreas();
 
             this.getOwnerComponent().getRouter()
@@ -30,8 +29,7 @@ sap.ui.define([
             this.getView().getModel("ui").setData(this._getDefaultUi());
             this.getView().getModel("filter").setData(this._getDefaultFilters());
             this.getView().getModel("claimEntry").setData(this._getDefaultClaimEntry());
-            this._clearSearchValidation();
-            this._loadClaims();
+            this.getView().getModel("claims").setProperty("/claims", []);
         },
 
         _getDefaultUi: function () {
@@ -104,33 +102,6 @@ sap.ui.define([
                 return oType.key === "02";
             });
             return oQuality ? oQuality.subTypes : [];
-        },
-
-        _loadCustomers: function () {
-            var oRequest = new JSONModel();
-            oRequest.loadData(
-                "/pspd_routing/odata/v4/zdealerportal/Customers",
-                null,
-                true,
-                "GET",
-                false,
-                false,
-                { Accept: "application/json" }
-            ).then(function () {
-                var oData = oRequest.getData();
-                var aCustomers = (Array.isArray(oData) ? oData : (oData.value || []))
-                    .map(function (oCustomer) {
-                        var sId = String(oCustomer.Customer_ID || "").trim();
-                        var sName = String(oCustomer.Customer_Name || "").trim();
-                        return sId && sName ? { key: sId, name: sName } : null;
-                    })
-                    .filter(Boolean);
-                this._aCustomers = aCustomers;
-                this.getView().getModel("filter").setProperty("/customers", aCustomers);
-            }.bind(this)).catch(function (oError) {
-                console.error("Unable to load customers", oError);
-                MessageToast.show("Unable to load customers");
-            });
         },
 
         _loadBusinessAreas: function () {
@@ -269,46 +240,6 @@ sap.ui.define([
             this.byId("subClaimType").setValueState("None");
         },
 
-        _validateSearchFilters: function () {
-            var oFilters = this.getView().getModel("filter").getData();
-            var aRequiredFields = [
-                ["claimCustomer", oFilters.customer],
-                ["claimType", oFilters.claimType],
-                ["claimBusinessArea", oFilters.businessArea],
-                ["claimInvoiceNumber", oFilters.invoiceNumber],
-                ["claimGstInvoiceNumber", oFilters.gstInvoiceNumber]
-            ];
-            if (String(oFilters.claimType || "").padStart(2, "0") !== "08") {
-                aRequiredFields.push(["subClaimType", oFilters.subClaimType]);
-            }
-
-            var bValid = true;
-            var sRequiredMessage = this.getView().getModel("i18n").getResourceBundle().getText("requiredField");
-            aRequiredFields.forEach(function (aField) {
-                var oControl = this.byId(aField[0]);
-                var bMissing = !String(aField[1] == null ? "" : aField[1]).trim();
-                oControl.setValueState(bMissing ? "Error" : "None");
-                oControl.setValueStateText(bMissing ? sRequiredMessage : "");
-                bValid = bValid && !bMissing;
-            }.bind(this));
-
-            if (!bValid) {
-                MessageToast.show(this.getView().getModel("i18n").getResourceBundle().getText("claimSearchRequiredFields"));
-            }
-            return bValid;
-        },
-
-        _clearSearchValidation: function () {
-            ["claimCustomer", "claimType", "subClaimType", "claimBusinessArea", "claimInvoiceNumber", "claimGstInvoiceNumber"]
-                .forEach(function (sId) {
-                    var oControl = this.byId(sId);
-                    if (oControl) {
-                        oControl.setValueState("None");
-                        oControl.setValueStateText("");
-                    }
-                }.bind(this));
-        },
-
         _matchesText: function (aValues, sQuery) {
             if (!sQuery) {
                 return true;
@@ -391,74 +322,87 @@ sap.ui.define([
 
         onResetFilters: function () {
             this.getView().getModel("filter").setData(this._getDefaultFilters());
-            this._clearSearchValidation();
             this.getView().getModel("ui").setData(this._getDefaultUi());
-            this._loadClaims();
+            this.getView().getModel("claims").setProperty("/claims", []);
         },
 
         onSearch: function (oEvent) {
-            if (!this._validateSearchFilters()) {
-                return;
-            }
             this._loadClaims();
         },
 
         _loadClaims: function () {
             var oView = this.getView();
-            var oRequest = new JSONModel();
+            var oModel = this.getOwnerComponent().getModel("paymentFinanceV4OdataModel");
+            var oFilters = oView.getModel("filter").getData();
+            var aSplitNumbers = function (sValue) {
+                return String(sValue || "").split(/[\n,;]+/).map(function (sItem) {
+                    return sItem.trim();
+                }).filter(Boolean);
+            };
+            var oCriteria = {
+                customer: String(oFilters.customer || ""),
+                claimType: String(oFilters.claimType || ""),
+                subClaimType: String(oFilters.subClaimType || ""),
+                businessArea: String(oFilters.businessArea || ""),
+                invoicingLocation: String(oFilters.invoicingLocation || ""),
+                docDateFrom: String(oFilters.docDateFrom || ""),
+                docDateTo: String(oFilters.docDateTo || ""),
+                consignee: String(oFilters.consignee || ""),
+                product: String(oFilters.product || ""),
+                invoiceNumbers: aSplitNumbers(oFilters.invoiceNumber),
+                gstInvoiceNumbers: aSplitNumbers(oFilters.gstInvoiceNumber),
+                inProcessClaims: !!oFilters.inProcess
+            };
+            if (!oModel) {
+                MessageToast.show("Unable to search claims");
+                return;
+            }
             oView.setBusy(true);
-            oRequest.loadData(
-                "/pspd_routing/odata/v4/finance/getClaims",
-                null,
-                true,
-                "GET",
-                false,
-                false,
-                { Accept: "application/json" }
-            ).then(function () {
-                var oData = oRequest.getData();
+            var oOperation = oModel.bindContext("/searchClaimInvoices(...)");
+            oOperation.setParameter("criteria", oCriteria);
+            oOperation.execute().then(function () {
+                var oData = oOperation.getBoundContext().getObject();
                 var aClaims = this._getODataResults(oData).map(function (oClaim) {
-                    var sInvoiceNumber = oClaim.invoiceNumber || oClaim.InvoiceNumber || oClaim.invoiceNo || "";
-                    var sDocNo = oClaim.docNo || oClaim.DocNo || sInvoiceNumber;
+                    var sDocNo = oClaim.docNo || "";
                     return Object.assign({}, oClaim, {
-                        selected: !!oClaim.selected,
-                        customer: oClaim.customer || oClaim.customerId || oClaim.Customer_ID || oClaim.Customer_Name || "",
-                        customerId: oClaim.customerId || oClaim.Customer_ID || "",
-                        customerName: oClaim.customerName || oClaim.Customer_Name || "",
-                        claimYear: String(oClaim.claimYear || oClaim.ClaimYear || ""),
-                        claimType: oClaim.claimType || oClaim.ClaimType || oClaim.claimTypeName || "",
-                        claimTypeCode: oClaim.claimTypeCode || oClaim.ClaimTypeCode || "",
-                        invoiceNumber: sInvoiceNumber,
-                        gstInvoiceNumber: oClaim.gstInvoiceNumber || oClaim.GSTInvoiceNumber || oClaim.gstInvoiceNo || "",
+                        selected: false,
+                        customer: oCriteria.customer,
+                        customerId: oCriteria.customer,
+                        claimType: oCriteria.claimType,
+                        claimTypeCode: oCriteria.claimType,
+                        subClaimType: oCriteria.subClaimType,
+                        subClaimTypeCode: oCriteria.subClaimType,
+                        invoiceNumber: sDocNo,
+                        gstInvoiceNumber: oClaim.gstInvoiceNo || "",
                         docNo: sDocNo,
-                        docDate: (oClaim.docDate || oClaim.DocDate) ? String(oClaim.docDate || oClaim.DocDate).slice(0, 10) : "",
-                        businessArea: oClaim.businessArea || oClaim.BusinessArea || "",
-                        businessAreaCode: oClaim.businessAreaCode || oClaim.BusinessAreaCode || "",
-                        claimValue: Number(oClaim.claimValue || oClaim.ClaimValue) || 0,
-                        claimStatus: oClaim.status || oClaim.Status || oClaim.claimStatus || "",
-                        subClaimType: oClaim.subClaimType || oClaim.SubClaimType || "",
-                        subClaimTypeCode: oClaim.subClaimTypeCode || oClaim.SubClaimTypeCode || "",
-                        consignee: oClaim.consignee || oClaim.Consignee || "",
-                        deliveryOrder: oClaim.deliveryOrder || oClaim.DeliveryOrder || "",
-                        item: oClaim.item || oClaim.Item || "",
-                        complaintRef: oClaim.complaintRef || oClaim.ComplaintRef || "",
-                        paymentStatus: oClaim.paymentStatus || oClaim.PaymentStatus || "",
-                        invoicingLocation: oClaim.invoicingLocation || oClaim.InvoicingLocation || "",
-                        invoicingLocationCode: oClaim.invoicingLocationCode || oClaim.InvoicingLocationCode || "",
-                        product: oClaim.product || oClaim.Product || "",
-                        sTaxType: oClaim.sTaxType || oClaim.STaxType || "",
-                        reLaunch: !!(oClaim.reLaunch || oClaim.ReLaunch),
-                        recentRejectedClaim: oClaim.recentRejectedClaim || oClaim.RecentRejectedClaim || ""
+                        deliveryOrder: oClaim.deliveryNo || "",
+                        item: oClaim.itemNo || "",
+                        complaintRef: oClaim.complaintRefNo || "",
+                        docDate: oClaim.docDate ? String(oClaim.docDate).slice(0, 10) : "",
+                        businessArea: oClaim.businessArea || "",
+                        paymentStatus: oClaim.paymentStatus || "",
+                        consignee: oClaim.consignee || "",
+                        product: oClaim.product || "",
+                        sTaxType: oClaim.staxType || "",
+                        claimStatus: oClaim.claimStatus || "",
+                        reLaunch: !!oClaim.relaunch,
+                        recentRejectedClaim: oClaim.recentRejected ? "Yes" : "",
+                        invoiceAmount: Number(oClaim.invAmount) || 0,
+                        invoiceQuantity: oClaim.invQty == null ? "" : oClaim.invQty,
+                        claimHistory: oClaim.claimHistory || "",
+                        claimQuantity: oClaim.claimQty == null ? "" : oClaim.claimQty,
+                        claimBasis: oClaim.claimBasis || "",
+                        crmReferenceNumber: oClaim.crmRefNo || "",
+                        claimValue: 0
                     });
                 });
-                var aFilteredClaims = this._applyClaimFilters(aClaims);
-                oView.getModel("claims").setProperty("/claims", aFilteredClaims);
+                oView.getModel("claims").setProperty("/claims", aClaims);
                 oView.getModel("ui").setProperty("/searched", true);
-                oView.getModel("ui").setProperty("/resultCount", aFilteredClaims.length);
+                oView.getModel("ui").setProperty("/resultCount", aClaims.length);
                 this._updateSelectedCount();
             }.bind(this)).catch(function (oError) {
-                console.error("Unable to load claims", oError);
-                MessageToast.show("Unable to load claims");
+                console.error("Unable to search claim invoices", oError);
+                MessageToast.show("Unable to search claims");
             }).finally(function () {
                 oView.setBusy(false);
             });

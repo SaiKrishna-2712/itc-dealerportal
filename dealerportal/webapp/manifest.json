@@ -41,6 +41,13 @@
           "odataVersion": "2.0"
         }
       },
+      "paymentFinanceV4Service": {
+        "uri": "/pspd_routing/odata/v4/finance/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      },
       "portalLockService": {
         "uri": "/pspd_routing/odata/v2/portal-lock/",
         "type": "OData",
@@ -115,6 +122,16 @@
         "preload": true,
         "settings": {
           "useBatch": false
+        }
+      },
+      "paymentFinanceV4OdataModel": {
+        "dataSource": "paymentFinanceV4Service",
+        "type": "sap.ui.model.odata.v4.ODataModel",
+        "preload": true,
+        "settings": {
+          "operationMode": "Server",
+          "synchronizationMode": "None",
+          "groupId": "$direct"
         }
       },
       "portalLockOdataModel": {
