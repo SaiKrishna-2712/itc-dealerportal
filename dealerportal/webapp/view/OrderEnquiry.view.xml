@@ -39,7 +39,15 @@
                             </VBox>
                             <VBox>
                                 <Label text="{i18n>materialNumber}" labelFor="oeMaterial"/>
-                                <Input id="oeMaterial" value="{oe>/form/material}" showValueHelp="true" valueHelpRequest=".onMaterialValueHelp" change=".onFormChange"/>
+                                <Input id="oeMaterial" value="{oe>/form/material}" change=".onFormChange"
+                                    showValueHelp="true" valueHelpIconSrc="sap-icon://slim-arrow-down" valueHelpRequest=".onMaterialValueHelp"
+                                    showSuggestion="true" filterSuggests="false" startSuggestion="1"
+                                    suggest=".onMaterialSuggest" suggestionItemSelected=".onMaterialSelected"
+                                    suggestionItems="{oe>/materials}">
+                                    <suggestionItems>
+                                        <core:ListItem text="{oe>Material_code}" additionalText="{oe>Description}"/>
+                                    </suggestionItems>
+                                </Input>
                                 <Text class="dpOrderMaterialHint" text="{oe>/form/materialDescription}"/>
                             </VBox>
                             <VBox>

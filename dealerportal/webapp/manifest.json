@@ -120,7 +120,7 @@
         "type": "sap.ui.model.odata.v2.ODataModel",
         "preload": true,
         "settings": {
-          "useBatch": false
+          "useBatch": true
         }
       },
       "paymentFinanceOdataModel": {
