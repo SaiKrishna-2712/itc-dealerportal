@@ -26,9 +26,9 @@
                         <grid:CSSGrid class="dpOrderEnquiryFormGrid" gridTemplateColumns="repeat(5, minmax(0, 1fr))" gridGap="0.75rem">
                             <VBox>
                                 <Label text="{i18n>selectCustomer}" labelFor="oeCustomer"/>
-                                <MultiInput id="oeCustomer" class="dpOeCustomer" width="100%" placeholder="{i18n>select}"
-                                    showValueHelp="true" valueHelpOnly="true" valueHelpIconSrc="sap-icon://slim-arrow-down"
-                                    valueHelpRequest=".onCustomerValueHelp" tokenUpdate=".onCustomerTokenUpdate"/>
+                                <ComboBox id="oeCustomer" width="100%" placeholder="{i18n>select}" selectedKey="{oe>/form/customer}" selectionChange=".onFormChange" items="{oe>/customers}">
+                                    <core:Item key="{oe>key}" text="{oe>text}"/>
+                                </ComboBox>
                             </VBox>
                             <VBox>
                                 <Label text="{i18n>requirementLocation}" labelFor="oeLocation"/>
