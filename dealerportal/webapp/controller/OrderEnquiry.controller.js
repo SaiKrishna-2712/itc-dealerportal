@@ -196,8 +196,9 @@ sap.ui.define([
                     var oContext = oSelectEvent.getParameter("listItem").getBindingContext();
                     this._sMaterialPath = oContext.getPath();
                     oViewModel.setProperty("/form/material", oContext.getProperty("Material_code"));
-                    oViewModel.setProperty("/form/materialType", oContext.getProperty("Material_Type"));
                     this.onFormChange();
+                    console.log("Selected material", oContext.getObject());
+                    oViewModel.setProperty("/form/materialType", oSelectEvent.getParameter("listItem").getInfo());
                     oPopover.close();
                 }.bind(this)
             });
@@ -315,7 +316,9 @@ sap.ui.define([
                     }
                     var oMaterial = (oData.results || [])[0];
                     oModel.setProperty("/form/materialDescription", oMaterial ? oMaterial.Description : "");
-                    oModel.setProperty("/form/materialType", oMaterial ? oMaterial.Material_Type : "");
+                    if (oMaterial && oMaterial.Material_Type) {
+                        oModel.setProperty("/form/materialType", oMaterial.Material_Type);
+                    }
                 }.bind(this),
                 error: function () {
                     MessageToast.show("Unable to load the material description.");
