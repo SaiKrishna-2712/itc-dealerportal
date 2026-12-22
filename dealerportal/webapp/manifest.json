@@ -48,6 +48,20 @@
           "odataVersion": "4.0"
         }
       },
+      "salesService": {
+        "uri": "/pspd_routing/odata/v2/sales/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "2.0"
+        }
+      },
+      "codeListService": {
+        "uri": "/pspd_routing/odata/v2/code-list/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "2.0"
+        }
+      },
       "portalLockService": {
         "uri": "/pspd_routing/odata/v2/portal-lock/",
         "type": "OData",
@@ -113,7 +127,7 @@
         "type": "sap.ui.model.odata.v2.ODataModel",
         "preload": true,
         "settings": {
-          "useBatch": true
+          "useBatch": false
         }
       },
       "paymentFinanceOdataModel": {
@@ -132,6 +146,22 @@
           "operationMode": "Server",
           "synchronizationMode": "None",
           "groupId": "$direct"
+        }
+      },
+      "salesOdataModel": {
+        "dataSource": "salesService",
+        "type": "sap.ui.model.odata.v2.ODataModel",
+        "preload": true,
+        "settings": {
+          "useBatch": false
+        }
+      },
+      "codeListOdataModel": {
+        "dataSource": "codeListService",
+        "type": "sap.ui.model.odata.v2.ODataModel",
+        "preload": true,
+        "settings": {
+          "useBatch": false
         }
       },
       "portalLockOdataModel": {

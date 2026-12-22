@@ -1,94 +1,57 @@
 sap.ui.define([
     "sap/ui/core/mvc/Controller",
     "sap/ui/model/json/JSONModel",
+    "sap/ui/model/Filter",
+    "sap/ui/model/FilterOperator",
     "sap/m/MessageToast",
     "sap/m/Dialog",
     "sap/m/Input",
     "sap/m/Label",
     "sap/m/Button",
-    "sap/m/MessageBox"
-], function (Controller, JSONModel, MessageToast, Dialog, Input, Label, Button, MessageBox) {
+    "sap/m/MessageBox",
+    "sap/m/SearchField",
+    "sap/m/List",
+    "sap/m/StandardListItem"
+], function (Controller, JSONModel, Filter, FilterOperator, MessageToast, Dialog, Input, Label, Button, MessageBox, SearchField, List, StandardListItem) {
     "use strict";
 
-    function createModelData() {
+    var MATERIAL_TYPES = ["ZHAL", "ZFER"];
+    var MATERIAL_PAGE_SIZE = 20;
+    // Confirm these names against the Plants response
+    var PLANT_KEY_FIELD = "Plant_code";
+    var PLANT_TEXT_FIELD = "Description";
+
+    function createForm() {
         return {
-            bundles: [
-                { key: "standard", text: "Standard Sheet Bundle", icon: "sap-icon://favorite" },
-                { key: "full-reel", text: "Full Reel Order", icon: "sap-icon://unfavorite" },
-                { key: "bulk-sheet-1", text: "Bulk Sheet Order", icon: "sap-icon://unfavorite" },
-                { key: "bulk-sheet-2", text: "Bulk Sheet Order", icon: "sap-icon://unfavorite" },
-                { key: "bulk-sheet-3", text: "Bulk Sheet Order", icon: "sap-icon://unfavorite" }
-            ],
-            selectedBundleIcon: "sap-icon://favorite",
-            selectedBundleColor: "#e3b341",
-            customers: [
-                { key: "42-CH JAVA & COMPANY", text: "42-CH JAVA & COMPANY" },
-                { key: "43-ACME TRADERS", text: "43-ACME TRADERS" },
-                { key: "CH JAVA & COMPANY", text: "CH JAVA & COMPANY" }
-            ],
-            locations: [
-                { key: "2000-BCM", text: "2000 - BCM" },
-                { key: "2100-BCM", text: "2100 - BCM" }
-            ],
-            packingTypes: [
-                { key: "sheet-bundles", text: "Sheet in Bundles" },
-                { key: "typed-text", text: "Typed text" }
-            ],
-            form: {
-                bundle: "standard",
-                customer: "",
-                location: "",
-                material: "SCLHS0230 - CARTE LUMINA...",
-                materialDescription: "SCLHS0230 - CARTE LUMINA HARD SIZED...",
-                packingType: "typed-text",
-                innerDiameter: "",
-                outerDiameter: "",
-                width: "58.5",
-                length: "63.5",
-                orderQuantity: 50
-            },
-            inventory: [
-                { material: "RBCXB0300", length: "12A", innerDiameter: "130", outerDiameter: "", batchQuantity: "745", machineId: "BPM5", packingType: "NRP", batchNumber: "005623433", bundleNumber: "90809809809", selected: false },
-                { material: "RBCXB0300", length: "12A", innerDiameter: "130", outerDiameter: "", batchQuantity: "891", machineId: "BPM5", packingType: "NRP", batchNumber: "005623433", bundleNumber: "90809809809", selected: false },
-                { material: "RBCXB0300", length: "12A", innerDiameter: "130", outerDiameter: "", batchQuantity: "891", machineId: "BPM5", packingType: "NRP", batchNumber: "005623433", bundleNumber: "90809809809", selected: false }
-            ],
-            favorites: [
-                {
-                    name: "Standard Sheet Bundle",
-                    bundleKey: "standard",
-                    customerName: "42-CH JAVA & COMPANY",
-                    lastUpdated: "20-Oct-2026",
-                    form: {
-                        customer: "42-CH JAVA & COMPANY", location: "2000-BCM", material: "SCLHS0230 - CARTE LUMINA...",
-                        materialDescription: "SCLHS0230 - CARTE LUMINA HARD SIZED...", packingType: "sheet-bundles",
-                        innerDiameter: "", outerDiameter: "", width: "58.5", length: "63.5"
-                    }
-                },
-                {
-                    name: "Full Reel Order",
-                    bundleKey: "full-reel",
-                    customerName: "43-ACME TRADERS",
-                    lastUpdated: "20-Oct-2026",
-                    form: {
-                        customer: "43-ACME TRADERS", location: "2100-BCM", material: "RBCXB0300",
-                        materialDescription: "Full reel material", packingType: "typed-text",
-                        innerDiameter: "130", outerDiameter: "130", width: "58.5", length: "63.5"
-                    }
-                },
-                {
-                    name: "Bulk Sheet Order",
-                    bundleKey: "bulk-sheet-1",
-                    customerName: "42-CH JAVA & COMPANY",
-                    lastUpdated: "20-Oct-2026",
-                    form: {
-                        customer: "42-CH JAVA & COMPANY", location: "2000-BCM", material: "SCLHS0230 - CARTE LUMINA...",
-                        materialDescription: "SCLHS0230 - CARTE LUMINA HARD SIZED...", packingType: "sheet-bundles",
-                        innerDiameter: "", outerDiameter: "", width: "58.5", length: "63.5"
-                    }
-                }
-            ],
-            inventoryCount: 3,
-            inventoryTitle: "Material for sheeting (3)",
+            bundle: "",
+            customer: "",
+            location: "",
+            material: "",
+            materialDescription: "",
+            packingType: "",
+            innerDiameter: "",
+            outerDiameter: "",
+            width: "",
+            length: "",
+            orderQuantity: 1
+        };
+    }
+
+    function createViewData() {
+        return {
+            bundles: [],
+            selectedBundleIcon: "sap-icon://unfavorite",
+            selectedBundleColor: "#6a6d70",
+            customers: [],
+            locations: [],
+            packingTypes: [],
+            form: createForm(),
+            fields: { innerDiameter: true, outerDiameter: false, width: true, length: true },
+            materials: [],
+            hasMoreMaterials: false,
+            inventory: [],
+            favorites: [],
+            inventoryTitle: "",
             showInventory: false,
             canSearchInventory: false,
             allInventorySelected: false,
@@ -97,42 +60,322 @@ sap.ui.define([
         };
     }
 
+    function getMaterialTypeFilter() {
+        return new Filter({
+            filters: MATERIAL_TYPES.map(function (sType) {
+                return new Filter("Material_Type", FilterOperator.EQ, sType);
+            }),
+            and: false
+        });
+    }
+
     return Controller.extend("com.itc.dealerportal.controller.OrderEnquiry", {
         onInit: function () {
-            this.getView().setModel(new JSONModel(createModelData()), "oe");
+            var oViewModel = new JSONModel(createViewData());
+            oViewModel.setSizeLimit(1000);
+            this.getView().setModel(oViewModel, "oe");
+            this.getView().setModel(new JSONModel({ value: [] }), "reelDiameters");
+
+            this._sCustomerId = "";
+            this._sPackingMaterial = "";
+            this._sMaterialQuery = "";
+            this._iMaterialRequest = 0;
+
+            var oComponent = this.getOwnerComponent();
+            this._oDealerModel = oComponent.getModel("customerOdataModel");
+            this._oSalesModel = oComponent.getModel("salesOdataModel");
+            this._oCodeListModel = oComponent.getModel("codeListOdataModel");
+
+            oComponent.getRouter()
+                .getRoute("RouteOrderEnquiry")
+                .attachPatternMatched(this._onRouteMatched, this);
+        },
+
+        _onRouteMatched: function () {
+            this._loadCustomers();
+            this._loadPlants();
             this._loadReelInnerDiameters();
         },
 
-        _loadReelInnerDiameters: function () {
-            var oDiametersModel = new JSONModel({ value: [] });
-            this.getView().setModel(oDiametersModel, "reelDiameters");
+        /* Customers */
 
-            oDiametersModel.attachRequestCompleted(function (oEvent) {
-                if (!oEvent.getParameter("success")) {
-                    return;
+        _loadCustomers: function () {
+            this._oDealerModel.callFunction("/getLoggedInUserCustomerId", {
+                method: "GET",
+                success: function (oData) {
+                    var oResult = oData.getLoggedInUserCustomerId || oData;
+                    var sCustomerId = String(oResult.customerId || "").trim();
+                    if (!sCustomerId) {
+                        MessageToast.show("No customer is assigned to this user.");
+                        return;
+                    }
+                    this._sCustomerId = sCustomerId;
+                    this._readCustomers(sCustomerId);
+                }.bind(this),
+                error: function () {
+                    MessageToast.show("Unable to load the logged-in customer.");
                 }
+            });
+        },
 
-                var oResponse = oDiametersModel.getData();
-                oDiametersModel.setData({
-                    value: (oResponse.value || []).map(function (oDiameter) {
+        _readCustomers: function (sCustomerId) {
+            var aFilters = [new Filter("Customer_ID", FilterOperator.EQ, sCustomerId)];
+
+            this._oDealerModel.read("/Customers", {
+                filters: aFilters,
+                success: function (oData) {
+                    var aCustomers = (oData.results || []).map(function (oCustomer) {
+                        var sId = String(oCustomer.Customer_ID || "").trim();
+                        return {
+                            key: sId,
+                            text: sId + " - " + (oCustomer.Customer_Name || ""),
+                            email: oCustomer.Customer_email || ""
+                        };
+                    });
+                    var oModel = this.getView().getModel("oe");
+                    oModel.setProperty("/customers", aCustomers);
+
+                    var bHasOwnCustomer = aCustomers.some(function (oCustomer) {
+                        return oCustomer.key === sCustomerId;
+                    });
+                    if (bHasOwnCustomer && !oModel.getProperty("/form/customer")) {
+                        oModel.setProperty("/form/customer", sCustomerId);
+                    }
+                    this._updateSelectionState();
+                }.bind(this),
+                error: function () {
+                    MessageToast.show("Unable to load customers.");
+                }
+            });
+        },
+
+        /* Locations and diameters */
+
+        _loadPlants: function () {
+            this._oDealerModel.read("/Plants", {
+                success: function (oData) {
+                    var aLocations = (oData.results || []).map(function (oPlant) {
+                        var sKey = String(oPlant[PLANT_KEY_FIELD] || "").trim();
+                        var sText = String(oPlant[PLANT_TEXT_FIELD] || "").trim();
+                        return { key: sKey, text: sText ? sKey + " - " + sText : sKey };
+                    });
+                    this.getView().getModel("oe").setProperty("/locations", aLocations);
+                }.bind(this),
+                error: function () {
+                    MessageToast.show("Unable to load requirement locations.");
+                }
+            });
+        },
+
+        _loadReelInnerDiameters: function () {
+            this._oSalesModel.callFunction("/getReelInnerDiameters", {
+                method: "GET",
+                success: function (oData) {
+                    var aDiameters = (oData.results || []).map(function (oDiameter) {
                         return {
                             code: String(oDiameter.code || ""),
                             description: String(oDiameter.description || "")
                         };
+                    });
+                    this.getView().getModel("reelDiameters").setProperty("/value", aDiameters);
+                }.bind(this),
+                error: function () {
+                    MessageToast.show("Unable to load Reel Inner Diameter options.");
+                }
+            });
+        },
+
+        /* Material search */
+
+        onMaterialValueHelp: function () {
+            if (!this._oMaterialDialog) {
+                this._oMaterialSearch = new SearchField({
+                    search: function (oEvent) {
+                        this._loadMaterials(oEvent.getParameter("query"), true);
+                    }.bind(this)
+                });
+                this._oMaterialList = new List({
+                    mode: "SingleSelectMaster",
+                    selectionChange: this._onMaterialSelect.bind(this),
+                    items: {
+                        path: "oe>/materials",
+                        template: new StandardListItem({
+                            title: "{oe>Material_code}",
+                            description: "{oe>Description}"
+                        })
+                    }
+                });
+                this._oMaterialDialog = new Dialog({
+                    title: "Select Material",
+                    contentWidth: "30rem",
+                    contentHeight: "30rem",
+                    stretchOnPhone: true,
+                    content: [this._oMaterialSearch, this._oMaterialList],
+                    beginButton: new Button({
+                        text: "Load More",
+                        enabled: "{oe>/hasMoreMaterials}",
+                        press: function () {
+                            this._loadMaterials(this._sMaterialQuery, false);
+                        }.bind(this)
+                    }),
+                    endButton: new Button({
+                        text: "Close",
+                        press: function () { this._oMaterialDialog.close(); }.bind(this)
                     })
                 });
-            });
+                this.getView().addDependent(this._oMaterialDialog);
+            }
+            this._oMaterialSearch.setValue("");
+            this._oMaterialDialog.open();
+            this._loadMaterials("", true);
+        },
 
-            oDiametersModel.attachRequestFailed(function () {
-                MessageToast.show("Unable to load Reel Inner Diameter options.");
-            });
+        _loadMaterials: function (sQuery, bReset) {
+            var oModel = this.getView().getModel("oe");
 
-            oDiametersModel.loadData("/pspd_routing/odata/v4/sales/getReelInnerDiameters", null, true, "GET");
+            if (bReset) {
+                this._sMaterialQuery = (sQuery || "").trim();
+                oModel.setProperty("/materials", []);
+                oModel.setProperty("/hasMoreMaterials", false);
+            }
+
+            var aFilters = [getMaterialTypeFilter()];
+            if (this._sMaterialQuery) {
+                aFilters.push(new Filter({
+                    filters: [
+                        new Filter("Material_code", FilterOperator.Contains, this._sMaterialQuery),
+                        new Filter("Description", FilterOperator.Contains, this._sMaterialQuery)
+                    ],
+                    and: false
+                }));
+            }
+
+            var iSkip = oModel.getProperty("/materials").length;
+            var iRequest = ++this._iMaterialRequest;
+            this._oMaterialDialog.setBusy(true);
+
+            this._oDealerModel.read("/Materials", {
+                filters: aFilters,
+                urlParameters: {
+                    "$top": String(MATERIAL_PAGE_SIZE),
+                    "$skip": String(iSkip),
+                    "$inlinecount": "allpages"
+                },
+                success: function (oData) {
+                    if (iRequest !== this._iMaterialRequest) {
+                        return;
+                    }
+                    var aAll = oModel.getProperty("/materials").concat(oData.results || []);
+                    oModel.setProperty("/materials", aAll);
+                    oModel.setProperty("/hasMoreMaterials", aAll.length < parseInt(oData.__count || "0", 10));
+                    this._oMaterialDialog.setBusy(false);
+                }.bind(this),
+                error: function () {
+                    if (iRequest !== this._iMaterialRequest) {
+                        return;
+                    }
+                    this._oMaterialDialog.setBusy(false);
+                    MessageToast.show("Unable to load materials.");
+                }.bind(this)
+            });
+        },
+
+        _onMaterialSelect: function (oEvent) {
+            var oMaterial = oEvent.getParameter("listItem").getBindingContext("oe").getObject();
+            var oModel = this.getView().getModel("oe");
+            oModel.setProperty("/form/material", oMaterial.Material_code);
+            oModel.setProperty("/form/materialDescription", oMaterial.Description);
+            this._oMaterialList.removeSelections(true);
+            this._oMaterialDialog.close();
+            this.onFormChange();
+        },
+
+        /* Material dependent data */
+
+        _syncPackingTypes: function () {
+            var oModel = this.getView().getModel("oe");
+            var sMaterial = String(oModel.getProperty("/form/material") || "").trim();
+            if (sMaterial === this._sPackingMaterial) {
+                return;
+            }
+            this._sPackingMaterial = sMaterial;
+            this._applyFieldRules(sMaterial);
+            oModel.setProperty("/packingTypes", []);
+            oModel.setProperty("/form/packingType", "");
+
+            if (!sMaterial) {
+                oModel.setProperty("/form/materialDescription", "");
+                return;
+            }
+            this._loadMaterialDescription(sMaterial);
+            this._loadPackingTypes(sMaterial);
+        },
+
+        // S = sheet, R = reel
+        _applyFieldRules: function (sMaterial) {
+            var sPrefix = sMaterial.charAt(0).toUpperCase();
+            var oFields = {
+                innerDiameter: sPrefix !== "S",
+                outerDiameter: sPrefix === "R",
+                width: true,
+                length: sPrefix !== "R"
+            };
+            var oModel = this.getView().getModel("oe");
+            oModel.setProperty("/fields", oFields);
+            Object.keys(oFields).forEach(function (sField) {
+                if (!oFields[sField]) {
+                    oModel.setProperty("/form/" + sField, "");
+                }
+            });
+        },
+
+        _loadMaterialDescription: function (sMaterial) {
+            var oModel = this.getView().getModel("oe");
+            var aFilters = [new Filter("Material_code", FilterOperator.EQ, sMaterial)];
+
+            this._oDealerModel.read("/Materials", {
+                filters: aFilters,
+                success: function (oData) {
+                    if (sMaterial !== this._sPackingMaterial) {
+                        return;
+                    }
+                    var oMaterial = (oData.results || [])[0];
+                    oModel.setProperty("/form/materialDescription", oMaterial ? oMaterial.Description : "");
+                }.bind(this),
+                error: function () {
+                    MessageToast.show("Unable to load the material description.");
+                }
+            });
+        },
+
+        _loadPackingTypes: function (sMaterial) {
+            this._oCodeListModel.callFunction("/getPackingTypesByMaterialCode", {
+                method: "GET",
+                urlParameters: { materialCode: sMaterial },
+                success: function (oData) {
+                    if (sMaterial !== this._sPackingMaterial) {
+                        return;
+                    }
+                    // Confirm code/description against the real response
+                    var aPackingTypes = (oData.results || []).map(function (oType) {
+                        return {
+                            key: String(oType.code || ""),
+                            text: String(oType.description || oType.code || "")
+                        };
+                    });
+                    this.getView().getModel("oe").setProperty("/packingTypes", aPackingTypes);
+                }.bind(this),
+                error: function () {
+                    MessageToast.show("Unable to load packing types.");
+                }
+            });
         },
 
         _text: function (sKey) {
             return this.getView().getModel("i18n").getResourceBundle().getText(sKey);
         },
+
+        /* Page actions */
 
         onBack: function () {
             this.getOwnerComponent().getRouter().navTo("RouteSalesOrderManagement");
@@ -172,6 +415,10 @@ sap.ui.define([
                 oModel.setProperty("/selectedBundleIcon", oBundle.icon);
                 oModel.setProperty("/selectedBundleColor", oBundle.icon === "sap-icon://favorite" ? "#e3b341" : "#6a6d70");
             }
+            // Keep the favourite's packing type while its options reload
+            var sPackingType = oForm.packingType;
+            this._syncPackingTypes();
+            oModel.setProperty("/form/packingType", sPackingType);
             this._updateSelectionState();
             this.onCloseFavourites();
         },
@@ -218,13 +465,12 @@ sap.ui.define([
             var oModel = this.getView().getModel("oe");
             var oFavorite = oModel.getProperty(this._sEditingFavouritePath);
             oFavorite.name = sName;
-            oModel.setProperty(this._sEditingFavouritePath, oFavorite);
             (oModel.getProperty("/bundles") || []).forEach(function (oBundle) {
                 if (oBundle.key === oFavorite.bundleKey) {
                     oBundle.text = sName;
                 }
             });
-            oModel.setProperty("/bundles", oModel.getProperty("/bundles"));
+            oModel.refresh(true);
             this._oFavouriteEditDialog.close();
         },
 
@@ -250,7 +496,7 @@ sap.ui.define([
                             oBundle.icon = "sap-icon://unfavorite";
                         }
                     });
-                    oModel.setProperty("/bundles", aBundles);
+                    oModel.refresh(true);
                     if (oModel.getProperty("/form/bundle") === oFavorite.bundleKey && !bStillFavorite) {
                         oModel.setProperty("/selectedBundleIcon", "sap-icon://unfavorite");
                         oModel.setProperty("/selectedBundleColor", "#6a6d70");
@@ -263,16 +509,18 @@ sap.ui.define([
             MessageToast.show(this._text("favouriteSaved"));
         },
 
-        onMaterialValueHelp: function () {
-            MessageToast.show(this._text("materialValueHelp"));
-        },
-
         onResetForm: function () {
             var oModel = this.getView().getModel("oe");
-            var oDefaults = createModelData();
-            oModel.setProperty("/form", oDefaults.form);
+            var oForm = createForm();
+            var bHasOwnCustomer = oModel.getProperty("/customers").some(function (oCustomer) {
+                return oCustomer.key === this._sCustomerId;
+            }.bind(this));
+            oForm.customer = bHasOwnCustomer ? this._sCustomerId : "";
+
+            oModel.setProperty("/form", oForm);
+            oModel.setProperty("/inventory", []);
             oModel.setProperty("/showInventory", false);
-            oModel.setProperty("/inventory", oDefaults.inventory);
+            this._syncPackingTypes();
             this._updateSelectionState();
         },
 
@@ -289,20 +537,22 @@ sap.ui.define([
             if (!oModel.getProperty("/canSearchInventory")) {
                 return;
             }
-            oModel.setProperty("/inventoryTitle", sTitle + " (" + oModel.getProperty("/inventoryCount") + ")");
+            oModel.setProperty("/inventoryTitle", sTitle + " (" + oModel.getProperty("/inventory").length + ")");
             oModel.setProperty("/showInventory", true);
         },
 
         onFormChange: function () {
+            this._syncPackingTypes();
             this._updateSelectionState();
         },
 
         onSelectAllInventory: function (oEvent) {
             var bSelected = oEvent.getParameter("selected");
-            (this.getView().getModel("oe").getProperty("/inventory") || []).forEach(function (oItem) {
+            var oModel = this.getView().getModel("oe");
+            (oModel.getProperty("/inventory") || []).forEach(function (oItem) {
                 oItem.selected = bSelected;
             });
-            this.getView().getModel("oe").setProperty("/inventory", this.getView().getModel("oe").getProperty("/inventory"));
+            oModel.refresh(true);
             this._updateSelectionState();
         },
 

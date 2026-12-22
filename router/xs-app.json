@@ -32,7 +32,13 @@
       "target": "/test-resources/$1",
       "authenticationType": "none",
       "destination": "ui5"
+    },
+    {
+      "source": "^(.*)$",
+      "target": "$1",
+      "destination": "ui5-app",
+      "authenticationType": "xsuaa"
     }
   ],
-  "welcomeFile": "/comitcdealerportal"
+  "welcomeFile": "/index.html"
 }
