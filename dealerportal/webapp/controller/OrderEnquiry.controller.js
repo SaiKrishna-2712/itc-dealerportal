@@ -96,7 +96,7 @@ sap.ui.define([
 
         /* Customers */
 
-        _loadCustomers: function () {
+                _loadCustomers: function () {
             this._oDealerModel.callFunction("/getLoggedInUserCustomerId", {
                 method: "GET",
                 success: function (oData) {
@@ -107,20 +107,35 @@ sap.ui.define([
                         return;
                     }
                     this._sCustomerId = sCustomerId;
+                    this._readCustomers(sCustomerId);
+                }.bind(this),
+                error: function () {
+                    MessageToast.show("Unable to load the logged-in customer.");
+                }
+            });
+        },
 
-                    var sName = String(oResult.customerName || "").trim();
+        _readCustomers: function (sCustomerId) {
+            this._oDealerModel.read("/Customers", {
+                filters: [new Filter("Customer_ID", FilterOperator.EQ, sCustomerId)],
+                success: function (oData) {
+                    var aCustomers = (oData.results || []).map(function (oCustomer) {
+                        var sId = String(oCustomer.Customer_ID || "").trim();
+                        return { key: sId, text: sId + " - " + (oCustomer.Customer_Name || "") };
+                    });
                     var oModel = this.getView().getModel("oe");
-                    oModel.setProperty("/customers", [{
-                        key: sCustomerId,
-                        text: sName ? sCustomerId + " - " + sName : sCustomerId
-                    }]);
-                    if (!oModel.getProperty("/form/customer")) {
+                    oModel.setProperty("/customers", aCustomers);
+
+                    var bHasOwnCustomer = aCustomers.some(function (oCustomer) {
+                        return oCustomer.key === sCustomerId;
+                    });
+                    if (bHasOwnCustomer && !oModel.getProperty("/form/customer")) {
                         oModel.setProperty("/form/customer", sCustomerId);
                     }
                     this._updateSelectionState();
                 }.bind(this),
                 error: function () {
-                    MessageToast.show("Unable to load the logged-in customer.");
+                    MessageToast.show("Unable to load customers.");
                 }
             });
         },
