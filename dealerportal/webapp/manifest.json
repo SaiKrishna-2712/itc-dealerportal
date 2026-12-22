@@ -48,6 +48,13 @@
           "odataVersion": "2.0"
         }
       },
+      "codeListService": {
+        "uri": "/pspd_routing/odata/v2/code-list/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "2.0"
+        }
+      },
       "portalLockService": {
         "uri": "/pspd_routing/odata/v2/portal-lock/",
         "type": "OData",
@@ -126,6 +133,14 @@
       },
       "salesOdataModel": {
         "dataSource": "salesService",
+        "type": "sap.ui.model.odata.v2.ODataModel",
+        "preload": true,
+        "settings": {
+          "useBatch": false
+        }
+      },
+      "codeListOdataModel": {
+        "dataSource": "codeListService",
         "type": "sap.ui.model.odata.v2.ODataModel",
         "preload": true,
         "settings": {
