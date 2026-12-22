@@ -2819,3 +2819,6 @@
 .dpDealerInput .sapMInputBaseInner {
     padding-left: 0.625rem !important;
 }
+.dpOrderEnquiryFormGrid > * {
+    align-self: start;
+}

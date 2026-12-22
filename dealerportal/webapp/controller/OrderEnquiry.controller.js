@@ -28,6 +28,7 @@ sap.ui.define([
             customer: "",
             location: "",
             material: "",
+            materialType: "",
             materialDescription: "",
             packingType: "",
             innerDiameter: "",
@@ -96,7 +97,7 @@ sap.ui.define([
 
         /* Customers */
 
-                _loadCustomers: function () {
+        _loadCustomers: function () {
             this._oDealerModel.callFunction("/getLoggedInUserCustomerId", {
                 method: "GET",
                 success: function (oData) {
@@ -195,6 +196,7 @@ sap.ui.define([
                     var oContext = oSelectEvent.getParameter("listItem").getBindingContext();
                     this._sMaterialPath = oContext.getPath();
                     oViewModel.setProperty("/form/material", oContext.getProperty("Material_code"));
+                    oViewModel.setProperty("/form/materialType", oContext.getProperty("Material_Type"));
                     this.onFormChange();
                     oPopover.close();
                 }.bind(this)
@@ -207,7 +209,8 @@ sap.ui.define([
             oList.bindItems({
                 path: "/Materials",
                 filters: [getMaterialTypeFilter()],
-                template: new StandardListItem({ title: "{Material_code}", description: "{Description}" })
+                parameters: { countMode: "Inline" },
+                template: new StandardListItem({ title: "{Material_code}", description: "{Description}", info: "{Material_Type}" })
             });
 
             var fnSearch = function (sValue) {
@@ -277,6 +280,7 @@ sap.ui.define([
 
             if (!sMaterial) {
                 oModel.setProperty("/form/materialDescription", "");
+                oModel.setProperty("/form/materialType", "");
                 return;
             }
             this._loadMaterialDescription(sMaterial);
@@ -311,6 +315,7 @@ sap.ui.define([
                     }
                     var oMaterial = (oData.results || [])[0];
                     oModel.setProperty("/form/materialDescription", oMaterial ? oMaterial.Description : "");
+                    oModel.setProperty("/form/materialType", oMaterial ? oMaterial.Material_Type : "");
                 }.bind(this),
                 error: function () {
                     MessageToast.show("Unable to load the material description.");
