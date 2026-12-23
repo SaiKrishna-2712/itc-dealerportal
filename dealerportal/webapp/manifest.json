@@ -61,6 +61,13 @@
         "settings": {
           "odataVersion": "2.0"
         }
+      },
+      "favouritesService": {
+        "uri": "/pspd_routing/odata/v2/favourites/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "2.0"
+        }
       }
     }
   },
@@ -149,6 +156,14 @@
       },
       "portalLockOdataModel": {
         "dataSource": "portalLockService",
+        "type": "sap.ui.model.odata.v2.ODataModel",
+        "preload": true,
+        "settings": {
+          "useBatch": true
+        }
+      },
+      "favouritesOdataModel": {
+        "dataSource": "favouritesService",
         "type": "sap.ui.model.odata.v2.ODataModel",
         "preload": true,
         "settings": {
