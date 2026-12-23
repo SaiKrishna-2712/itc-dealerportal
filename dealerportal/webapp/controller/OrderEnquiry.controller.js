@@ -480,27 +480,26 @@ sap.ui.define([
             oList.bindItems({
                 path: "/Materials",
                 filters: [getMaterialTypeFilter()],
-                parameters: { countMode: "Inline" },
+                parameters: { operationMode: "Client" },
                 template: new StandardListItem({ title: "{Material_code}", description: "{Description}", info: "{Material_Type}" })
             });
 
             var fnSearch = function (sValue) {
-                var sQuery = sValue.trim().toUpperCase();
-                var aFilters = [getMaterialTypeFilter()];
+                var sQuery = sValue.trim();
+                var aFilters = [];
 
-                if (["B", "R", "S"].indexOf(sQuery) > -1) {
+                if (["B", "R", "S"].indexOf(sQuery.toUpperCase()) > -1) {
                     aFilters.push(new Filter("Material_code", FilterOperator.StartsWith, sQuery));
                 } else if (sQuery) {
                     aFilters.push(new Filter({
-                        filters: [
-                            new Filter("Material_code", FilterOperator.Contains, sQuery),
-                            new Filter("Material_Type", FilterOperator.Contains, sQuery),
-                            new Filter("Description", FilterOperator.Contains, sValue.trim())
-                        ],
+                        filters: ["Material_code", "Material_Type", "Description"].map(function (sPath) {
+                            return new Filter(sPath, FilterOperator.Contains, sQuery);
+                        }),
                         and: false
                     }));
                 }
-                oList.getBinding("items").filter(aFilters, "Application");
+                // "Control" filters run in the browser in Client mode
+                oList.getBinding("items").filter(aFilters, "Control");
             };
 
             var oSearch = new SearchField({
