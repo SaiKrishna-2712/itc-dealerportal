@@ -120,12 +120,11 @@ sap.ui.define([
     },
 
     _loadCustomers() {
-      return LoggedInCustomer.load(this.getOwnerComponent()).then((oResult) => {
+      return LoggedInCustomer.loadV2(this.getOwnerComponent()).then((oResult) => {
         this._sLoggedInCustomerId = oResult.customerId;
         this._aCustomerOptions = oResult.customers;
         const oInvoiceModel = this.getView().getModel("invoice");
         oInvoiceModel.setProperty("/filterOptions/customers", this._aCustomerOptions);
-        this.getView().getModel("filter").setProperty("/customer", oResult.customerId);
         this._applyCustomerLookup();
         this._applyFilters();
       }).catch((oError) => {

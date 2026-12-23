@@ -34,9 +34,6 @@ sap.ui.define([
             this._oLastSearchCriteria = null;
             this.getView().getModel("ui").setData(this._getDefaultUi());
             this.getView().getModel("filter").setData(this._getDefaultFilters());
-            if (this._sLoggedInCustomerId) {
-                this.getView().getModel("filter").setProperty("/customer", this._sLoggedInCustomerId);
-            }
             this.getView().getModel("claimEntry").setData(this._getDefaultClaimEntry());
             this.getView().getModel("claims").setProperty("/claims", []);
         },
@@ -88,12 +85,11 @@ sap.ui.define([
         },
 
         _loadCustomers: function () {
-            return LoggedInCustomer.load(this.getOwnerComponent()).then(function (oResult) {
+            return LoggedInCustomer.loadV2(this.getOwnerComponent()).then(function (oResult) {
                 this._sLoggedInCustomerId = oResult.customerId;
                 this._aCustomers = oResult.customers;
                 var oFilter = this.getView().getModel("filter");
                 oFilter.setProperty("/customers", this._aCustomers);
-                oFilter.setProperty("/customer", oResult.customerId);
             }.bind(this)).catch(function (oError) {
                 console.error("Unable to load claim customers", oError);
                 MessageToast.show("Unable to load customers");
@@ -378,7 +374,7 @@ sap.ui.define([
                 return String(sValue || "").trim();
             }.bind(this);
             var oCriteria = {
-                customer: getFilterValue("customer", "claimCustomer", true) || String(this._sLoggedInCustomerId || "").trim(),
+                customer: getFilterValue("customer", "claimCustomer", false),
                 claimType: getFilterValue("claimType", "claimType", true),
                 subClaimType: getFilterValue("subClaimType", "subClaimType", true),
                 businessArea: getFilterValue("businessArea", "claimBusinessArea", true),

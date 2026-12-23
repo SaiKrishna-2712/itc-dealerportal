@@ -219,6 +219,9 @@ sap.ui.define([
       }
       var oFilterData = oView.getModel("filter").getData();
       var aServerFilters = [];
+      if (oFilterData.customer) {
+        aServerFilters.push(new Filter("customer", FilterOperator.EQ, String(oFilterData.customer).trim()));
+      }
       if (oFilterData.paymentType) {
         aServerFilters.push(new Filter("paymentTypeCode", FilterOperator.EQ, oFilterData.paymentType));
       }
