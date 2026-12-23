@@ -19,6 +19,7 @@ sap.ui.define([
         });
         oToken.data("path", sPath);
         oToken.data("name", oCust.Customer_Name);
+        oToken.data("email", oCust.customerEmail || "");
         return oToken;
     };
 
@@ -30,11 +31,12 @@ sap.ui.define([
             return oToken ? oToken.getKey().trim() : "";
         },
 
-        // All chosen customers as [{ customerId, customerName }]
+        // All chosen customers as [{ customerId, customerName, email }]
         getCustomers(oInput) {
             return oInput.getTokens().map((oToken) => ({
                 customerId: oToken.getKey().trim(),
-                customerName: oToken.data("name")
+                customerName: oToken.data("name"),
+                customerEmail: oToken.data("email")
             }));
         },
 
