@@ -131,7 +131,7 @@ sap.ui.define([
         ],
 
         RouteOrderEnquiry: [
-          "Order.Read"
+          "Order.Create"
         ],
 
         RouteCreateSalesOrder: [

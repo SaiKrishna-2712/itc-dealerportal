@@ -197,6 +197,8 @@ sap.ui.define([
 
     _loadPayments() {
       var oView = this.getView();
+      var oAuthorizationModel = this.getOwnerComponent().getModel("authorizationModel");
+      var sErp = oAuthorizationModel.getProperty("/selectedErp");
       var oFinanceModel = this.getOwnerComponent().getModel("paymentFinanceOdataModel");
       if (!oFinanceModel) {
         MessageToast.show("Unable to load payments");
@@ -210,6 +212,9 @@ sap.ui.define([
       this._activeServerFilters = aServerFilters;
       oView.setBusy(true);
       oFinanceModel.read("/Payments", {
+        headers: {
+            "x-erp": sErp
+        },
         filters: this._activeServerFilters,
         success: function (oData) {
           var aRows = (oData.results || (oData.d && oData.d.results) || []).map(mapPayment);

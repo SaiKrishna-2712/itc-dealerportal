@@ -34,10 +34,15 @@ sap.ui.define([
         getDashboardData: function () {
             var that = this;
             var oDataModel = this.getOwnerComponent().getModel("stockLotOdataModel");
+            var oAuthorizationModel = this.getOwnerComponent().getModel("authorizationModel");
+            var sErp = oAuthorizationModel.getProperty("/selectedErp");
             var oDashboardModel = this.getView().getModel("dash");
             var sUrl = "/getstocklotdashboard";
 
             oDataModel.read(sUrl, {
+                headers: {
+                    "x-erp": sErp
+                },
                 success: function (oData) {
 
                     console.log(oData);
@@ -219,8 +224,13 @@ sap.ui.define([
 
         _loadLotDetails: function (sRef, oDetail) {
             var oDataModel = this.getOwnerComponent().getModel("stockLotOdataModel");
+            var oAuthorizationModel = this.getOwnerComponent().getModel("authorizationModel");
+            var sErp = oAuthorizationModel.getProperty("/selectedErp");
 
             oDataModel.read("/getAuctionStockLotDetails", {
+                headers: {
+                    "x-erp": sErp
+                },
                 urlParameters: { referenceNo: "'" + sRef + "'" },
                 success: function (oData) {
                     var oRes = (oData && oData.getAuctionStockLotDetails) || oData || {};
