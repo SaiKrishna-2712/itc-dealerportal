@@ -4,8 +4,9 @@ sap.ui.define([
   "sap/ui/model/Filter",
   "sap/ui/model/FilterOperator",
   "sap/ui/core/format/DateFormat",
-  "sap/m/MessageToast"
-], (BaseController, JSONModel, Filter, FilterOperator, DateFormat, MessageToast) => {
+  "sap/m/MessageToast",
+  "com/itc/dealerportal/utils/service/LoggedInCustomer"
+], (BaseController, JSONModel, Filter, FilterOperator, DateFormat, MessageToast, LoggedInCustomer) => {
   "use strict";
 
   function toDate(value) {
@@ -75,7 +76,7 @@ sap.ui.define([
 
       oView.setBusy(true);
       oRequest.loadData(
-        "/pspd_routing/odata/v4/finance/getInvoiceStatuses",
+        "/pspd_routing/odata/v2/finance/getInvoiceStatuses",
         null,
         true,
         "GET",
@@ -119,27 +120,12 @@ sap.ui.define([
     },
 
     _loadCustomers() {
-      const oRequest = new JSONModel();
-      oRequest.loadData(
-        "/pspd_routing/odata/v4/zdealerportal/Customers",
-        null,
-        true,
-        "GET",
-        false,
-        false,
-        { Accept: "application/json" }
-      ).then(() => {
-        const oData = oRequest.getData();
-        const aCustomers = Array.isArray(oData)
-          ? oData
-          : (oData.value || oData.results || (oData.d && oData.d.results) || []);
-        this._aCustomerOptions = aCustomers.map((oCustomer) => {
-          const sId = String(oCustomer.Customer_ID || "").trim();
-          const sName = String(oCustomer.Customer_Name || "").trim();
-          return sId && sName ? { key: sId, name: sName } : null;
-        }).filter(Boolean);
+      return LoggedInCustomer.load(this.getOwnerComponent()).then((oResult) => {
+        this._sLoggedInCustomerId = oResult.customerId;
+        this._aCustomerOptions = oResult.customers;
         const oInvoiceModel = this.getView().getModel("invoice");
         oInvoiceModel.setProperty("/filterOptions/customers", this._aCustomerOptions);
+        this.getView().getModel("filter").setProperty("/customer", oResult.customerId);
         this._applyCustomerLookup();
         this._applyFilters();
       }).catch((oError) => {

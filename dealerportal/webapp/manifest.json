@@ -28,10 +28,17 @@
         }
       },
       "customerlookupService": {
-        "uri": "/pspd_routing/odata/v2/zdealerportal/",
+        "uri": "pspd_routing/odata/v2/zdealerportal/",
         "type": "OData",
         "settings": {
           "odataVersion": "2.0"
+        }
+      },
+      "customerIdV4Service": {
+        "uri": "pspd_routing/odata/v2/zdealerportal/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
         }
       },
       "paymentFinanceService": {
@@ -42,7 +49,7 @@
         }
       },
       "paymentFinanceV4Service": {
-        "uri": "/pspd_routing/odata/v4/finance/",
+        "uri": "/pspd_routing/odata/v2/finance/",
         "type": "OData",
         "settings": {
           "odataVersion": "4.0"
@@ -134,7 +141,17 @@
         "type": "sap.ui.model.odata.v2.ODataModel",
         "preload": true,
         "settings": {
-          "useBatch": true
+          "useBatch": false
+        }
+      },
+      "customerV4OdataModel": {
+        "dataSource": "customerIdV4Service",
+        "type": "sap.ui.model.odata.v4.ODataModel",
+        "preload": true,
+        "settings": {
+          "operationMode": "Server",
+          "synchronizationMode": "None",
+          "groupId": "$direct"
         }
       },
       "paymentFinanceOdataModel": {
