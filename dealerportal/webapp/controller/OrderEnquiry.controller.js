@@ -94,7 +94,7 @@ sap.ui.define([
 
         _onRouteMatched: function () {
             this._loadCustomers();
-            this._loadPlants();
+            this._loadLocation();
             this._loadReelInnerDiameters();
             this._loadFavourites();
         },
@@ -131,6 +131,15 @@ sap.ui.define([
                     oModel.setProperty("/bundles", aFavorites.map(function (oFavorite) {
                         return { key: oFavorite.bundleKey, text: oFavorite.name, icon: "sap-icon://favorite" };
                     }));
+
+                    // Re-apply the selection so the ComboBox shows the latest name
+                    var sSelected = oModel.getProperty("/form/bundle");
+                    if (sSelected) {
+                        this._setSelectedBundle("");
+                        if (aFavorites.some(function (oFavorite) { return oFavorite.bundleKey === sSelected; })) {
+                            this._setSelectedBundle(sSelected);
+                        }
+                    }
                 }.bind(this),
                 error: function () {
                     MessageToast.show("Unable to load favourites.");
@@ -402,11 +411,13 @@ sap.ui.define([
 
         /* Locations and diameters */
 
-        _loadPlants: function () {
-            this._oDealerModel.read("/Plants", {
+        _loadLocation: function () {
+            this._oCodeListModel.read("/Location", {
                 success: function (oData) {
-                    var aLocations = (oData.results || []).map(function (oPlant) {
-                        return { key: oPlant.Plant_ID, text: oPlant.Plant_ID + " - " + oPlant.Name };
+                    var aLocations = (oData.results || []).map(function (oLocation) {
+                        var sCode = String(oLocation.code || "");
+                        // description already includes the code, e.g. "2000 - BCM"
+                        return { key: sCode, text: oLocation.description || sCode };
                     });
                     this.getView().getModel("oe").setProperty("/locations", aLocations);
                 }.bind(this),
