@@ -93,6 +93,7 @@ sap.ui.define([
         },
 
         _onRouteMatched: function () {
+            this.onResetForm();
             this._loadCustomers();
             this._loadLocation();
             this._loadReelInnerDiameters();
@@ -480,26 +481,27 @@ sap.ui.define([
             oList.bindItems({
                 path: "/Materials",
                 filters: [getMaterialTypeFilter()],
-                parameters: { operationMode: "Client" },
+                parameters: { countMode: "Inline" },
                 template: new StandardListItem({ title: "{Material_code}", description: "{Description}", info: "{Material_Type}" })
             });
 
             var fnSearch = function (sValue) {
-                var sQuery = sValue.trim();
-                var aFilters = [];
+                var sQuery = sValue.trim().toUpperCase();
+                var aFilters = [getMaterialTypeFilter()];
 
-                if (["B", "R", "S"].indexOf(sQuery.toUpperCase()) > -1) {
+                if (["B", "R", "S"].indexOf(sQuery) > -1) {
                     aFilters.push(new Filter("Material_code", FilterOperator.StartsWith, sQuery));
                 } else if (sQuery) {
                     aFilters.push(new Filter({
-                        filters: ["Material_code", "Material_Type", "Description"].map(function (sPath) {
-                            return new Filter(sPath, FilterOperator.Contains, sQuery);
-                        }),
+                        filters: [
+                            new Filter("Material_code", FilterOperator.Contains, sQuery),
+                            new Filter("Material_Type", FilterOperator.Contains, sQuery),
+                            new Filter("Description", FilterOperator.Contains, sValue.trim())
+                        ],
                         and: false
                     }));
                 }
-                // "Control" filters run in the browser in Client mode
-                oList.getBinding("items").filter(aFilters, "Control");
+                oList.getBinding("items").filter(aFilters, "Application");
             };
 
             var oSearch = new SearchField({
