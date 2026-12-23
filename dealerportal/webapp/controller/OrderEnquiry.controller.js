@@ -488,25 +488,24 @@ sap.ui.define([
             var fnSearch = function (sValue) {
                 var sQuery = sValue.trim().toUpperCase();
                 var aFilters = [getMaterialTypeFilter()];
+                clearTimeout(iTimer);
 
-                if (["B", "R", "S"].indexOf(sQuery) > -1) {
-                    aFilters.push(new Filter("Material_code", FilterOperator.StartsWith, sQuery));
-                } else if (sQuery) {
-                    aFilters.push(new Filter({
-                        filters: [
-                            new Filter("Material_code", FilterOperator.Contains, sQuery),
-                            new Filter("Material_Type", FilterOperator.Contains, sQuery),
-                            new Filter("Description", FilterOperator.Contains, sValue.trim())
-                        ],
-                        and: false
-                    }));
+                if (sQuery) {
+                    aFilters.push(new Filter("Material_code", FilterOperator.EQ, sQuery));
                 }
-                oList.getBinding("items").filter(aFilters, "Application");
+                oList.getBinding("items").filter(new Filter({ filters: aFilters, and: true }), "Application");
             };
 
             var oSearch = new SearchField({
                 width: "100%",
-                placeholder: "Search by material code or type",
+                placeholder: "Search by material code (e.g. B, R, S)",
+                liveChange: function (oSearchEvent) {
+                    var sValue = oSearchEvent.getParameter("newValue");
+                    clearTimeout(iTimer);
+                    iTimer = setTimeout(function () {
+                        fnSearch(sValue);
+                    }, 500);
+                },
                 search: function (oSearchEvent) {
                     fnSearch(oSearchEvent.getSource().getValue());
                 }
