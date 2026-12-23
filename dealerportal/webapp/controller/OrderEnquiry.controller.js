@@ -485,14 +485,17 @@ sap.ui.define([
             });
 
             var fnSearch = function (sValue) {
-                var sQuery = sValue.trim();
+                var sQuery = sValue.trim().toUpperCase();
                 var aFilters = [getMaterialTypeFilter()];
-                clearTimeout(iTimer);
-                if (sQuery) {
+
+                if (["B", "R", "S"].indexOf(sQuery) > -1) {
+                    aFilters.push(new Filter("Material_code", FilterOperator.StartsWith, sQuery));
+                } else if (sQuery) {
                     aFilters.push(new Filter({
                         filters: [
-                            new Filter("Material_code", FilterOperator.Contains, sQuery.toUpperCase()),
-                            new Filter("Description", FilterOperator.Contains, sQuery)
+                            new Filter("Material_code", FilterOperator.Contains, sQuery),
+                            new Filter("Material_Type", FilterOperator.Contains, sQuery),
+                            new Filter("Description", FilterOperator.Contains, sValue.trim())
                         ],
                         and: false
                     }));
@@ -502,12 +505,7 @@ sap.ui.define([
 
             var oSearch = new SearchField({
                 width: "100%",
-                placeholder: "Search",
-                liveChange: function (oSearchEvent) {
-                    var sValue = oSearchEvent.getParameter("newValue");
-                    clearTimeout(iTimer);
-                    iTimer = setTimeout(function () { fnSearch(sValue); }, 500);
-                },
+                placeholder: "Search by material code or type",
                 search: function (oSearchEvent) {
                     fnSearch(oSearchEvent.getSource().getValue());
                 }
