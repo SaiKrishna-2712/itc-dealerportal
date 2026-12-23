@@ -63,11 +63,10 @@ sap.ui.define([
     },
 
     _loadCustomers() {
-      return LoggedInCustomer.load(this.getOwnerComponent()).then((oResult) => {
+      return LoggedInCustomer.loadV2(this.getOwnerComponent()).then((oResult) => {
         this._sLoggedInCustomerId = oResult.customerId;
         this._aCustomerOptions = oResult.customers;
         this.getView().getModel("claims").setProperty("/filterOptions/customers", this._aCustomerOptions);
-        this.getView().getModel("filter").setProperty("/customer", oResult.customerId);
       }).catch((oError) => {
         console.error("Unable to load Claims Overview customers", oError);
         MessageToast.show("Unable to load customers");
