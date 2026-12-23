@@ -89,11 +89,10 @@
                                 gridTemplateColumns="repeat(5, minmax(0, 1fr)) minmax(12rem, auto)"
                                 gridGap="1rem">
 
-                                <!-- Customer IDs from the Payments response; no Customers API call -->
+                                <!-- Customers returned for the logged-in user -->
                                 <ComboBox
                                     width="100%"
                                     maxPickerHeight="12rem"
-                                    wrapItemsText="true"
                                     placeholder="{i18n>customer}"
                                     selectedKey="{filter>/customer}"
                                     items="{payments>/customers}">
@@ -106,7 +105,6 @@
                                 <ComboBox
                                     width="100%"
                                     maxPickerHeight="12rem"
-                                    wrapItemsText="true"
                                     placeholder="{i18n>paymentType}"
                                     selectedKey="{filter>/paymentType}"
                                     items="{payments>/paymentTypes}">
@@ -489,7 +487,6 @@
                         source="{payments>/previewSource}"
                         title="{payments>/previewTitle}"
                         displayType="Embedded"
-                        mode="Embedded"
                         width="100%"
                         height="100%"
                         isTrustedSource="true"

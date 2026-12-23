@@ -21,7 +21,7 @@ sap.ui.define([
 
         getCurrentUserDetails: function (controller) {
             var that = this;
-            var sUrl = "user-api/attributes";
+            var sUrl = "/user-api/attributes";
             var oUserModel = this.getOwnerComponent().getModel("userModel");
             var oAuthorizationModel = this.getOwnerComponent().getModel("authorizationModel");
             const oErpMapping = {

@@ -3,8 +3,9 @@ sap.ui.define([
   "sap/ui/model/json/JSONModel",
   "sap/ui/model/Filter",
   "sap/ui/model/FilterOperator",
-  "sap/m/MessageToast"
-], (BaseController, JSONModel, Filter, FilterOperator, MessageToast) => {
+  "sap/m/MessageToast",
+  "com/itc/dealerportal/utils/service/LoggedInCustomer"
+], (BaseController, JSONModel, Filter, FilterOperator, MessageToast, LoggedInCustomer) => {
   "use strict";
 
   function toDate(value) {
@@ -186,6 +187,7 @@ sap.ui.define([
       this.getView().setModel(new JSONModel(this._getDefaultFilters()), "filter");
       this._aCustomerOptions = [];
       this._aPaymentTypeOptions = [];
+      this._loadCustomers();
       this.getRouter().getRoute("RoutePayments").attachPatternMatched(this._onRouteMatched, this);
     },
 
@@ -193,6 +195,19 @@ sap.ui.define([
       this._loadPayments();
       this._loadPaymentTypes();
       this._applyFilters();
+    },
+
+    _loadCustomers() {
+      return LoggedInCustomer.loadV2(this.getOwnerComponent()).then((oResult) => {
+        this._sLoggedInCustomerId = oResult.customerId;
+        this._aCustomerOptions = oResult.customers;
+        this.getView().getModel("payments").setProperty("/customers", this._aCustomerOptions);
+        this._applyPaymentLookups();
+        this._applyFilters();
+      }).catch((oError) => {
+        console.error("Unable to load payment customers", oError);
+        MessageToast.show("Unable to load customers");
+      });
     },
 
     _loadPayments() {

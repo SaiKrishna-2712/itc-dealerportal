@@ -8,7 +8,9 @@ sap.ui.define([
 
     doAjax: function (sUrl, sMethod, oData, rSuccess, rError, oHeaders) {
       var that = this;
-      sUrl = sap.ui.require.toUrl("com/itc/dealerportal/") + sUrl;
+      if (!/^(?:[a-z]+:)?\/\//i.test(sUrl) && sUrl.charAt(0) !== "/") {
+        sUrl = sap.ui.require.toUrl("com/itc/dealerportal/") + sUrl;
+      }
       var headers = {
         "Content-Type": "application/json"
       };
