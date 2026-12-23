@@ -485,20 +485,20 @@ sap.ui.define([
             });
 
             var fnSearch = function (sValue) {
-                var sQuery = sValue.trim();
+                var sQuery = sValue.trim().toUpperCase();
                 var aFilters = [getMaterialTypeFilter()];
-                clearTimeout(iTimer);
-                if (sQuery) {
-                    var sUpper = sQuery.toUpperCase();
-                    var aSearch = [
-                        new Filter("Material_code", FilterOperator.Contains, sUpper),
-                        new Filter("Material_Type", FilterOperator.Contains, sUpper),
-                        new Filter("Description", FilterOperator.Contains, sQuery)
-                    ];
-                    if (sUpper !== sQuery) {
-                        aSearch.push(new Filter("Description", FilterOperator.Contains, sUpper));
-                    }
-                    aFilters.push(new Filter({ filters: aSearch, and: false }));
+
+                if (["B", "R", "S"].indexOf(sQuery) > -1) {
+                    aFilters.push(new Filter("Material_code", FilterOperator.StartsWith, sQuery));
+                } else if (sQuery) {
+                    aFilters.push(new Filter({
+                        filters: [
+                            new Filter("Material_code", FilterOperator.Contains, sQuery),
+                            new Filter("Material_Type", FilterOperator.Contains, sQuery),
+                            new Filter("Description", FilterOperator.Contains, sValue.trim())
+                        ],
+                        and: false
+                    }));
                 }
                 oList.getBinding("items").filter(aFilters, "Application");
             };
@@ -506,11 +506,6 @@ sap.ui.define([
             var oSearch = new SearchField({
                 width: "100%",
                 placeholder: "Search by material code or type",
-                liveChange: function (oSearchEvent) {
-                    var sValue = oSearchEvent.getParameter("newValue");
-                    clearTimeout(iTimer);
-                    iTimer = setTimeout(function () { fnSearch(sValue); }, 500);
-                },
                 search: function (oSearchEvent) {
                     fnSearch(oSearchEvent.getSource().getValue());
                 }
