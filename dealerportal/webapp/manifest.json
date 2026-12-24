@@ -16,10 +16,6 @@
       "toolsId": "a5fa6253-307c-49bf-9ac9-e78c35120f05"
     },
     "dataSources": {
-      "dealerApi": {
-        "uri": "/finance",
-        "type": "JSON"
-      },
       "stockLotService": {
         "uri": "/pspd_routing/odata/v2/stock-lot/",
         "type": "OData",
@@ -34,25 +30,11 @@
           "odataVersion": "2.0"
         }
       },
-      "customerIdV4Service": {
-        "uri": "pspd_routing/odata/v2/zdealerportal/",
-        "type": "OData",
-        "settings": {
-          "odataVersion": "4.0"
-        }
-      },
       "paymentFinanceService": {
         "uri": "/pspd_routing/odata/v2/finance/",
         "type": "OData",
         "settings": {
           "odataVersion": "2.0"
-        }
-      },
-      "paymentFinanceV4Service": {
-        "uri": "/pspd_routing/odata/v2/finance/",
-        "type": "OData",
-        "settings": {
-          "odataVersion": "4.0"
         }
       },
       "salesService": {
@@ -141,17 +123,7 @@
         "type": "sap.ui.model.odata.v2.ODataModel",
         "preload": true,
         "settings": {
-          "useBatch": false
-        }
-      },
-      "customerV4OdataModel": {
-        "dataSource": "customerIdV4Service",
-        "type": "sap.ui.model.odata.v4.ODataModel",
-        "preload": true,
-        "settings": {
-          "operationMode": "Server",
-          "synchronizationMode": "None",
-          "groupId": "$direct"
+          "useBatch": true
         }
       },
       "paymentFinanceOdataModel": {
@@ -159,17 +131,7 @@
         "type": "sap.ui.model.odata.v2.ODataModel",
         "preload": true,
         "settings": {
-          "useBatch": false
-        }
-      },
-      "paymentFinanceV4OdataModel": {
-        "dataSource": "paymentFinanceV4Service",
-        "type": "sap.ui.model.odata.v4.ODataModel",
-        "preload": true,
-        "settings": {
-          "operationMode": "Server",
-          "synchronizationMode": "None",
-          "groupId": "$direct"
+          "useBatch": true
         }
       },
       "salesOdataModel": {
@@ -177,7 +139,7 @@
         "type": "sap.ui.model.odata.v2.ODataModel",
         "preload": true,
         "settings": {
-          "useBatch": false
+          "useBatch": true
         }
       },
       "codeListOdataModel": {
@@ -185,7 +147,7 @@
         "type": "sap.ui.model.odata.v2.ODataModel",
         "preload": true,
         "settings": {
-          "useBatch": false
+          "useBatch": true
         }
       },
       "portalLockOdataModel": {

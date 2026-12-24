@@ -26,14 +26,14 @@ sap.ui.define([
             var oAuthorizationModel = this.getOwnerComponent().getModel("authorizationModel");
             const oErpMapping = {
                 CPP: {
+                    code: "CPP",
+                    label: "CPP",
+                    service: "ERP_CPP"
+                },
+                PSPD: {
                     code: "PSPD",
                     label: "PSPD",
                     service: "ERP_PSPD"
-                },
-                S4: {
-                    code: "LALCO",
-                    label: "LALCO",
-                    service: "ERP_LALCO"
                 }
             };
 
@@ -51,6 +51,8 @@ sap.ui.define([
                 };
                 oUserModel.setData(oUserData);
                 var aDivision = oData.Division || "NA";
+
+                aDivision = aDivision[0].split(",").map(s => s.trim()).filter(Boolean);
 
                 const aErpOptions = aDivision
                     .map(sDivision => oErpMapping[sDivision])
@@ -221,12 +223,14 @@ sap.ui.define([
             var oAuthorizationModel = this.getOwnerComponent()
                 .getModel("authorizationModel");
 
+            var sErp = oAuthorizationModel.getProperty("/selectedErp");
+
             var sPath = "/getLockedStatus";
 
             oDataModel.read(sPath, {
 
                 headers: {
-                    "x-erp": "LALCO"
+                    "x-erp": sErp
                 },
 
                 success: function (oData) {
@@ -283,6 +287,7 @@ sap.ui.define([
                 }
             });
         },
+
         _handleUnauthorizedUser: function () {
 
             var oAuthorizationModel =
@@ -552,9 +557,7 @@ sap.ui.define([
                     sSelectedErp
                 );
 
-                this._selectErpSystem(sErpCode);
-
-                this._initializeApplication();
+                this._selectErpSystem(sSelectedErp);
 
                 return;
             }
@@ -577,7 +580,7 @@ sap.ui.define([
                     "No ERP systems available for the user."
                 );
 
-                this._initializeApplication();
+                this._handleUnauthorizedUser();
 
                 return;
             }
@@ -770,6 +773,8 @@ sap.ui.define([
                 this._oErpSelectionDialog.close();
             }
 
+            this._initializeApplication();
+
         },
 
         _updateErpPreference: function (sErpSystem) {
@@ -806,10 +811,6 @@ sap.ui.define([
                 sErpCode
             );
 
-            /*
-             * Start application
-             */
-            this._initializeApplication();
         },
 
         _getValueFromSession: function () {

@@ -5,188 +5,564 @@
     xmlns:grid="sap.ui.layout.cssgrid"
     xmlns="sap.m">
 
-    <Page id="idOrderEnquiryPage" class="dpOrderEnquiry" showHeader="false" backgroundDesign="Transparent">
+    <Page
+        id="idOrderEnquiryPage"
+        class="dpOrderEnquiry"
+        showHeader="false"
+        backgroundDesign="Transparent">
+
         <content>
-            <VBox class="dpOrderEnquiryRoot" renderType="Bare" width="100%">
+            <VBox
+                class="dpOrderEnquiryRoot"
+                renderType="Bare"
+                width="100%">
+
+                <!-- Header -->
                 <OverflowToolbar class="dpOrderEnquiryHeader">
-                    <Button icon="sap-icon://nav-back" type="Transparent" tooltip="{i18n>back}" press=".onBack"/>
-                    <Title text="{i18n>orderEnquiryTitle}" titleStyle="H5"/>
+
+                    <Button
+                        icon="sap-icon://nav-back"
+                        type="Transparent"
+                        tooltip="{i18n>back}"
+                        press=".onBack"/>
+
+                    <Title
+                        text="{i18n>orderEnquiryTitle}"
+                        titleStyle="H5"/>
+
                     <HBox alignItems="Center">
-                        <core:Icon src="{oe>/selectedBundleIcon}" color="{oe>/selectedBundleColor}" class="sapUiTinyMarginEnd"/>
-                        <ComboBox width="10rem" selectedKey="{oe>/form/bundle}" selectionChange=".onBundleChange" items="{oe>/bundles}">
-                            <core:ListItem key="{oe>key}" text="{oe>text}" icon="{oe>icon}"/>
+
+                        <core:Icon
+                            src="{orderEnquiry>/selectedBundleIcon}"
+                            color="{orderEnquiry>/selectedBundleColor}"
+                            class="sapUiTinyMarginEnd"/>
+
+                        <ComboBox
+                            width="10rem"
+                            selectedKey="{orderEnquiry>/form/bundle}"
+                            selectionChange=".onBundleChange"
+                            items="{orderEnquiry>/bundles}">
+
+                            <core:ListItem
+                                key="{orderEnquiry>key}"
+                                text="{orderEnquiry>text}"
+                                icon="{orderEnquiry>icon}"/>
+
                         </ComboBox>
+
                     </HBox>
+
                     <ToolbarSpacer/>
-                    <Button text="{i18n>manageFavourite}" icon="sap-icon://action-settings" press=".onManageFavourites"/>
+
+                    <Button
+                        text="{i18n>manageFavourite}"
+                        icon="sap-icon://action-settings"
+                        press=".onManageFavourites"/>
+
                 </OverflowToolbar>
 
-                <Panel class="dpOrderEnquiryPanel" expandable="true" expanded="true" headerText="{i18n>materialAndPacking}">
+                <!-- Material and Packing -->
+                <Panel
+                    class="dpOrderEnquiryPanel"
+                    expandable="true"
+                    expanded="true"
+                    headerText="{i18n>materialAndPacking}">
+
                     <content>
-                        <grid:CSSGrid class="dpOrderEnquiryFormGrid" gridTemplateColumns="repeat(5, minmax(0, 1fr))" gridGap="0.75rem">
+
+                        <grid:CSSGrid
+                            class="dpOrderEnquiryFormGrid"
+                            gridTemplateColumns="repeat(5, minmax(0, 1fr))"
+                            gridGap="0.75rem">
+
+                            <!-- Customer -->
                             <VBox>
-                                <Label text="{i18n>selectCustomer}" labelFor="oeCustomer"/>
-                                <ComboBox id="oeCustomer" width="100%" placeholder="{i18n>select}" selectedKey="{oe>/form/customer}" selectionChange=".onFormChange" items="{oe>/customers}">
-                                    <core:Item key="{oe>key}" text="{oe>text}"/>
+                                <Label
+                                    text="{i18n>selectCustomer}"
+                                    labelFor="oeCustomer"/>
+
+                                <ComboBox
+                                    id="oeCustomer"
+                                    width="100%"
+                                    placeholder="{i18n>select}"
+                                    selectedKey="{orderEnquiry>/form/customer}"
+                                    selectionChange=".onFormChange"
+                                    maxPickerHeight="12rem"
+                                    items="{orderEnquiry>/customers}">
+
+                                    <core:Item
+                                        key="{orderEnquiry>key}"
+                                        text="{orderEnquiry>text}"/>
+
                                 </ComboBox>
                             </VBox>
+
+                            <!-- Requirement Location -->
                             <VBox>
-                                <Label text="{i18n>requirementLocation}" labelFor="oeLocation"/>
-                                <ComboBox id="oeLocation" width="100%" placeholder="{i18n>select}" selectedKey="{oe>/form/location}" selectionChange=".onFormChange" items="{oe>/locations}">
-                                    <core:Item key="{oe>key}" text="{oe>text}"/>
+                                <Label
+                                    text="{i18n>requirementLocation}"
+                                    labelFor="oeLocation"/>
+
+                                <ComboBox
+                                    id="oeLocation"
+                                    width="100%"
+                                    placeholder="{i18n>select}"
+                                    selectedKey="{orderEnquiry>/form/location}"
+                                    selectionChange=".onFormChange"
+                                    maxPickerHeight="12rem"
+                                    items="{orderEnquiry>/locations}">
+
+                                    <core:Item
+                                        key="{orderEnquiry>key}"
+                                        text="{orderEnquiry>text}"/>
+
                                 </ComboBox>
                             </VBox>
+
+                            <!-- Material -->
                             <VBox>
-                                <Label text="{i18n>materialType}" labelFor="oeMaterial"/>
-                                <Input id="oeMaterial" width="100%" placeholder="{i18n>select}" value="{oe>/form/materialType}"
-                                    showValueHelp="true" valueHelpOnly="true" valueHelpIconSrc="sap-icon://slim-arrow-down"
+                                <Label
+                                    text="{i18n>materialCode}"
+                                    labelFor="oeMaterial"/>
+
+                                <Input
+                                    id="oeMaterial"
+                                    width="100%"
+                                    placeholder="{i18n>select}"
+                                    value="{orderEnquiry>/form/materialCode}"
+                                    showValueHelp="true"
                                     valueHelpRequest=".onMaterialValueHelp"/>
-                                <Text class="dpOrderMaterialHint" text="{oe>/form/materialDescription}"/>
+
                             </VBox>
+
                             <VBox>
-                                <Label text="{i18n>packingType}" labelFor="oePackingType"/>
-                                <ComboBox id="oePackingType" width="100%" selectedKey="{oe>/form/packingType}" selectionChange=".onFormChange" items="{oe>/packingTypes}">
-                                    <core:Item key="{oe>key}" text="{oe>text}"/>
+                                <Label
+                                    text="{i18n>materialDescription}"
+                                    labelFor="oeMaterialDescription"/>
+
+                                <Input
+                                    id="oeMaterialDescription"
+                                    width="100%"
+                                    placeholder="{i18n>materialDescription}"
+                                    enabled="true"
+                                    editable="false"
+                                    tooltip="{orderEnquiry>/form/materialDescription}"
+                                    value="{orderEnquiry>/form/materialDescription}"/>
+                            </VBox>
+
+                            <!-- Packing Type -->
+                            <VBox>
+                                <Label
+                                    text="{i18n>packingType}"
+                                    labelFor="oePackingType"/>
+
+                                <ComboBox
+                                    id="oePackingType"
+                                    width="100%"
+                                    selectedKey="{orderEnquiry>/form/packingType}"
+                                    selectionChange=".onFormChange"
+                                    items="{orderEnquiry>/packingTypes}">
+
+                                    <core:Item
+                                        key="{orderEnquiry>key}"
+                                        text="{orderEnquiry>text}"/>
+
                                 </ComboBox>
                             </VBox>
+
+                            <!-- Inner Diameter -->
                             <VBox>
-                                <Label text="{i18n>reelInnerDiameter}" labelFor="oeInnerDiameter"/>
-                                <ComboBox id="oeInnerDiameter" width="100%" enabled="{oe>/fields/innerDiameter}" placeholder="{i18n>select}" selectedKey="{oe>/form/innerDiameter}" selectionChange=".onFormChange" items="{reelDiameters>/value}">
-                                    <core:Item key="{reelDiameters>code}" text="{reelDiameters>description}"/>
+                                <Label
+                                    text="{i18n>reelInnerDiameter}"
+                                    labelFor="oeInnerDiameter"/>
+
+                                <ComboBox
+                                    id="oeInnerDiameter"
+                                    width="100%"
+                                    enabled="{orderEnquiry>/fields/innerDiameterEnabled}"
+                                    placeholder="{i18n>select}"
+                                    selectedKey="{orderEnquiry>/form/innerDiameter}"
+                                    selectionChange=".onFormChange"
+                                    items="{reelDiameters>/value}">
+
+                                    <core:Item
+                                        key="{reelDiameters>code}"
+                                        text="{reelDiameters>description}"/>
+
                                 </ComboBox>
                             </VBox>
+
+                            <!-- Outer Diameter -->
                             <VBox>
-                                <Label text="{i18n>reelOuterDiameter}" labelFor="oeOuterDiameter"/>
-                                <Input id="oeOuterDiameter" value="{oe>/form/outerDiameter}" type="Number" enabled="{oe>/fields/outerDiameter}" change=".onFormChange"/>
+                                <Label
+                                    text="{i18n>reelOuterDiameter}"
+                                    labelFor="oeOuterDiameter"/>
+
+                                <Input
+                                    id="oeOuterDiameter"
+                                    value="{orderEnquiry>/form/outerDiameter}"
+                                    type="Number"
+                                    enabled="{orderEnquiry>/fields/outerDiameterEnabled}"
+                                    change=".onFormChange"/>
                             </VBox>
+
+                            <!-- Width -->
                             <VBox>
-                                <Label text="{i18n>widthCM}" labelFor="oeWidth"/>
-                                <Input id="oeWidth" value="{oe>/form/width}" type="Number" enabled="{oe>/fields/width}" change=".onFormChange"/>
+                                <Label
+                                    text="{i18n>widthCM}"
+                                    labelFor="oeWidth"/>
+
+                                <Input
+                                    id="oeWidth"
+                                    value="{orderEnquiry>/form/width}"
+                                    type="Number"
+                                    enabled="{orderEnquiry>/fields/widthEnabled}"
+                                    change=".onFormChange"/>
                             </VBox>
+
+                            <!-- Length -->
                             <VBox>
-                                <Label text="{i18n>lengthCM}" labelFor="oeLength"/>
-                                <Input id="oeLength" value="{oe>/form/length}" type="Number" enabled="{oe>/fields/length}" change=".onFormChange"/>
+                                <Label
+                                    text="{i18n>lengthCM}"
+                                    labelFor="oeLength"/>
+
+                                <Input
+                                    id="oeLength"
+                                    value="{orderEnquiry>/form/length}"
+                                    type="Number"
+                                    enabled="{orderEnquiry>/fields/lengthEnabled}"
+                                    change=".onFormChange"/>
                             </VBox>
+
+                            <!-- Order Quantity -->
                             <VBox>
-                                <Label text="{i18n>orderQuantityKgs}" labelFor="oeOrderQuantity"/>
-                                <StepInput id="oeOrderQuantity" value="{oe>/form/orderQuantity}" min="1" step="1" width="100%" change=".onFormChange"/>
+                                <Label
+                                    text="{i18n>orderQuantityKgs}"
+                                    labelFor="oeOrderQuantity"/>
+
+                                <StepInput
+                                    id="oeOrderQuantity"
+                                    value="{orderEnquiry>/form/orderQuantity}"
+                                    min="0"
+                                    step="1"
+                                    width="100%"
+                                    change=".onFormChange"/>
                             </VBox>
+
                         </grid:CSSGrid>
 
-                        <HBox class="dpOrderEnquiryFormActions" alignItems="Center" justifyContent="SpaceBetween" wrap="Wrap">
-                            <Button text="{i18n>saveAsFavourite}" icon="sap-icon://favorite" press=".onSaveFavourite"/>
-                            <HBox alignItems="Center" wrap="Wrap">
-                                <Button class="sapUiTinyMarginBegin" text="{i18n>reset}" type="Transparent" press=".onResetForm"/>
-                                <Button class="sapUiTinyMarginBegin" text="{i18n>finishedInventory}" enabled="{oe>/canSearchInventory}" press=".onShowFinishedInventory"/>
-                                <Button class="sapUiTinyMarginBegin" text="{i18n>materialForSheeting}" enabled="{oe>/canSearchInventory}" press=".onShowSheetingMaterials"/>
+                        <!-- Form Actions -->
+                        <HBox
+                            class="dpOrderEnquiryFormActions"
+                            alignItems="Center"
+                            justifyContent="SpaceBetween"
+                            wrap="Wrap">
+
+                            <Button
+                                text="{i18n>saveAsFavourite}"
+                                icon="sap-icon://favorite"
+                                press=".onSaveFavourite"/>
+
+                            <HBox
+                                alignItems="Center"
+                                wrap="Wrap">
+
+                                <Button
+                                    class="sapUiTinyMarginBegin"
+                                    text="{i18n>reset}"
+                                    type="Transparent"
+                                    press=".onResetForm"/>
+
+                                <Button
+                                    class="sapUiTinyMarginBegin"
+                                    text="{i18n>finishedInventory}"
+                                    enabled="{orderEnquiry>/canSearchInventory}"
+                                    press=".onShowFinishedInventory"/>
+
+                                <Button
+                                    class="sapUiTinyMarginBegin"
+                                    text="{i18n>materialForSheeting}"
+                                    enabled="{orderEnquiry>/canSearchInventory}"
+                                    press=".onShowSheetingMaterials"/>
+
                             </HBox>
+
                         </HBox>
+
                     </content>
                 </Panel>
 
-                <Panel class="dpOrderEnquiryPanel dpOrderInventoryPanel" expandable="true" expanded="true" visible="{oe>/showInventory}">
+                <!-- Inventory -->
+                <Panel
+                    class="dpOrderEnquiryPanel dpOrderInventoryPanel"
+                    expandable="true"
+                    expanded="true"
+                    visible="{orderEnquiry>/showInventory}">
+
                     <headerToolbar>
                         <OverflowToolbar>
-                            <Title text="{oe>/inventoryTitle}" titleStyle="H6"/>
+
+                            <Title
+                                text="{orderEnquiry>/inventoryTitle}"
+                                titleStyle="H6"/>
+
                             <ToolbarSpacer/>
+
                         </OverflowToolbar>
                     </headerToolbar>
+
                     <content>
-                        <ScrollContainer class="dpOrderInventoryScroll" horizontal="true" vertical="false" width="100%">
-                            <Table class="dpOrderInventoryTable" fixedLayout="false" width="100%" items="{oe>/inventory}">
+
+                        <ScrollContainer
+                            class="dpOrderInventoryScroll"
+                            horizontal="true"
+                            vertical="false"
+                            width="100%">
+
+                            <Table
+                                class="dpOrderInventoryTable"
+                                fixedLayout="false"
+                                width="100%"
+                                items="{orderEnquiry>/inventory}">
+
                                 <columns>
-                                    <Column width="3rem" hAlign="Center">
-                                        <CheckBox select=".onSelectAllInventory" selected="{oe>/allInventorySelected}"/>
+
+                                    <Column
+                                        width="3rem"
+                                        hAlign="Center">
+
+                                        <CheckBox
+                                            select=".onSelectAllInventory"
+                                            selected="{orderEnquiry>/allInventorySelected}"/>
+
                                     </Column>
-                                    <Column width="10rem"><Text text="{i18n>material}"/></Column>
-                                    <Column width="7rem"><Text text="{i18n>length}"/></Column>
-                                    <Column width="8rem"><Text text="{i18n>innerDiameter}"/></Column>
-                                    <Column width="8rem"><Text text="{i18n>outerDiameter}"/></Column>
-                                    <Column width="8rem"><Text text="{i18n>batchQuantity}"/></Column>
-                                    <Column width="8rem"><Text text="{i18n>machineId}"/></Column>
-                                    <Column width="9rem"><Text text="{i18n>packingType}"/></Column>
-                                    <Column width="10rem"><Text text="{i18n>batchNumber}"/></Column>
-                                    <Column width="12rem"><Text text="{i18n>bundleNumber}"/></Column>
+
+                                    <Column width="10rem">
+                                        <Text text="{i18n>material}"/>
+                                    </Column>
+
+                                    <Column width="7rem">
+                                        <Text text="{i18n>length}"/>
+                                    </Column>
+
+                                    <Column width="8rem">
+                                        <Text text="{i18n>innerDiameter}"/>
+                                    </Column>
+
+                                    <Column width="8rem">
+                                        <Text text="{i18n>outerDiameter}"/>
+                                    </Column>
+
+                                    <Column width="8rem">
+                                        <Text text="{i18n>batchQuantity}"/>
+                                    </Column>
+
+                                    <Column width="8rem">
+                                        <Text text="{i18n>machineId}"/>
+                                    </Column>
+
+                                    <Column width="9rem">
+                                        <Text text="{i18n>packingType}"/>
+                                    </Column>
+
+                                    <Column width="10rem">
+                                        <Text text="{i18n>batchNumber}"/>
+                                    </Column>
+
+                                    <Column width="12rem">
+                                        <Text text="{i18n>bundleNumber}"/>
+                                    </Column>
+
                                 </columns>
+
                                 <items>
                                     <ColumnListItem vAlign="Middle">
+
                                         <cells>
-                                            <CheckBox selected="{oe>selected}" select=".onInventorySelectionChange"/>
-                                            <Text text="{oe>material}"/>
-                                            <Text text="{oe>length}"/>
-                                            <Text text="{oe>innerDiameter}"/>
-                                            <Text text="{oe>outerDiameter}"/>
-                                            <Text text="{oe>batchQuantity}"/>
-                                            <Text text="{oe>machineId}"/>
-                                            <Text text="{oe>packingType}"/>
-                                            <Text text="{oe>batchNumber}"/>
-                                            <Text text="{oe>bundleNumber}"/>
+
+                                            <CheckBox
+                                                selected="{orderEnquiry>selected}"
+                                                select=".onInventorySelectionChange"/>
+
+                                            <Text text="{orderEnquiry>material}"/>
+                                            <Text text="{orderEnquiry>length}"/>
+                                            <Text text="{orderEnquiry>innerDiameter}"/>
+                                            <Text text="{orderEnquiry>outerDiameter}"/>
+                                            <Text text="{orderEnquiry>batchQuantity}"/>
+                                            <Text text="{orderEnquiry>machineId}"/>
+                                            <Text text="{orderEnquiry>packingType}"/>
+                                            <Text text="{orderEnquiry>batchNumber}"/>
+                                            <Text text="{orderEnquiry>bundleNumber}"/>
+
                                         </cells>
+
                                     </ColumnListItem>
                                 </items>
+
                             </Table>
+
                         </ScrollContainer>
-                        <HBox class="dpOrderMoveActions" justifyContent="End">
-                            <Button text="{i18n>moveToOrder}" enabled="{oe>/hasSelectedInventory}" press=".onMoveToOrder"/>
+
+                        <HBox
+                            class="dpOrderMoveActions"
+                            justifyContent="End">
+
+                            <Button
+                                text="{i18n>moveToOrder}"
+                                enabled="{orderEnquiry>/hasSelectedInventory}"
+                                press=".onMoveToOrder"/>
+
                         </HBox>
+
                     </content>
                 </Panel>
+
             </VBox>
         </content>
+
+        <!-- Footer -->
         <footer>
             <OverflowToolbar class="dpOrderEnquiryFooter">
+
                 <ToolbarSpacer/>
-                <Button text="{i18n>cancel}" type="Transparent" press=".onBack"/>
-                <Button text="{i18n>createOrder}" type="Emphasized" enabled="{oe>/canCreateOrder}" press=".onCreateOrder"/>
+
+                <Button
+                    text="{i18n>cancel}"
+                    type="Transparent"
+                    press=".onBack"/>
+
+                <Button
+                    text="{i18n>createOrder}"
+                    type="Emphasized"
+                    enabled="{orderEnquiry>/canCreateOrder}"
+                    press=".onCreateOrder"/>
+
             </OverflowToolbar>
         </footer>
+
+        <!-- Manage Favourites -->
         <dependents>
-            <Dialog id="manageFavouritesDialog" contentWidth="31rem" stretchOnPhone="true" draggable="true" resizable="false">
+
+            <Dialog
+                id="manageFavouritesDialog"
+                contentWidth="31rem"
+                stretchOnPhone="true"
+                draggable="true"
+                resizable="false">
+
                 <customHeader>
                     <Bar>
+
                         <contentLeft>
-                            <Title text="{i18n>manageFavouritesTitle}" titleStyle="H5"/>
+                            <Title
+                                text="{i18n>manageFavouritesTitle}"
+                                titleStyle="H5"/>
                         </contentLeft>
+
                         <contentRight>
-                            <Button icon="sap-icon://decline" type="Transparent" tooltip="{i18n>close}" press=".onCloseFavourites"/>
+                            <Button
+                                icon="sap-icon://decline"
+                                type="Transparent"
+                                tooltip="{i18n>close}"
+                                press=".onCloseFavourites"/>
                         </contentRight>
+
                     </Bar>
                 </customHeader>
+
                 <content>
+
                     <VBox class="sapUiSmallMargin">
-                        <Table items="{oe>/favorites}" growing="false">
+
+                        <Table
+                            items="{orderEnquiry>/favourites}"
+                            growing="false">
+
                             <columns>
-                                <Column width="8.5rem"><Text text="{i18n>favouriteName}"/></Column>
-                                <Column width="9.5rem"><Text text="{i18n>customer}"/></Column>
-                                <Column width="7rem"><Text text="{i18n>lastUpdatedLabel}"/></Column>
-                                <Column width="3.5rem" hAlign="Center"><Text text=""/></Column>
+
+                                <Column width="8.5rem">
+                                    <Text text="{i18n>favouriteName}"/>
+                                </Column>
+
+                                <Column width="9.5rem">
+                                    <Text text="{i18n>customer}"/>
+                                </Column>
+
+                                <Column width="7rem">
+                                    <Text text="{i18n>lastUpdatedLabel}"/>
+                                </Column>
+
+                                <Column
+                                    width="3.5rem"
+                                    hAlign="Center">
+
+                                    <Text text=""/>
+
+                                </Column>
+
                             </columns>
+
                             <items>
+
                                 <ColumnListItem vAlign="Middle">
+
                                     <cells>
-                                        <Link text="{oe>name}" press=".onFavouriteSelect"/>
-                                        <Text text="{oe>customerName}"/>
-                                        <Text text="{oe>lastUpdated}"/>
-                                        <HBox justifyContent="Center" renderType="Bare">
-                                            <Button icon="sap-icon://edit" type="Transparent" tooltip="{i18n>editFavourite}" press=".onEditFavourite"/>
-                                            <Button icon="sap-icon://delete" type="Transparent" tooltip="{i18n>deleteFavourite}" press=".onDeleteFavourite"/>
+
+                                        <Link
+                                            text="{orderEnquiry>name}"
+                                            press=".onFavouriteSelect"/>
+
+                                        <Text text="{orderEnquiry>customerName}"/>
+
+                                        <Text text="{orderEnquiry>lastUpdated}"/>
+
+                                        <HBox
+                                            justifyContent="Center"
+                                            renderType="Bare">
+
+                                            <Button
+                                                icon="sap-icon://edit"
+                                                type="Transparent"
+                                                tooltip="{i18n>editFavourite}"
+                                                press=".onEditFavourite"/>
+
+                                            <Button
+                                                icon="sap-icon://delete"
+                                                type="Transparent"
+                                                tooltip="{i18n>deleteFavourite}"
+                                                press=".onDeleteFavourite"/>
+
                                         </HBox>
+
                                     </cells>
+
                                 </ColumnListItem>
+
                             </items>
+
                         </Table>
+
                         <MessageStrip
                             class="sapUiSmallMarginTop sapUiSmallMarginBottom"
                             text="{i18n>favouriteInfo}"
                             enableFormattedText="true"
                             showIcon="true"
                             type="Information"/>
+
                     </VBox>
+
                 </content>
+
                 <buttons>
-                    <Button text="{i18n>close}" press=".onCloseFavourites"/>
+                    <Button
+                        text="{i18n>close}"
+                        press=".onCloseFavourites"/>
                 </buttons>
+
             </Dialog>
+
         </dependents>
+
     </Page>
+
 </mvc:View>

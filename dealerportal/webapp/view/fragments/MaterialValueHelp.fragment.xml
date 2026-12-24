@@ -1,0 +1,118 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+>
+    <Dialog
+        id="materialValueHelpDialog"
+        title="Select Material"
+        contentWidth="40rem"
+        contentHeight="30rem"
+        stretchOnPhone="true"
+        draggable="true"
+        resizable="true"
+        afterClose=".onMaterialValueHelpAfterClose"
+    >
+        <!-- <customHeader>
+            <Toolbar>
+                <SearchField
+                    id="materialValueHelpSearch"
+                    width="24rem"
+                    placeholder="Search by material code or description"
+                    search=".onMaterialValueHelpSearch" />
+            </Toolbar>
+        </customHeader> -->
+
+        <customHeader>
+            <Bar>
+                <contentLeft>
+                    <Title
+                        text="Material Number"
+                        level="H2"
+                    />
+                </contentLeft>
+
+                <contentRight>
+                    <Button
+                        icon="sap-icon://decline"
+                        type="Transparent"
+                        tooltip="Close"
+                        press=".onMaterialValueHelpCancel"
+                    />
+                </contentRight>
+            </Bar>
+        </customHeader>
+
+        <content>
+            <VBox
+                width="100%"
+                height="100%"
+                class="sapUiSmallMarginBegin sapUiSmallMarginEnd"
+            >
+                <SearchField
+                    id="materialValueHelpSearch"
+                    width="20rem"
+                    placeholder="Search by value or description"
+                    search=".onMaterialValueHelpSearch"
+                    class="sapUiSmallMarginBottom"
+                />
+
+                <Table
+                    id="materialValueHelpTable"
+                    mode="SingleSelectMaster"
+                    includeItemInSelection="true"
+                    growing="true"
+                    growingThreshold="15"
+                    growingScrollToLoad="true"
+                    noDataText="No materials found"
+                    selectionChange=".onMaterialValueHelpSelectionChange"
+                    items="{
+                    path: 'customerOdataModel>/Materials',
+                    parameters: {
+                        countMode: 'Inline'
+                    }
+                }"
+                >
+                    <columns>
+                        <Column>
+                            <Text text="Material Code" />
+                        </Column>
+
+                        <Column>
+                            <Text text="Material Description" />
+                        </Column>
+                    </columns>
+
+                    <items>
+                        <ColumnListItem>
+                            <cells>
+                                <Text
+                                    text="{customerOdataModel>Material_code}"
+                                />
+
+                                <Text text="{customerOdataModel>Description}" />
+
+                                <Text
+                                    text="{customerOdataModel>Material_Type}"
+                                />
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </VBox>
+        </content>
+
+        <buttons>
+            <Button
+                visible="false"
+                text="Cancel"
+                press=".onMaterialValueHelpCancel"
+            />
+
+            <Button
+                visible="false"
+                text="Select"
+                type="Emphasized"
+            />
+        </buttons>
+    </Dialog>
+</core:FragmentDefinition>
