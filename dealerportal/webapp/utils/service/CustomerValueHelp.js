@@ -45,7 +45,8 @@ sap.ui.define([
         // mOptions.onChange: called after every selection change
         open(oView, oInput, mOptions = {}) {
             const bMulti = !!mOptions.multiSelect;
-            const oModel = oView.getController().getOwnerComponent().getModel("customerOdataModel");
+            const oComponent = oView.getController().getOwnerComponent();
+            const oModel = oComponent.getModel("customerOdataModel");
             let iSearchTimer;
             let oPopover;
 

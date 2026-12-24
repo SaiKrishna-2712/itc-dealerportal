@@ -2824,21 +2824,63 @@
     position: fixed;
     left: 6rem;
     bottom: 2rem;
-    width: 24rem;
+    width: 38rem;
     max-width: calc(100vw - 7rem);
     max-height: 70vh;
     overflow-y: auto;
     box-sizing: border-box;
     z-index: 100;
 }
+
 .dpErrorStack .sapMMsgStrip {
     margin-bottom: 0.5rem;
     flex-shrink: 0;
     white-space: pre-line;
 }
-.dpPreviewSummary > * {
-    margin-right: 1.5rem;
-}
+
 .dpOrderEnquiryFormGrid > * {
     align-self: start;
+}
+
+.dpPreviewBox {
+    border: 1px solid #d9d9d9;
+    border-radius: 0.75rem;
+    padding: 1rem 1.5rem;
+    box-sizing: border-box;
+}
+
+.dpPreviewBox .sapMText,
+.dpPreviewBox .sapMObjStatus {
+    font-weight: bold;
+}
+
+/* Preview table scrolls sideways instead of wrapping */
+.dpPreviewTable {
+    min-width: 75rem;
+}
+
+@media (max-width: 1440px), (max-height: 800px) {
+    .dpErrorStack {
+        width: 34rem;
+        max-height: 35vh;
+        bottom: 1rem;
+        scrollbar-width: none;
+    }
+
+    .dpErrorStack::-webkit-scrollbar {
+        display: none;
+    }
+
+    .dpErrorStack .sapMMsgStrip {
+        margin-bottom: 0.25rem;
+    }
+
+    .dpErrorStack .sapMMsgStrip .sapMText {
+        font-size: 0.75rem;
+    }
+}
+
+.dpErrorStack {
+    max-height: none;
+    overflow: visible;
 }

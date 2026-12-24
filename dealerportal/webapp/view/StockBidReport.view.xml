@@ -21,41 +21,45 @@
                     </headerToolbar>
                     <content>
                         <VBox visible="{ui>/filtersVisible}" class="sapUiSmallMargin">
-                            <l:Grid defaultSpan="XL4 L4 M6 S12" hSpacing="1" vSpacing="0">
+                            <l:Grid defaultSpan="XL4 L4 M6 S12" hSpacing="1" vSpacing="0.5">
                                 <VBox>
                                     <Label text="Stock lot reference number" required="true" labelFor="idStockLotRefCombo" />
                                     <ComboBox id="idStockLotRefCombo" width="100%" selectionChange=".onRefNoChange" selectedKey="{ui>/filters/stockLotRefNo}" items="{ui>/auctionRefs}">
-                                            <core:Item key="{ui>key}" text="{ui>text}" />
-                                        </ComboBox>
+                                        <core:Item key="{ui>key}" text="{ui>text}" />
+                                    </ComboBox>
                                 </VBox>
                                 <VBox>
                                     <Label text="Sales office" />
-                                    <HBox alignItems="Center">
-                                        <ComboBox id="idSalesOfficeFrom" width="8rem" selectedKey="{ui>/filters/salesOfficeFrom}" items="{ui>/salesOffices}">
+                                    <HBox alignItems="Center" width="100%">
+                                        <ComboBox id="idSalesOfficeFrom" width="100%" selectedKey="{ui>/filters/salesOfficeFrom}" items="{ui>/salesOffices}">
+                                            <layoutData><FlexItemData growFactor="1" baseSize="0" minWidth="0" /></layoutData>
                                             <core:Item key="{ui>key}" text="{ui>key}" />
                                         </ComboBox>
                                         <Text text="to" class="sapUiTinyMarginBeginEnd" />
-                                        <ComboBox id="idSalesOfficeTo" width="8rem" selectedKey="{ui>/filters/salesOfficeTo}" items="{ui>/salesOffices}">
+                                        <ComboBox id="idSalesOfficeTo" width="100%" selectedKey="{ui>/filters/salesOfficeTo}" items="{ui>/salesOffices}">
+                                            <layoutData><FlexItemData growFactor="1" baseSize="0" minWidth="0" /></layoutData>
                                             <core:Item key="{ui>key}" text="{ui>key}" />
                                         </ComboBox>
                                     </HBox>
                                 </VBox>
                                 <VBox>
                                     <Label text="Plant" />
-                                    <HBox alignItems="Center">
-                                        <Input id="idPlantFrom" width="8rem" value="{ui>/filters/plantFrom}"
+                                    <HBox alignItems="Center" width="100%">
+                                        <Input id="idPlantFrom" width="100%" value="{ui>/filters/plantFrom}"
                                             showValueHelp="true" valueHelpRequest=".onPlantValueHelp"
                                             showSuggestion="true" startSuggestion="0" filterSuggests="false"
                                             suggest=".onPlantSuggest" suggestionItems="{ui>/plants}">
+                                            <layoutData><FlexItemData growFactor="1" baseSize="0" minWidth="0" /></layoutData>
                                             <suggestionItems>
                                                 <core:ListItem text="{ui>key}" additionalText="{ui>text}" />
                                             </suggestionItems>
                                         </Input>
                                         <Text text="to" class="sapUiTinyMarginBeginEnd" />
-                                        <Input id="idPlantTo" width="8rem" value="{ui>/filters/plantTo}"
+                                        <Input id="idPlantTo" width="100%" value="{ui>/filters/plantTo}"
                                             showValueHelp="true" valueHelpRequest=".onPlantValueHelp"
                                             showSuggestion="true" startSuggestion="0" filterSuggests="false"
                                             suggest=".onPlantSuggest" suggestionItems="{ui>/plants}">
+                                            <layoutData><FlexItemData growFactor="1" baseSize="0" minWidth="0" /></layoutData>
                                             <suggestionItems>
                                                 <core:ListItem text="{ui>key}" additionalText="{ui>text}" />
                                             </suggestionItems>
@@ -65,8 +69,8 @@
                                 <VBox>
                                     <Label text="Status" />
                                     <ComboBox id="idStatusCombo" width="100%" selectedKey="{ui>/filters/status}" items="{ui>/statuses}">
-                                            <core:Item key="{ui>key}" text="{ui>text}" />
-                                        </ComboBox>
+                                        <core:Item key="{ui>key}" text="{ui>text}" />
+                                    </ComboBox>
                                 </VBox>
                                 <VBox>
                                     <Label text="Customer" />
@@ -76,8 +80,8 @@
                                 <VBox>
                                     <Label text="Paper Machine" />
                                     <ComboBox id="idPaperMachineCombo" width="100%" selectedKey="{ui>/filters/paperMachine}" items="{ui>/paperMachines}">
-                                            <core:Item key="{ui>key}" text="{ui>text}" />
-                                        </ComboBox>
+                                        <core:Item key="{ui>key}" text="{ui>text}" />
+                                    </ComboBox>
                                 </VBox>
                             </l:Grid>
                             <HBox justifyContent="End" class="sapUiTinyMarginTop">
@@ -98,7 +102,7 @@
                             <Button icon="sap-icon://action-settings" type="Transparent" visible="false" press=".onSettings" />
                         </OverflowToolbar>
                         <t:Table id="idBidReportTable" class="bidReportTable" rows="{ui>/results}"
-                            selectionMode="None" visibleRowCount="10" noData="No data">
+                            selectionMode="None" noData="No data">
                             <t:columns>
                                 <t:Column width="14rem">
                                     <Label text="Customer" />

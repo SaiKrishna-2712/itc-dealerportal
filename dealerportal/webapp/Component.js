@@ -4,8 +4,9 @@ sap.ui.define([
     "sap/ui/model/json/JSONModel",
     "sap/m/Dialog",
     "sap/m/Button",
-    "sap/m/Text"
-], (UIComponent, models, JSONModel, Dialog, Button, Text) => {
+    "sap/m/Text",
+    "sap/ui/model/odata/v2/ODataModel"
+], (UIComponent, models, JSONModel, Dialog, Button, Text, ODataModel) => {
     "use strict";
 
     // -------------------------------------------------
@@ -21,6 +22,18 @@ sap.ui.define([
         "touchstart",
         "scroll",
         "click"
+    ];
+
+    // -------------------------------------------------
+    // ERP header (x-erp) Configuration
+    // -------------------------------------------------
+
+    const ERP_STORAGE_KEY = "itcDealerPortal.selectedErp";
+
+    // Add any other OData model used by the Stock Lot pages
+    const ERP_HEADER_MODELS = [
+        "stockLotOdataModel",
+        "customerOdataModel"
     ];
 
     return UIComponent.extend("com.itc.dealerportal.Component", {
@@ -93,10 +106,79 @@ sap.ui.define([
             );
 
             // -------------------------------------------------
+            // x-erp header
+            // -------------------------------------------------
+
+            this._initErpHeader(oAuthorizationModel);
+
+            // -------------------------------------------------
             // Session Timeout Watcher
             // -------------------------------------------------
 
             this._initSessionTimeoutWatcher();
+        },
+
+        // ============================================================
+        // ERP HEADER
+        // ============================================================
+
+        _initErpHeader(oAuthModel) {
+
+            this._mServiceModels = {};
+
+            const fnApplyErp = () => {
+
+                const sErp = oAuthModel.getProperty("/selectedErp");
+
+                if (!sErp) {
+
+                    // Lost on reload: restore it. This fires the change again.
+                    const sSaved = sessionStorage.getItem(ERP_STORAGE_KEY);
+
+                    if (sSaved) {
+                        oAuthModel.setProperty("/selectedErp", sSaved);
+                    }
+
+                    return;
+                }
+
+                ERP_HEADER_MODELS
+                    .map((sName) => this.getModel(sName))
+                    .concat(Object.values(this._mServiceModels))
+                    .forEach((oModel) => {
+                        if (oModel) {
+                            oModel.setHeaders(
+                                Object.assign({}, oModel.getHeaders(), { "x-erp": sErp })
+                            );
+                        }
+                    });
+            };
+
+            oAuthModel.bindProperty("/selectedErp").attachChange(fnApplyErp);
+
+            fnApplyErp();
+        },
+
+        // For requests that don't go through an OData model (jQuery.ajax)
+        getErpHeaders() {
+            const sErp = this.getModel("authorizationModel").getProperty("/selectedErp") ||
+                sessionStorage.getItem(ERP_STORAGE_KEY);
+
+            return sErp ? { "x-erp": sErp } : {};
+        },
+
+        // Extra V2 services that sit beside stock-lot
+        getServiceModel(sService) {
+            if (!this._mServiceModels[sService]) {
+                const sUrl = this.getModel("stockLotOdataModel").sServiceUrl
+                    .replace(/\/odata\/v[24]\/.*$/, `/odata/v2/${sService}/`);
+
+                this._mServiceModels[sService] = new ODataModel(sUrl, {
+                    headers: this.getErpHeaders()
+                });
+            }
+
+            return this._mServiceModels[sService];
         },
 
         // ============================================================
@@ -183,9 +265,7 @@ sap.ui.define([
             this._clearSessionTimeoutWatcher();
 
             // Clear selected ERP from sessionStorage
-            sessionStorage.removeItem(
-                "itcDealerPortal.selectedErp"
-            );
+            sessionStorage.removeItem(ERP_STORAGE_KEY);
 
             // -------------------------------------------------
             // Session Timeout Dialog
@@ -241,6 +321,8 @@ sap.ui.define([
         destroy() {
 
             this._clearSessionTimeoutWatcher();
+
+            Object.values(this._mServiceModels || {}).forEach((oModel) => oModel.destroy());
 
             UIComponent.prototype.destroy.apply(this, arguments);
         }

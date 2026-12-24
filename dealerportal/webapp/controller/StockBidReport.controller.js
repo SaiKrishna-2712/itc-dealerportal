@@ -6,9 +6,8 @@ sap.ui.define([
     "sap/ui/model/Filter",
     "sap/ui/model/FilterOperator",
     "sap/ui/core/BusyIndicator",
-    "sap/ui/export/Spreadsheet",
-    "sap/ui/model/odata/v2/ODataModel"
-], (BaseController, CustomerValueHelp, MessageToast, JSONModel, Filter, FilterOperator, BusyIndicator, Spreadsheet, ODataModel) => {
+    "sap/ui/export/Spreadsheet"
+], (BaseController, CustomerValueHelp, MessageToast, JSONModel, Filter, FilterOperator, BusyIndicator, Spreadsheet) => {
     "use strict";
 
     const emptyFilters = () => ({
@@ -42,42 +41,27 @@ sap.ui.define([
             // JSONModel lists stop at 100 entries by default
             this.getView().getModel("ui").setSizeLimit(100000);
 
-            this._loadCustomers();
-            this._loadPlants();
-            this._loadPaperMachines();
-            this._loadAuctionRefs();
-            this._loadSalesOffices();
-
             this.getOwnerComponent().getRouter()
                 .getRoute("RouteStockBidReport")
                 .attachPatternMatched(this._onRouteMatched, this);
-        },
-
-        onExit() {
-            if (this._oCodeListModel) {
-                this._oCodeListModel.destroy();
-            }
         },
 
         // Runs every time this page is navigated to: start with empty filters and no results
         _onRouteMatched() {
             this.getView().getModel("ui").setProperty("/filtersVisible", true);
             this._resetFilters();
+
+            // Reloaded on every visit so the dropdowns follow the selected ERP
+            this._loadCustomers();
+            this._loadPlants();
+            this._loadAuctionRefs();
+            this._loadSalesOffices();
+            this._loadPaperMachines();
         },
 
         // ---- OData V2 helpers ----
         _getStockModel() {
             return this.getOwnerComponent().getModel("stockLotOdataModel");
-        },
-
-        // code-list is a separate service, so it needs its own V2 model
-        _getCodeListModel() {
-            if (!this._oCodeListModel) {
-                const sUrl = this._getStockModel().sServiceUrl
-                    .replace(/\/odata\/v[24]\/.*$/, "/odata/v2/code-list/");
-                this._oCodeListModel = new ODataModel(sUrl);
-            }
-            return this._oCodeListModel;
         },
 
         // Reads every page of an entity set (follows __next)
@@ -130,8 +114,12 @@ sap.ui.define([
 
         _loadPaperMachines() {
             const oUi = this.getView().getModel("ui");
+            const oModel = this.getOwnerComponent().getServiceModel("code-list");
 
-            this._readAll(this._getCodeListModel(), "/PaperMachine")
+            console.log("code-list URL:", oModel.sServiceUrl);
+            oModel.metadataLoaded(true).catch((oError) => console.error("code-list metadata failed", oError));
+
+            this._readAll(oModel, "/PaperMachine")
                 .then((aRes) => {
                     oUi.setProperty("/paperMachines", aRes.map((o) => ({
                         key: String(o.code || o.Code || "").trim(),
@@ -271,6 +259,16 @@ sap.ui.define([
             if (oBinding) {
                 oBinding.filter([]);
             }
+            this._fitTableRows();
+        },
+
+        // Rows shown = rows of data (max 10, then scroll)
+        _fitTableRows() {
+            const oTable = this.byId("idBidReportTable");
+            const oBinding = oTable && oTable.getBinding("rows");
+            if (oBinding) {
+                oTable.setVisibleRowCount(Math.min(Math.max(oBinding.getLength(), 1), 10));
+            }
         },
 
         // ---- Search ----
@@ -349,7 +347,8 @@ sap.ui.define([
                     type: oLot.type_code || oLot.stockType_code || "",
                     description: oLot.description || oLot.prod_code || "",
                     storageLocation: oLot.sloc || "",
-                    materialNumber: oLot.materialNo || ""
+                    materialNumber: oLot.materialNo || "",
+                    statusOfSlotItem: oLot.status || ""
                 };
                 // V2 expanded collections arrive as { results: [] }
                 const aBids = (oLot.bids && oLot.bids.results) || [];
@@ -357,8 +356,7 @@ sap.ui.define([
                 if (!aBids.length) {
                     aRows.push(Object.assign({}, oBase, {
                         oldCustomer: "",
-                        oldCustomerName: "",
-                        statusOfSlotItem: ""
+                        oldCustomerName: ""
                     }));
                     return;
                 }
@@ -367,8 +365,7 @@ sap.ui.define([
                     const oDealer = oBid.invitedDealer || {};
                     aRows.push(Object.assign({}, oBase, {
                         oldCustomer: oDealer.customerId || "",
-                        oldCustomerName: oDealer.customerName || "",
-                        statusOfSlotItem: oBid.status || ""
+                        oldCustomerName: oDealer.customerName || ""
                     }));
                 });
             });
@@ -387,19 +384,16 @@ sap.ui.define([
             if (!oBinding) {
                 return;
             }
-            if (!sQuery) {
-                oBinding.filter([]);
-                return;
-            }
             const aFields = [
                 "customer", "customerName", "lotNumber", "stockLotRefNo", "oldSalesOrder", "oldSalesItem", "oldCustomer",
                 "oldCustomerName", "matClassification", "statusOfSlotItem", "plant",
                 "salesOffice", "paperMachine", "type", "description", "storageLocation", "materialNumber"
             ];
-            oBinding.filter(new Filter({
+            oBinding.filter(sQuery ? new Filter({
                 filters: aFields.map((sField) => new Filter(sField, FilterOperator.StartsWith, sQuery)),
                 and: false
-            }));
+            }) : []);
+            this._fitTableRows();
         },
 
         onExport() {

@@ -5,9 +5,8 @@ sap.ui.define([
     "sap/m/MessageBox",
     "sap/ui/model/Filter",
     "sap/ui/model/FilterOperator",
-    "sap/ui/model/odata/v2/ODataModel",
     "sap/ui/thirdparty/jquery"
-], function (Controller, JSONModel, MessageToast, MessageBox, Filter, FilterOperator, ODataModel, jQuery) {
+], function (Controller, JSONModel, MessageToast, MessageBox, Filter, FilterOperator, jQuery) {
     "use strict";
 
     // first non-empty value among the given keys
@@ -62,12 +61,6 @@ sap.ui.define([
                 .attachPatternMatched(this._onRouteMatched, this);
         },
 
-        onExit: function () {
-            if (this._oDealerModel) {
-                this._oDealerModel.destroy();
-            }
-        },
-
         _onRouteMatched: function () {
             this._resetAll();
             this._loadReferences();
@@ -78,16 +71,6 @@ sap.ui.define([
         // ---- OData V2 helpers ----
         _getStockModel: function () {
             return this.getOwnerComponent().getModel("stockLotOdataModel");
-        },
-
-        // zdealerportal is a separate service, so it needs its own V2 model
-        _getDealerModel: function () {
-            if (!this._oDealerModel) {
-                var sUrl = this._getStockModel().sServiceUrl
-                    .replace(/\/odata\/v[24]\/.*$/, "/odata/v2/zdealerportal/");
-                this._oDealerModel = new ODataModel(sUrl);
-            }
-            return this._oDealerModel;
         },
 
         // Reads every page of an entity set (follows __next)
@@ -119,8 +102,9 @@ sap.ui.define([
         // ---- Dropdown data ----
         _loadConsignees: function () {
             var oModel = this.getView().getModel("stockLot");
+            var oDealerModel = this.getOwnerComponent().getServiceModel("zdealerportal");
 
-            this._readAll(this._getDealerModel(), "/ConsigneeSet", { "$filter": "App eq 'S_create'" })
+            this._readAll(oDealerModel, "/ConsigneeSet", { "$filter": "App eq 'S_create'" })
                 .then(function (aAll) {
                     var oSeen = {};
                     var aCons = [];
@@ -141,8 +125,9 @@ sap.ui.define([
 
         _loadAddresses: function () {
             var oModel = this.getView().getModel("stockLot");
+            var oDealerModel = this.getOwnerComponent().getServiceModel("zdealerportal");
 
-            this._readAll(this._getDealerModel(), "/Delivery_AddSet", { "$filter": "Account_group eq 'ZDLY'" })
+            this._readAll(oDealerModel, "/Delivery_AddSet", { "$filter": "Account_group eq 'ZDLY'" })
                 .then(function (aAll) {
                     var oSeen = {};
                     var aAddr = [];
@@ -423,6 +408,7 @@ sap.ui.define([
                 jQuery.ajax({
                     url: sUrl,
                     method: "POST",
+                    headers: that.getOwnerComponent().getErpHeaders(),
                     data: oForm,
                     processData: false,
                     contentType: false
@@ -451,6 +437,7 @@ sap.ui.define([
             jQuery.ajax({
                 url: sUrl,
                 method: "GET",
+                headers: this.getOwnerComponent().getErpHeaders(),
                 cache: false,
                 xhrFields: { responseType: "blob" }
             }).done(function (oBlob, sStatus, oXhr) {

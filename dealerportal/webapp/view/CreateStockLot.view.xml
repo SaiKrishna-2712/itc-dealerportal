@@ -160,57 +160,87 @@
                     </f:content>
                 </f:Card>
 
+                <!-- Preview (invited dealers are not shown) -->
                 <f:Card class="dpSalesFilterCard" visible="{= !!${preview>/result} }">
                     <f:content>
                         <VBox class="sapUiSmallMargin">
                             <Title text="Preview" titleStyle="H6" class="sapUiSmallMarginBottom" />
-                            <HBox wrap="Wrap" class="dpPreviewSummary sapUiSmallMarginBottom">
-                                <ObjectAttribute title="File" text="{preview>/result/fileName}" />
-                                <ObjectAttribute title="Stock type" text="{preview>/result/stockType}" />
-                                <ObjectAttribute title="Plant" text="{preview>/result/plant}" />
-                                <ObjectAttribute title="Start" text="{path: 'preview>/result/startDateTime', formatter: '.formatDateTime'}" />
-                                <ObjectAttribute title="Valid till" text="{path: 'preview>/result/validityEndDateTime', formatter: '.formatDateTime'}" />
-                                <ObjectAttribute title="Total rows" text="{preview>/result/totalRows}" />
-                                <ObjectAttribute title="Accepted" text="{preview>/result/acceptedRows}" />
-                                <ObjectAttribute title="Rejected" text="{preview>/result/rejectedRows}" />
-                            </HBox>
+
+                            <grid:CSSGrid
+                                gridTemplateColumns="repeat(auto-fit, minmax(9rem, 1fr))"
+                                gridGap="0.75rem"
+                                class="dpPreviewBox sapUiSmallMarginBottom"
+                            >
+                                <VBox>
+                                    <Label text="File" />
+                                    <Text text="{preview>/result/fileName}" maxLines="2" tooltip="{preview>/result/fileName}" />
+                                </VBox>
+                                <VBox>
+                                    <Label text="Stock type" />
+                                    <Text text="{preview>/result/stockType}" />
+                                </VBox>
+                                <VBox>
+                                    <Label text="Plant" />
+                                    <Text text="{preview>/result/plant}" />
+                                </VBox>
+                                <VBox>
+                                    <Label text="Start" />
+                                    <Text text="{path: 'preview>/result/startDateTime', formatter: '.formatDateTime'}" />
+                                </VBox>
+                                <VBox>
+                                    <Label text="Valid till" />
+                                    <Text text="{path: 'preview>/result/validityEndDateTime', formatter: '.formatDateTime'}" />
+                                </VBox>
+                                <VBox>
+                                    <Label text="Total rows" />
+                                    <Text text="{preview>/result/totalRows}" />
+                                </VBox>
+                                <VBox>
+                                    <Label text="Accepted" />
+                                    <ObjectStatus text="{preview>/result/acceptedRows}" state="Success" />
+                                </VBox>
+                                <VBox>
+                                    <Label text="Rejected" />
+                                    <ObjectStatus text="{preview>/result/rejectedRows}" state="Error" />
+                                </VBox>
+                            </grid:CSSGrid>
+
                             <ScrollContainer width="100%" horizontal="true" vertical="false">
-                                <Table width="90rem" items="{preview>/rows}">
-                                    <columns>
-                                        <Column><Text text="Excel row" /></Column>
-                                        <Column><Text text="Order ID" /></Column>
-                                        <Column><Text text="Item" /></Column>
-                                        <Column><Text text="Material" /></Column>
-                                        <Column width="14rem"><Text text="Product" /></Column>
-                                        <Column><Text text="GSM" /></Column>
-                                        <Column><Text text="Width × Length" /></Column>
-                                        <Column><Text text="Packing" /></Column>
-                                        <Column><Text text="SLOC" /></Column>
-                                        <Column><Text text="Age" /></Column>
-                                        <Column><Text text="Net wt" /></Column>
-                                        <Column><Text text="Qty" /></Column>
-                                        <Column><Text text="Floor price" /></Column>
-                                        <Column><Text text="Status" /></Column>
-                                    </columns>
-                                    <items>
-                                        <ColumnListItem>
-                                            <Text text="{preview>excelRow}" />
-                                            <Text text="{preview>orderId}" />
-                                            <Text text="{preview>item}" />
-                                            <Text text="{preview>materialNo}" />
-                                            <Text text="{preview>prod_code}" />
-                                            <Text text="{preview>gsm}" />
-                                            <Text text="{preview>width} × {preview>length}" />
-                                            <Text text="{preview>packing}" />
-                                            <Text text="{preview>sloc}" />
-                                            <Text text="{preview>age}" />
-                                            <Text text="{preview>net_wt}" />
-                                            <Text text="{preview>aval_qty}" />
-                                            <Text text="{preview>floorPrice}" />
-                                            <Text text="{preview>status}" />
-                                        </ColumnListItem>
-                                    </items>
-                                </Table>
+                            <Table
+                                items="{preview>/rows}"
+                                class="dpPreviewTable"
+                            >
+                                <columns>
+                                    <Column width="4rem" importance="Medium"><Text text="Row" /></Column>
+                                    <Column importance="High" autoPopinWidth="10"><Text text="Order / Item" /></Column>
+                                    <Column importance="High" autoPopinWidth="16"><Text text="Material" /></Column>
+                                    <Column importance="Low"><Text text="GSM" /></Column>
+                                    <Column importance="Low"><Text text="Width × Length" /></Column>
+                                    <Column importance="Low"><Text text="Packing" /></Column>
+                                    <Column importance="Medium"><Text text="SLOC" /></Column>
+                                    <Column importance="Medium"><Text text="Age" /></Column>
+                                    <Column importance="Low" hAlign="End"><Text text="Net wt" /></Column>
+                                    <Column importance="Medium" hAlign="End"><Text text="Qty" /></Column>
+                                    <Column importance="High" hAlign="End"><Text text="Floor price" /></Column>
+                                    <Column importance="High"><Text text="Status" /></Column>
+                                </columns>
+                                <items>
+                                    <ColumnListItem vAlign="Middle">
+                                        <Text text="{preview>excelRow}" />
+                                        <ObjectIdentifier title="{preview>orderId}" text="Item {preview>item}" />
+                                        <ObjectIdentifier title="{preview>materialNo}" text="{preview>prod_code}" />
+                                        <Text text="{preview>gsm}" />
+                                        <Text text="{preview>width} × {preview>length}" wrapping="false" />
+                                        <Text text="{preview>packing}" />
+                                        <Text text="{preview>sloc}" />
+                                        <Text text="{preview>age}" />
+                                        <Text text="{preview>net_wt}" />
+                                        <Text text="{preview>aval_qty}" />
+                                        <Text text="{= ${preview>floorPrice} ? ${preview>floorPrice} : '-' }" />
+                                        <ObjectStatus text="{preview>status}" state="Information" />
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
                             </ScrollContainer>
                         </VBox>
                     </f:content>

@@ -28,9 +28,6 @@ sap.ui.define([
             document.body.appendChild(this._oErrorHost);
             this._oErrorStack.placeAt(this._oErrorHost);
 
-            this._loadPlants();
-            this._loadStockTypes();
-
             // Clear a field's error as soon as the user fixes it
             this.getView().getModel("form").attachPropertyChange(function (oEvent) {
                 var sPath = oEvent.getParameter("path");
@@ -62,6 +59,8 @@ sap.ui.define([
         // Runs every time this page is navigated to: start with an empty form
         _onRouteMatched: function () {
             this._resetForm();
+            this._loadPlants();
+            this._loadStockTypes();
         },
 
         _loadPlants: function () {
@@ -246,14 +245,15 @@ sap.ui.define([
             return bValid;
         },
 
-        // ---- Submit and Preview ----
         onSubmitPress: function () {
             if (!this._validateForm()) {
                 MessageToast.show("Please fill all the mandatory fields");
                 return;
             }
 
-            MessageBox.confirm("Do you want to submit before Save and Preview?", {
+            var bPreviewed = !!this.getView().getModel("preview").getProperty("/result");
+
+            MessageBox.confirm(bPreviewed ? "Do you want to submit?" : "Do you want to submit before Save and Preview?", {
                 title: "Confirm",
                 actions: [MessageBox.Action.YES, MessageBox.Action.NO],
                 emphasizedAction: MessageBox.Action.YES,
@@ -369,12 +369,13 @@ sap.ui.define([
 
         _showErrorPopups: function (aErrors) {
             aErrors.forEach(function (oErr) {
+                var fnLine = function (aParts) {
+                    return aParts.filter(Boolean).join("  |  ");
+                };
                 var sText = [
-                    oErr.excelRow && "Row " + oErr.excelRow,
-                    oErr.errorCode || oErr.code,
+                    fnLine([oErr.excelRow && "Row " + oErr.excelRow, oErr.errorCode || oErr.code]),
                     (oErr.message && oErr.message.value) || oErr.message,
-                    oErr.fieldName && "Fields: " + oErr.fieldName,
-                    oErr.sourceValue && "Value: " + oErr.sourceValue
+                    fnLine([oErr.fieldName && "Fields: " + oErr.fieldName, oErr.sourceValue && "Value: " + oErr.sourceValue])
                 ].filter(Boolean).join("\n");
 
                 this._oErrorStack.addItem(new MessageStrip({
