@@ -2819,3 +2819,23 @@
 .dpDealerInput .sapMInputBaseInner {
     padding-left: 0.625rem !important;
 }
+
+.dpErrorStack {
+    position: fixed;
+    left: 6rem;
+    bottom: 2rem;
+    width: 24rem;
+    max-width: calc(100vw - 7rem);
+    max-height: 70vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    z-index: 100;
+}
+.dpErrorStack .sapMMsgStrip {
+    margin-bottom: 0.5rem;
+    flex-shrink: 0;
+    white-space: pre-line;
+}
+.dpPreviewSummary > * {
+    margin-right: 1.5rem;
+}

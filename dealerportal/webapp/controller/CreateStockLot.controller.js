@@ -4,8 +4,10 @@ sap.ui.define([
     "sap/m/MessageToast",
     "sap/m/MessageBox",
     "sap/ui/core/BusyIndicator",
-    "sap/ui/model/json/JSONModel"
-], (BaseController, CustomerValueHelp, MessageToast, MessageBox, BusyIndicator, JSONModel) => {
+    "sap/ui/model/json/JSONModel",
+    "sap/m/MessageStrip",
+    "sap/m/VBox"
+], (BaseController, CustomerValueHelp, MessageToast, MessageBox, BusyIndicator, JSONModel, MessageStrip, VBox) => {
     "use strict";
 
     return BaseController.extend("com.itc.dealerportal.controller.CreateStockLot", {
@@ -18,12 +20,21 @@ sap.ui.define([
             oUiModel.setSizeLimit(10000);
             this.getView().setModel(oUiModel, "ui");
 
+            this.getView().setModel(new JSONModel({ result: null, rows: [] }), "preview");
+
+            // Error popups stacked at the bottom left
+            this._oErrorStack = new VBox().addStyleClass("dpErrorStack");
+            this._oErrorHost = document.createElement("div");
+            document.body.appendChild(this._oErrorHost);
+            this._oErrorStack.placeAt(this._oErrorHost);
+
             this._loadPlants();
             this._loadStockTypes();
 
             // Clear a field's error as soon as the user fixes it
             this.getView().getModel("form").attachPropertyChange(function (oEvent) {
                 var sPath = oEvent.getParameter("path");
+                this._clearPreview();
                 if (sPath === "/plant") {
                     this._clearState("plantSelect");
                 } else if (sPath === "/stockType") {
@@ -31,9 +42,21 @@ sap.ui.define([
                 }
             }, this);
 
-            this.getOwnerComponent().getRouter()
-                .getRoute("RouteCreateStockLot")
+            var oRouter = this.getOwnerComponent().getRouter();
+            oRouter.getRoute("RouteCreateStockLot")
                 .attachPatternMatched(this._onRouteMatched, this);
+
+            // The popups live outside the view, so remove them when leaving the page
+            oRouter.attachRouteMatched(function (oEvent) {
+                if (oEvent.getParameter("name") !== "RouteCreateStockLot") {
+                    this._oErrorStack.destroyItems();
+                }
+            }, this);
+        },
+
+        onExit: function () {
+            this._oErrorStack.destroy();
+            this._oErrorHost.remove();
         },
 
         // Runs every time this page is navigated to: start with an empty form
@@ -97,10 +120,12 @@ sap.ui.define([
 
         onDateChange: function (oEvent) {
             oEvent.getSource().setValueState("None");
+            this._clearPreview();
         },
 
         onFileChange: function (oEvent) {
             var aFiles = oEvent.getParameter("files");
+            this._clearPreview();
             this._oFile = aFiles && aFiles.length ? aFiles[0] : null;
             if (this._oFile) {
                 this._clearState("fileUploader");
@@ -109,6 +134,7 @@ sap.ui.define([
 
         onFileTypeMismatch: function () {
             this._oFile = null;
+            this._clearPreview();
             MessageToast.show("Only .xls / .xlsx files are allowed");
         },
 
@@ -220,40 +246,64 @@ sap.ui.define([
             return bValid;
         },
 
-        // ---- Submit: validate -> confirm -> API -> navigate ----
+        // ---- Submit and Preview ----
         onSubmitPress: function () {
             if (!this._validateForm()) {
                 MessageToast.show("Please fill all the mandatory fields");
                 return;
             }
 
-            MessageBox.confirm("Are you sure you want to submit?", {
+            MessageBox.confirm("Do you want to submit before Save and Preview?", {
                 title: "Confirm",
-                actions: ["Confirm", "Cancel"],
-                emphasizedAction: "Confirm",
+                actions: [MessageBox.Action.YES, MessageBox.Action.NO],
+                emphasizedAction: MessageBox.Action.YES,
                 onClose: function (sAction) {
-                    if (sAction === "Confirm") {
+                    if (sAction === MessageBox.Action.YES) {
                         this._submitForBidding();
                     }
                 }.bind(this)
             });
         },
 
-        _readFileAsBase64: function (oFile) {
-            return new Promise(function (resolve, reject) {
-                var oReader = new FileReader();
-                oReader.onload = function () {
-                    resolve(oReader.result.split(",")[1]);
-                };
-                oReader.onerror = reject;
-                oReader.readAsDataURL(oFile);
+        onSavePreviewPress: function () {
+            if (!this._validateForm()) {
+                MessageToast.show("Please fill all the mandatory fields");
+                return;
+            }
+
+            this._clearPreview();
+            this._sendStockLot("previewStockLotUpload", function (oRes) {
+                var vRows = oRes.stockLots;
+                this.getView().getModel("preview").setData({
+                    result: oRes,
+                    rows: (vRows && vRows.results) || vRows || []
+                });
+                this._showResponseErrors(oRes);
             });
         },
 
         _submitForBidding: function () {
+            this._sendStockLot("uploadStockLot", function (oRes) {
+                if (this._showResponseErrors(oRes)) {
+                    return;
+                }
+                var sLotNo = oRes.referenceNo || oRes.lotNumber || oRes.lotId || oRes.lotNo;
+                var sMsg = sLotNo
+                    ? "Your Lot/Reference number " + sLotNo + " has been successfully created."
+                    : "Your stock lot has been successfully created.";
+
+                this._resetForm();
+                this.getOwnerComponent().getRouter().navTo("RouteStockLotDashboard");
+                MessageToast.show(sMsg, { duration: 4000, width: "30em" });
+            });
+        },
+
+        // Shared request for preview and submit
+        _sendStockLot: function (sAction, fnSuccess) {
             var oForm = this.getView().getModel("form");
             var oModel = this.getOwnerComponent().getModel("stockLotOdataModel");
 
+            this._oErrorStack.destroyItems();
             BusyIndicator.show(0);
 
             this._readFileAsBase64(this._oFile).then(function (sBase64) {
@@ -267,37 +317,76 @@ sap.ui.define([
                     validityEndDateTime: this.byId("endDP").getDateValue().toISOString()
                 };
 
-                oModel.create("/uploadStockLot", oPayload, {
+                oModel.create("/" + sAction, oPayload, {
                     success: function (oData) {
                         BusyIndicator.hide();
-                        var oRes = (oData && oData.uploadStockLot) || oData || {};
-
-                        if (oRes.status === "VALIDATION_FAILED" || oRes.rejectedRows > 0) {
-                            MessageBox.error(
-                                (oRes.message || "Validation failed") +
-                                "\nRejected rows: " + oRes.rejectedRows + " of " + oRes.totalRows +
-                                "\nBatch ID: " + oRes.uploadBatchID
-                            );
-                            return;
-                        }
-                        var sLotNo = oRes.referenceNo || oRes.lotNumber || oRes.lotId || oRes.lotNo;
-                        var sMsg = sLotNo
-                            ? "Your Lot/Reference number " + sLotNo + " has been successfully created."
-                            : "Your stock lot has been successfully created.";
-
-                        this._resetForm();
-                        this.getOwnerComponent().getRouter().navTo("RouteStockLotDashboard");
-                        MessageToast.show(sMsg, { duration: 4000, width: "30em" });
+                        fnSuccess.call(this, (oData && oData[sAction]) || oData || {});
                     }.bind(this),
                     error: function (oError) {
                         BusyIndicator.hide();
-                        MessageBox.error("Submission failed: " + this._getErrorMessage(oError));
+                        this._showRequestErrors(oError);
                     }.bind(this)
                 });
             }.bind(this)).catch(function () {
                 BusyIndicator.hide();
-                MessageBox.error("Unable to read the selected file");
+                this._showErrorPopups([{ message: "Unable to read the selected file" }]);
+            }.bind(this));
+        },
+
+        _readFileAsBase64: function (oFile) {
+            return new Promise(function (resolve, reject) {
+                var oReader = new FileReader();
+                oReader.onload = function () {
+                    resolve(oReader.result.split(",")[1]);
+                };
+                oReader.onerror = reject;
+                oReader.readAsDataURL(oFile);
             });
+        },
+
+        // ---- Error popups ----
+        _showResponseErrors: function (oRes) {
+            if (oRes.status !== "VALIDATION_FAILED" && !(oRes.rejectedRows > 0)) {
+                return false;
+            }
+            var aErrors = (oRes.errors && oRes.errors.results) || oRes.errors || [];
+            this._showErrorPopups(aErrors.length ? aErrors : [{ message: oRes.message || "Validation failed" }]);
+            return true;
+        },
+
+        _showRequestErrors: function (oError) {
+            var aErrors = [];
+            try {
+                var oBody = JSON.parse(oError.responseText);
+                var oErr = oBody.error || {};
+                aErrors = oBody.errors || oErr.details ||
+                    (oErr.innererror && oErr.innererror.errordetails) || [];
+            } catch (e) {
+                // not JSON: fall back to the single message below
+            }
+            this._showErrorPopups(aErrors.length ? aErrors : [{ message: this._getErrorMessage(oError) }]);
+        },
+
+        _showErrorPopups: function (aErrors) {
+            aErrors.forEach(function (oErr) {
+                var sText = [
+                    oErr.excelRow && "Row " + oErr.excelRow,
+                    oErr.errorCode || oErr.code,
+                    (oErr.message && oErr.message.value) || oErr.message,
+                    oErr.fieldName && "Fields: " + oErr.fieldName,
+                    oErr.sourceValue && "Value: " + oErr.sourceValue
+                ].filter(Boolean).join("\n");
+
+                this._oErrorStack.addItem(new MessageStrip({
+                    text: sText,
+                    type: "Error",
+                    showIcon: true,
+                    showCloseButton: true,
+                    close: function (oEvent) {
+                        oEvent.getSource().destroy();
+                    }
+                }));
+            }, this);
         },
 
         _getErrorMessage: function (oError) {
@@ -310,11 +399,22 @@ sap.ui.define([
             }
         },
 
+        // ---- Preview helpers ----
+        formatDateTime: function (vDate) {
+            return vDate ? new Date(vDate).toLocaleString("en-IN") : "";
+        },
+
+        _clearPreview: function () {
+            this.getView().getModel("preview").setData({ result: null, rows: [] });
+        },
+
         _resetForm: function () {
             var oForm = this.getView().getModel("form");
 
             this._oFile = null;
             this.byId("fileUploader").clear();
+            this._clearPreview();
+            this._oErrorStack.destroyItems();
 
             oForm.setProperty("/plant", "");
             oForm.setProperty("/stockType", "");

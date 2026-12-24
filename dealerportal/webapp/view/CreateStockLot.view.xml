@@ -145,11 +145,73 @@
                                     press="onSubmitPress"
                                 />
                                 <Button
+                                    text="Save and Preview"
+                                    icon="sap-icon://show"
+                                    class="sapUiTinyMarginBegin"
+                                    press="onSavePreviewPress"
+                                />
+                                <Button
                                     text="Reset"
                                     class="sapUiTinyMarginBegin"
                                     press="onResetPress"
                                 />
                             </HBox>
+                        </VBox>
+                    </f:content>
+                </f:Card>
+
+                <f:Card class="dpSalesFilterCard" visible="{= !!${preview>/result} }">
+                    <f:content>
+                        <VBox class="sapUiSmallMargin">
+                            <Title text="Preview" titleStyle="H6" class="sapUiSmallMarginBottom" />
+                            <HBox wrap="Wrap" class="dpPreviewSummary sapUiSmallMarginBottom">
+                                <ObjectAttribute title="File" text="{preview>/result/fileName}" />
+                                <ObjectAttribute title="Stock type" text="{preview>/result/stockType}" />
+                                <ObjectAttribute title="Plant" text="{preview>/result/plant}" />
+                                <ObjectAttribute title="Start" text="{path: 'preview>/result/startDateTime', formatter: '.formatDateTime'}" />
+                                <ObjectAttribute title="Valid till" text="{path: 'preview>/result/validityEndDateTime', formatter: '.formatDateTime'}" />
+                                <ObjectAttribute title="Total rows" text="{preview>/result/totalRows}" />
+                                <ObjectAttribute title="Accepted" text="{preview>/result/acceptedRows}" />
+                                <ObjectAttribute title="Rejected" text="{preview>/result/rejectedRows}" />
+                            </HBox>
+                            <ScrollContainer width="100%" horizontal="true" vertical="false">
+                                <Table width="90rem" items="{preview>/rows}">
+                                    <columns>
+                                        <Column><Text text="Excel row" /></Column>
+                                        <Column><Text text="Order ID" /></Column>
+                                        <Column><Text text="Item" /></Column>
+                                        <Column><Text text="Material" /></Column>
+                                        <Column width="14rem"><Text text="Product" /></Column>
+                                        <Column><Text text="GSM" /></Column>
+                                        <Column><Text text="Width × Length" /></Column>
+                                        <Column><Text text="Packing" /></Column>
+                                        <Column><Text text="SLOC" /></Column>
+                                        <Column><Text text="Age" /></Column>
+                                        <Column><Text text="Net wt" /></Column>
+                                        <Column><Text text="Qty" /></Column>
+                                        <Column><Text text="Floor price" /></Column>
+                                        <Column><Text text="Status" /></Column>
+                                    </columns>
+                                    <items>
+                                        <ColumnListItem>
+                                            <Text text="{preview>excelRow}" />
+                                            <Text text="{preview>orderId}" />
+                                            <Text text="{preview>item}" />
+                                            <Text text="{preview>materialNo}" />
+                                            <Text text="{preview>prod_code}" />
+                                            <Text text="{preview>gsm}" />
+                                            <Text text="{preview>width} × {preview>length}" />
+                                            <Text text="{preview>packing}" />
+                                            <Text text="{preview>sloc}" />
+                                            <Text text="{preview>age}" />
+                                            <Text text="{preview>net_wt}" />
+                                            <Text text="{preview>aval_qty}" />
+                                            <Text text="{preview>floorPrice}" />
+                                            <Text text="{preview>status}" />
+                                        </ColumnListItem>
+                                    </items>
+                                </Table>
+                            </ScrollContainer>
                         </VBox>
                     </f:content>
                 </f:Card>
