@@ -2,7 +2,6 @@
     controllerName="com.itc.dealerportal.controller.OrderEnquiry"
     xmlns:mvc="sap.ui.core.mvc"
     xmlns:core="sap.ui.core"
-    xmlns:f="sap.f"
     xmlns:grid="sap.ui.layout.cssgrid"
     xmlns="sap.m">
 
@@ -38,8 +37,10 @@
                                 </ComboBox>
                             </VBox>
                             <VBox>
-                                <Label text="{i18n>materialNumber}" labelFor="oeMaterial"/>
-                                <Input id="oeMaterial" value="{oe>/form/material}" showValueHelp="true" valueHelpRequest=".onMaterialValueHelp" change=".onFormChange"/>
+                                <Label text="{i18n>materialType}" labelFor="oeMaterial"/>
+                                <Input id="oeMaterial" width="100%" placeholder="{i18n>select}" value="{oe>/form/materialType}"
+                                    showValueHelp="true" valueHelpOnly="true" valueHelpIconSrc="sap-icon://slim-arrow-down"
+                                    valueHelpRequest=".onMaterialValueHelp"/>
                                 <Text class="dpOrderMaterialHint" text="{oe>/form/materialDescription}"/>
                             </VBox>
                             <VBox>
@@ -50,22 +51,21 @@
                             </VBox>
                             <VBox>
                                 <Label text="{i18n>reelInnerDiameter}" labelFor="oeInnerDiameter"/>
-                                <ComboBox id="oeInnerDiameter" width="100%" placeholder="{i18n>select}" selectedKey="{oe>/form/innerDiameter}" selectionChange=".onFormChange" items="{reelDiameters>/value}">
+                                <ComboBox id="oeInnerDiameter" width="100%" enabled="{oe>/fields/innerDiameter}" placeholder="{i18n>select}" selectedKey="{oe>/form/innerDiameter}" selectionChange=".onFormChange" items="{reelDiameters>/value}">
                                     <core:Item key="{reelDiameters>code}" text="{reelDiameters>description}"/>
                                 </ComboBox>
                             </VBox>
-
                             <VBox>
                                 <Label text="{i18n>reelOuterDiameter}" labelFor="oeOuterDiameter"/>
-                                <Input id="oeOuterDiameter" value="{oe>/form/outerDiameter}" enabled="false"/>
+                                <Input id="oeOuterDiameter" value="{oe>/form/outerDiameter}" type="Number" enabled="{oe>/fields/outerDiameter}" change=".onFormChange"/>
                             </VBox>
                             <VBox>
                                 <Label text="{i18n>widthCM}" labelFor="oeWidth"/>
-                                <Input id="oeWidth" value="{oe>/form/width}" type="Number" change=".onFormChange"/>
+                                <Input id="oeWidth" value="{oe>/form/width}" type="Number" enabled="{oe>/fields/width}" change=".onFormChange"/>
                             </VBox>
                             <VBox>
                                 <Label text="{i18n>lengthCM}" labelFor="oeLength"/>
-                                <Input id="oeLength" value="{oe>/form/length}" type="Number" change=".onFormChange"/>
+                                <Input id="oeLength" value="{oe>/form/length}" type="Number" enabled="{oe>/fields/length}" change=".onFormChange"/>
                             </VBox>
                             <VBox>
                                 <Label text="{i18n>orderQuantityKgs}" labelFor="oeOrderQuantity"/>

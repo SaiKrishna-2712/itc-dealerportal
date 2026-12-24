@@ -77,6 +77,71 @@
                                     </items>
 
                                     <content>
+                                        <!-- History Filters -->
+                                        <VBox
+                                            id="idHistoryFilterBar"
+                                            visible="{= ${claimFlagModel>/selectedTab} === 'history' }"
+                                            class="dpClaimFlagFilterBar"
+                                        >
+                                            <Toolbar>
+                                                <Label
+                                                    text="Updated By"
+                                                    class="sapUiSmallMarginEnd"
+                                                    visible="false"
+                                                />
+
+                                                <Input
+                                                    id="idUpdatedByFilter"
+                                                    width="14rem"
+                                                    placeholder="Enter user"
+                                                    visible="false"
+                                                />
+
+                                                <Label
+                                                    text="Updated From"
+                                                    class="sapUiSmallMarginBegin sapUiSmallMarginEnd"
+                                                />
+
+                                                <DateTimePicker
+                                                    id="idUpdatedFromFilter"
+                                                    placeholder="Updated From"
+                                                    displayFormat="dd-MM-yyyy HH:mm"
+                                                    valueFormat="yyyy-MM-dd'T'HH:mm:ss"
+                                                    width="12rem"
+                                                />
+
+                                                <Label
+                                                    text="Updated To"
+                                                    class="sapUiSmallMarginBegin sapUiSmallMarginEnd"
+                                                />
+
+                                                <DateTimePicker
+                                                    id="idUpdatedToFilter"
+                                                    placeholder="Updated To"
+                                                    displayFormat="dd-MM-yyyy HH:mm"
+                                                    valueFormat="yyyy-MM-dd'T'HH:mm:ss"
+                                                    width="12rem"
+                                                />
+
+                                                <ToolbarSpacer />
+
+                                                <Button
+                                                    text="Go"
+                                                    type="Emphasized"
+                                                    icon="sap-icon://search"
+                                                    press=".onHistoryFilterGo"
+                                                />
+
+                                                <Button
+                                                    text="Reset"
+                                                    type="Transparent"
+                                                    icon="sap-icon://reset"
+                                                    press=".onHistoryFilterReset"
+                                                    class="sapUiSmallMarginBegin"
+                                                />
+                                            </Toolbar>
+                                        </VBox>
+
                                         <!-- SAP UI Table -->
                                         <table:Table
                                             id="idClaimFlagTable"
@@ -100,9 +165,9 @@
                                                 <table:template>
                                                     <Text
                                                         text="{
-                                        path: 'claimFlagModel>StartDateTime',
-                                        formatter: '.formatter.formatDateTime'
-                                    }"
+                            path: 'claimFlagModel>StartDateTime',
+                            formatter: '.formatter.formatDateTime'
+                        }"
                                                     />
                                                 </table:template>
                                             </table:Column>
@@ -119,9 +184,9 @@
                                                 <table:template>
                                                     <Text
                                                         text="{
-                                        path: 'claimFlagModel>EndDateTime',
-                                        formatter: '.formatter.formatDateTime'
-                                    }"
+                            path: 'claimFlagModel>EndDateTime',
+                            formatter: '.formatter.formatDateTime'
+                        }"
                                                     />
                                                 </table:template>
                                             </table:Column>

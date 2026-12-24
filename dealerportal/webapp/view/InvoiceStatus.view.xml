@@ -24,7 +24,6 @@
                         >
                             <ComboBox
                                 maxPickerHeight="12rem"
-                                wrapItemsText="true"
                                 placeholder="{i18n>customer}"
                                 selectedKey="{filter>/customer}"
                                 items="{invoice>/filterOptions/customers}">

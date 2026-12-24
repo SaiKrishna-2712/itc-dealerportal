@@ -2839,3 +2839,6 @@
 .dpPreviewSummary > * {
     margin-right: 1.5rem;
 }
+.dpOrderEnquiryFormGrid > * {
+    align-self: start;
+}

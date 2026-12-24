@@ -4,8 +4,9 @@ sap.ui.define([
   "sap/ui/model/Filter",
   "sap/ui/model/FilterOperator",
   "sap/ui/model/Sorter",
-  "sap/m/MessageToast"
-], (BaseController, JSONModel, Filter, FilterOperator, Sorter, MessageToast) => {
+  "sap/m/MessageToast",
+  "com/itc/dealerportal/utils/service/LoggedInCustomer"
+], (BaseController, JSONModel, Filter, FilterOperator, Sorter, MessageToast, LoggedInCustomer) => {
   "use strict";
 
   return BaseController.extend("com.itc.dealerportal.controller.ClaimsOverview", {
@@ -62,26 +63,9 @@ sap.ui.define([
     },
 
     _loadCustomers() {
-      const oRequest = new JSONModel();
-      oRequest.loadData(
-        "/pspd_routing/odata/v4/zdealerportal/Customers",
-        null,
-        true,
-        "GET",
-        false,
-        false,
-        { Accept: "application/json" }
-      ).then(() => {
-        const oData = oRequest.getData();
-        const aCustomers = Array.isArray(oData)
-          ? oData
-          : (oData.value || oData.results || (oData.d && oData.d.results) || []);
-        this._aCustomerOptions = [{ key: "*", name: this.getView().getModel("i18n").getResourceBundle().getText("allCustomers") }]
-          .concat(aCustomers.map((oCustomer) => {
-          const sId = String(oCustomer.Customer_ID || "").trim();
-          const sName = String(oCustomer.Customer_Name || "").trim();
-          return sId && sName ? { key: sId, name: sName } : null;
-        }).filter(Boolean));
+      return LoggedInCustomer.loadV2(this.getOwnerComponent()).then((oResult) => {
+        this._sLoggedInCustomerId = oResult.customerId;
+        this._aCustomerOptions = oResult.customers;
         this.getView().getModel("claims").setProperty("/filterOptions/customers", this._aCustomerOptions);
       }).catch((oError) => {
         console.error("Unable to load Claims Overview customers", oError);
@@ -188,7 +172,7 @@ sap.ui.define([
       var oRequest = new JSONModel();
       oView.setBusy(true);
       oRequest.loadData(
-        "/pspd_routing/odata/v4/finance/getClaims",
+        "/pspd_routing/odata/v2/finance/getClaims",
         null,
         true,
         "GET",

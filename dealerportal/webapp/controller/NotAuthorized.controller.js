@@ -17,7 +17,7 @@ sap.ui.define([
                 this.getOwnerComponent()
                     .getModel("authorizationModel");
 
-            var bHasAccess = oAuthorizationModel.getProperty("/permissions/canViewHome");
+            var bHasAccess = oAuthorizationModel.getProperty("/authorized");
 
             if (bHasAccess) {
                 this.getOwnerComponent()

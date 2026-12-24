@@ -16,9 +16,10 @@
       "csrfProtection": false
     },
     {
-      "source": "^/user-api/currentUser$",
-      "target": "/currentUser",
-      "service": "sap-approuter-userapi"
+      "source": "^/user-api(.*)",
+      "target": "$1",
+      "service": "sap-approuter-userapi",
+      "authenticationType": "xsuaa"
     },
     {
       "source": "^(?:/app|/app/.*)?/resources/(.*)$",
@@ -31,7 +32,13 @@
       "target": "/test-resources/$1",
       "authenticationType": "none",
       "destination": "ui5"
+    },
+    {
+      "source": "^(.*)$",
+      "target": "$1",
+      "destination": "ui5-app",
+      "authenticationType": "xsuaa"
     }
   ],
-  "welcomeFile": "/comitcdealerportal"
+  "welcomeFile": "/index.html"
 }

@@ -3,12 +3,29 @@ sap.ui.define([
   "sap/ui/model/json/JSONModel",
   "sap/ui/model/Filter",
   "sap/ui/model/FilterOperator",
-  "sap/m/MessageToast"
-], (BaseController, JSONModel, Filter, FilterOperator, MessageToast) => {
+  "sap/m/MessageToast",
+  "com/itc/dealerportal/utils/service/LoggedInCustomer"
+], (BaseController, JSONModel, Filter, FilterOperator, MessageToast, LoggedInCustomer) => {
   "use strict";
 
   function toDate(value) {
-    return value ? String(value).slice(0, 10) : "";
+    if (!value) {
+      return "";
+    }
+    if (value instanceof Date && !Number.isNaN(value.getTime())) {
+      return [
+        value.getFullYear(),
+        String(value.getMonth() + 1).padStart(2, "0"),
+        String(value.getDate()).padStart(2, "0")
+      ].join("-");
+    }
+    var sValue = String(value);
+    var aODataDate = sValue.match(/^\/Date\((\d+)/);
+    if (aODataDate) {
+      return toDate(new Date(Number(aODataDate[1])));
+    }
+    var aIsoDate = sValue.match(/^(\d{4}-\d{2}-\d{2})/);
+    return aIsoDate ? aIsoDate[1] : "";
   }
 
   function mapPayment(payment) {
@@ -23,7 +40,7 @@ sap.ui.define([
       paymentTypeKey: payment.paymentTypeCode || payment.paymentType_code || payment.PaymentType_code || payment.paymentType || "",
       paymentTypeRaw: payment.paymentTypeCode || payment.paymentType_code || payment.PaymentType_code || payment.paymentType || "",
       submittedOn: submittedOn,
-      submittedAt: payment.submittedOn || "",
+      submittedAt: submittedOn,
       paymentDate: paymentDate,
       paymentDateDisplay: paymentDate,
       instrumentNo: payment.instrumentUtrNo || payment.instrumentNo || "",
@@ -170,69 +187,66 @@ sap.ui.define([
       this.getView().setModel(new JSONModel(this._getDefaultFilters()), "filter");
       this._aCustomerOptions = [];
       this._aPaymentTypeOptions = [];
+      this._loadCustomers();
       this.getRouter().getRoute("RoutePayments").attachPatternMatched(this._onRouteMatched, this);
     },
 
     _onRouteMatched() {
       this._loadPayments();
-      this._loadCustomers();
       this._loadPaymentTypes();
       this._applyFilters();
     },
 
-    _loadPayments() {
-      var oView = this.getView();
-      var oRequest = new JSONModel();
-      oView.setBusy(true);
-      oRequest.loadData(
-        "/pspd_routing/odata/v4/finance/getPayments",
-        null,
-        true,
-        "GET",
-        false,
-        false,
-        { Accept: "application/json" }
-      ).then(function () {
-        var data = oRequest.getData();
-        var aRows = (Array.isArray(data) ? data : (data.value || [])).map(mapPayment);
-        var oModel = oView.getModel("payments");
-        oModel.setProperty("/payments", aRows);
-        this._applyPaymentLookups();
-        this._applyFilters();
-      }.bind(this))
-        .catch(function (error) {
-          console.error("Failed to load payments", error);
-          MessageToast.show("Unable to load payments");
-        })
-        .finally(function () { oView.setBusy(false); });
-    },
-
     _loadCustomers() {
-      var oRequest = new JSONModel();
-      oRequest.loadData(
-        "/pspd_routing/odata/v4/zdealerportal/Customers",
-        null,
-        true,
-        "GET",
-        false,
-        false,
-        { Accept: "application/json" }
-      ).then(function () {
-        var oData = oRequest.getData();
-        var aData = Array.isArray(oData)
-          ? oData
-          : (oData.value || oData.results || (oData.d && oData.d.results) || []);
-        this._aCustomerOptions = aData.map(function (oCustomer) {
-          var sId = String(oCustomer.Customer_ID || "").trim();
-          var sName = String(oCustomer.Customer_Name || "").trim();
-          return sId && sName ? { key: sId, name: sName } : null;
-        }).filter(Boolean);
+      return LoggedInCustomer.loadV2(this.getOwnerComponent()).then((oResult) => {
+        this._sLoggedInCustomerId = oResult.customerId;
+        this._aCustomerOptions = oResult.customers;
         this.getView().getModel("payments").setProperty("/customers", this._aCustomerOptions);
         this._applyPaymentLookups();
         this._applyFilters();
-      }.bind(this)).catch(function (oError) {
-        console.error("Unable to load payment filter customers", oError);
+      }).catch((oError) => {
+        console.error("Unable to load payment customers", oError);
         MessageToast.show("Unable to load customers");
+      });
+    },
+
+    _loadPayments() {
+      var oView = this.getView();
+      var oAuthorizationModel = this.getOwnerComponent().getModel("authorizationModel");
+      var sErp = oAuthorizationModel.getProperty("/selectedErp");
+      var oFinanceModel = this.getOwnerComponent().getModel("paymentFinanceOdataModel");
+      if (!oFinanceModel) {
+        MessageToast.show("Unable to load payments");
+        return;
+      }
+      var oFilterData = oView.getModel("filter").getData();
+      var aServerFilters = [];
+      if (oFilterData.customer) {
+        aServerFilters.push(new Filter("customer", FilterOperator.EQ, String(oFilterData.customer).trim()));
+      }
+      if (oFilterData.paymentType) {
+        aServerFilters.push(new Filter("paymentTypeCode", FilterOperator.EQ, oFilterData.paymentType));
+      }
+      this._activeServerFilters = aServerFilters;
+      oView.setBusy(true);
+      oFinanceModel.read("/Payments", {
+        headers: {
+            "x-erp": sErp
+        },
+        filters: this._activeServerFilters,
+        success: function (oData) {
+          var aRows = (oData.results || (oData.d && oData.d.results) || []).map(mapPayment);
+          var oModel = oView.getModel("payments");
+          oModel.setProperty("/payments", aRows);
+          this._applyPaymentLookups();
+          this._applyFilters();
+          oView.setBusy(false);
+        }.bind(this),
+        error: function (oError) {
+          console.error("Failed to load payments", oError);
+          MessageToast.show("Unable to load payments");
+          oView.setBusy(false);
+        }
       });
     },
 
@@ -350,11 +364,13 @@ sap.ui.define([
     },
 
     onApplyFilter() {
+      this._loadPayments();
       this._applyFilters();
     },
 
     onResetFilter() {
       this.getView().getModel("filter").setData(this._getDefaultFilters());
+      this._loadPayments();
       var oSearch = this.byId("idPaymentsSearch");
       if (oSearch) {
         oSearch.setValue("");

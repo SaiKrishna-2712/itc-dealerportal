@@ -17,7 +17,64 @@ sap.ui.define([
             var mAppViewModel = this.getOwnerComponent().getModel("mAppViewModel");
             mAppViewModel.setProperty("/isMenuExpanded", false);
             this.getCurrentUserDetails(this);
-            this.getUserRoleDetails();
+        },
+
+        getCurrentUserDetails: function (controller) {
+            var that = this;
+            var sUrl = "/user-api/attributes";
+            var oUserModel = this.getOwnerComponent().getModel("userModel");
+            var oAuthorizationModel = this.getOwnerComponent().getModel("authorizationModel");
+            const oErpMapping = {
+                CPP: {
+                    code: "PSPD",
+                    label: "PSPD",
+                    service: "ERP_PSPD"
+                },
+                S4: {
+                    code: "LALCO",
+                    label: "LALCO",
+                    service: "ERP_LALCO"
+                }
+            };
+
+            this.doAjax(sUrl, "GET", null, function (oData) {
+                // Create initials
+                const initials = `${oData.firstname?.[0] || ""}${oData.lastname?.[0] || ""}`.toUpperCase();
+
+                // Create and set user model
+                var oUserData = {
+                    fullName: `${oData.firstname || ""} ${oData.lastname || ""}`,
+                    email: oData.email || "",
+                    initials: initials,
+                    firstname: oData.firstname,
+                    userName: `${oData.lastname || ""} ${oData.firstname || ""}`
+                };
+                oUserModel.setData(oUserData);
+                var aDivision = oData.Division || "NA";
+
+                const aErpOptions = aDivision
+                    .map(sDivision => oErpMapping[sDivision])
+                    .filter(Boolean)
+                    .map(oErp => ({
+                        ...oErp,
+                        enabled: true
+                    }));
+
+                oAuthorizationModel.setProperty("/erpOptions", aErpOptions);
+
+                // Update avatar initials dynamically
+                const oAvatar = controller.byId("profileAvatar");
+                if (oAvatar) {
+                    oAvatar.setInitials(initials);
+                }
+                console.log(oData);
+
+                that.getUserRoleDetails();
+
+
+            }, function (oError) {
+                console.log(oError);
+            });
         },
 
         // =====================================================
@@ -31,6 +88,8 @@ sap.ui.define([
             var oAuthorizationModel =
                 this.getOwnerComponent()
                     .getModel("authorizationModel");
+
+            var oErpOptions = oAuthorizationModel.getProperty("/erpOptions") || [];
 
             console.log(
                 "Getting user authorization details..."
@@ -67,7 +126,9 @@ sap.ui.define([
 
                         authorized: false,
 
-                        permissions: {}
+                        permissions: {},
+
+                        erpOptions: oErpOptions
                     });
 
                     /*
@@ -99,19 +160,21 @@ sap.ui.define([
                     }
 
                     /*
-                     * Initialize authorization service
-                     */
-                    AuthorizationService.initialize(
-                        oData
-                    );
-
-                    /*
                      * User is authorized
                      */
                     oAuthorizationModel.setProperty(
                         "/authorized",
                         true
                     );
+
+                    /*
+                     * Initialize authorization service
+                     */
+                    AuthorizationService.initialize(
+                        oData
+                    );
+
+                    
                     /*
                     * Calculate UI permissions
                     */
@@ -162,20 +225,30 @@ sap.ui.define([
 
             oDataModel.read(sPath, {
 
+                headers: {
+                    "x-erp": "LALCO"
+                },
+
                 success: function (oData) {
 
                     var bClaimsLocked =
-                        oData && oData.getLockedStatus && oData.getLockedStatus.isLocked === true;
+                        oData &&
+                        oData.getLockedStatus &&
+                        oData.getLockedStatus.isLocked === true;
 
                     oAuthorizationModel.setProperty(
                         "/claimsLocked",
                         bClaimsLocked
                     );
+
                     oAuthorizationModel.setProperty(
                         "/portalLock",
                         {
-                            startDateTime: oData.getLockedStatus && oData.getLockedStatus.startDateTime,
-                            endDateTime: oData.getLockedStatus && oData.getLockedStatus.endDateTime
+                            startDateTime: oData.getLockedStatus &&
+                                oData.getLockedStatus.startDateTime,
+
+                            endDateTime: oData.getLockedStatus &&
+                                oData.getLockedStatus.endDateTime
                         }
                     );
 
@@ -210,7 +283,6 @@ sap.ui.define([
                 }
             });
         },
-
         _handleUnauthorizedUser: function () {
 
             var oAuthorizationModel =

@@ -1,9 +1,12 @@
 sap.ui.define([
   "com/itc/dealerportal/controller/BaseController",
   "sap/ui/model/json/JSONModel",
+  "sap/ui/model/Filter",
+  "sap/ui/model/FilterOperator",
   "sap/ui/core/format/DateFormat",
-  "sap/m/MessageToast"
-], (BaseController, JSONModel, DateFormat, MessageToast) => {
+  "sap/m/MessageToast",
+  "com/itc/dealerportal/utils/service/LoggedInCustomer"
+], (BaseController, JSONModel, Filter, FilterOperator, DateFormat, MessageToast, LoggedInCustomer) => {
   "use strict";
 
   const DATE_FORMAT = DateFormat.getDateInstance({ pattern: "yyyy-MM-dd" });
@@ -26,6 +29,9 @@ sap.ui.define([
 
     _onRouteMatched() {
       this._resetForm();
+      if (this._sLoggedInCustomerId) {
+        this.getView().getModel("form").setProperty("/customer", this._sLoggedInCustomerId);
+      }
       this._resetUi();
     },
 
@@ -108,25 +114,10 @@ sap.ui.define([
     },
 
     _loadCustomers() {
-      const oRequest = new JSONModel();
-      return oRequest.loadData(
-        "/pspd_routing/odata/v4/zdealerportal/Customers",
-        null,
-        true,
-        "GET",
-        false,
-        false,
-        { Accept: "application/json" }
-      ).then(() => {
-        const oData = oRequest.getData();
-        const aCustomers = (Array.isArray(oData) ? oData : (oData.value || []))
-          .map((oCustomer) => {
-            const sId = String(oCustomer.Customer_ID || "").trim();
-            const sName = String(oCustomer.Customer_Name || "").trim();
-            return sId && sName ? { key: sId, name: sName } : null;
-          })
-          .filter(Boolean);
-        this.getView().getModel("options").setProperty("/customers", aCustomers);
+      return LoggedInCustomer.load(this.getOwnerComponent()).then((oResult) => {
+        this._sLoggedInCustomerId = oResult.customerId;
+        this.getView().getModel("options").setProperty("/customers", oResult.customers);
+        this.getView().getModel("form").setProperty("/customer", oResult.customerId);
       }).catch((oError) => {
         console.error("Unable to load customers", oError);
         MessageToast.show("Unable to load customers");
@@ -157,7 +148,7 @@ sap.ui.define([
     _loadPaymentTypesV4() {
       const oRequest = new JSONModel();
       return oRequest.loadData(
-        "/pspd_routing/odata/v4/finance/PaymentTypes",
+        "/pspd_routing/odata/v2/finance/PaymentTypes",
         null,
         true,
         "GET",
@@ -284,12 +275,36 @@ sap.ui.define([
       }
     },
 
+    _loadFilteredPaymentsOData(oForm) {
+      const oODataModel = this.getOwnerComponent().getModel("paymentFinanceV4OdataModel");
+      if (!oODataModel) {
+        console.error("Payment Finance OData V4 model is not configured");
+        return Promise.resolve([]);
+      }
+
+      const aFilters = [
+        new Filter("customer", FilterOperator.EQ, oForm.customer),
+        new Filter("paymentTypeCode", FilterOperator.EQ, oForm.paymentType)
+      ];
+      const oBinding = oODataModel.bindList("/payments", null, null, aFilters);
+      return oBinding.requestContexts(0, 100).then((aContexts) => {
+        const aPayments = aContexts.map((oContext) => oContext.getObject());
+        console.log("Filtered payments API response:", aPayments);
+        return aPayments;
+      }).catch((oError) => {
+        console.error("Unable to load filtered payments", oError);
+        MessageToast.show("Unable to load filtered payments");
+        return [];
+      }).finally(() => oBinding.destroy());
+    },
+
     onSearch() {
       if (!this._validateCustomerAndPaymentType()) {
         return;
       }
 
       const oForm = this.getView().getModel("form").getData();
+      this._loadFilteredPaymentsOData(oForm);
       const oUi = this.getView().getModel("ui");
       const oOptions = this.getView().getModel("options");
       const aAll = oOptions.getProperty("/openItems") || [];
