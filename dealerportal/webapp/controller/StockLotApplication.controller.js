@@ -38,6 +38,22 @@ sap.ui.define([
             return sFallback;
         }
     };
+    // Finds a dropdown entry by ID, display text or name
+    var findEntry = function (aList, vValue) {
+        var sValue = String(vValue || "").trim().toLowerCase();
+        return sValue ? aList.find(function (i) {
+            return i.key.toLowerCase() === sValue
+                || i.text.toLowerCase() === sValue
+                || i.name.toLowerCase() === sValue;
+        }) : undefined;
+    };
+    // Most recently changed bid of an expanded lot
+    var latestBid = function (oLot) {
+        var aBids = (oLot.bids && oLot.bids.results) || [];
+        return aBids.slice().sort(function (a, b) {
+            return new Date(b.modifiedAt || 0) - new Date(a.modifiedAt || 0);
+        })[0];
+    };
 
     return Controller.extend("com.itc.dealerportal.controller.StockLotApplication", {
 
@@ -145,6 +161,7 @@ sap.ui.define([
                         ].filter(Boolean).join(", ");
                         aAddr.push({
                             key: sKey,
+                            name: sName,
                             text: [sKey, sName, sAddress].filter(Boolean).join(" - ")
                         });
                     });
@@ -194,30 +211,41 @@ sap.ui.define([
                 return;
             }
 
-            this._readAll(this._getStockModel(), "/StockLots", { "$filter": "auction/referenceNo eq " + quote(sRef) })
+            this._readAll(this._getStockModel(), "/StockLots", {
+                "$filter": "auction/referenceNo eq " + quote(sRef),
+                "$expand": "bids"
+            })
                 .then(function (aLots) {
+                    var aConsignees = oModel.getProperty("/consignees") || [];
+                    var aAddresses = oModel.getProperty("/addresses") || [];
+
                     var aRows = aLots.map(function (o) {
+                        // Values of an already submitted bid (empty if none)
+                        var oBid = latestBid(o) || {};
+                        var oCons = findEntry(aConsignees, oBid.consignee);
+                        var oAddr = findEntry(aAddresses, oBid.deliveryAddress);
+
                         return {
-                            id: pick(o, ["ID"]),
-                            ref: sRef,
-                            stockLogRef: pick(o, ["stockLogRef", "stock_log_ref", "lotNumber", "referenceNo"]),
-                            paperMachine: pick(o, ["paperMachine", "paper_machine", "machine"]),
-                            materialCode: pick(o, ["materialNo", "materialCode", "prod_code"]),
-                            materialDesc: pick(o, ["description", "materialDesc", "materialDescription"]),
-                            packingType: pick(o, ["packingType", "packing_type", "category"]),
+                            id: o.ID,
+                            ref: o.auction_referenceNo,
+                            stockLogRef: o.lotNumber,
+                            paperMachine: o.machine_code,
+                            materialCode: o.materialNo,
+                            materialDesc: o.description || o.prod_code,
+                            packingType: o.packing_code,
                             gsm: pickNum(o, ["gsm"]),
                             width: pickNum(o, ["width"]),
                             length: pickNum(o, ["length"]),
-                            rollOD: pick(o, ["roll_od", "rollOD"]),
-                            core: pick(o, ["core"]),
-                            age: pick(o, ["age"]),
-                            netWt: pickNum(o, ["net_wt", "netWt"]),
-                            paymentTerms: pick(o, ["payment_terms", "paymentTerms"]),
-                            availableBid: pickNum(o, ["aval_qty", "availableBid"]),
-                            bidPrice: "",
-                            bidQty: "",
-                            consignee: "",
-                            deliveryAddress: "",
+                            rollOD: o.roll_od,
+                            core: o.coreType,
+                            age: o.age,
+                            netWt: pickNum(o, ["net_wt"]),
+                            paymentTerms: o.payment_terms,
+                            availableBid: pickNum(o, ["aval_qty"]),
+                            bidPrice: pickNum(oBid, ["bidPrice"]),
+                            bidQty: pickNum(oBid, ["bidQty"]),
+                            consignee: oCons ? oCons.text : pickText(oBid, ["consignee"]),
+                            deliveryAddress: oAddr ? oAddr.text : pickText(oBid, ["deliveryAddress"]),
                             priceState: "None",
                             qtyState: "None"
                         };
@@ -340,18 +368,10 @@ sap.ui.define([
             }
             var sCons = String(oModel.getProperty("/header/consignee") || "").trim();
             var sAddrKey = String(oModel.getProperty("/header/deliveryAddress") || "").trim();
-            var sConsLc = sCons.toLowerCase();
 
-            var oCons = sCons && (oModel.getProperty("/consignees") || []).find(function (c) {
-                return c.key.toLowerCase() === sConsLc
-                    || c.text.toLowerCase() === sConsLc
-                    || (c.name && c.name.toLowerCase() === sConsLc);
-            });
-            var sConsText = oCons ? (oCons.name || oCons.key) : sCons;
-
-            var oAddr = sAddrKey && (oModel.getProperty("/addresses") || []).find(function (a) {
-                return a.key === sAddrKey;
-            });
+            var oCons = findEntry(oModel.getProperty("/consignees") || [], sCons);
+            var sConsText = oCons ? oCons.text : sCons;
+            var oAddr = findEntry(oModel.getProperty("/addresses") || [], sAddrKey);
 
             var sQuote = String(oModel.getProperty("/header/dealerQuotation") || "").trim();
             var fQuote = Number(sQuote);
@@ -521,8 +541,13 @@ sap.ui.define([
                 return;
             }
 
-            // Rows hold "ID - Name" text for display; the backend gets only the ID
-            var fnKey = function (s) { return String(s || "").split(" - ")[0].trim(); };
+            // Rows hold display text (or what was typed); the backend gets the name
+            var fnName = function (sValue, aList) {
+                var oItem = findEntry(aList, sValue);
+                return oItem ? oItem.name : String(sValue || "").trim();
+            };
+            var aConsignees = oModel.getProperty("/consignees") || [];
+            var aAddresses = oModel.getProperty("/addresses") || [];
 
             var oBody = {
                 referenceNo: oModel.getProperty("/header/referenceNo"),
@@ -531,7 +556,8 @@ sap.ui.define([
                         stockLotID: o.id,
                         bidPrice: parseFloat(o.bidPrice),
                         bidQty: parseFloat(o.bidQty),
-                        deliveryAddress: fnKey(o.deliveryAddress)
+                        deliveryAddress: fnName(o.deliveryAddress, aAddresses),
+                        consignee: fnName(o.consignee, aConsignees)
                     };
                 })
             };
@@ -543,6 +569,7 @@ sap.ui.define([
                     oTable.setBusy(false);
                     MessageToast.show("Bids submitted successfully");
                     oTable.removeSelections(true);
+                    // Reload so the rows show the saved bid values
                     that._applySearch();
                 },
                 error: function (oError) {

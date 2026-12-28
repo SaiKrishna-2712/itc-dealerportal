@@ -302,7 +302,7 @@ sap.ui.define([
             addRange("plant", oF.plantFrom, oF.plantTo);
             addRange("sales_office", oF.salesOfficeFrom, oF.salesOfficeTo);
             if (oF.paperMachine) {
-                aCond.push(`machine eq '${esc(oF.paperMachine)}'`);
+                aCond.push(`machine_code eq '${esc(oF.paperMachine)}'`);
             }
 
             BusyIndicator.show(0);
@@ -343,7 +343,7 @@ sap.ui.define([
                     matClassification: oLot.category || "",
                     plant: oLot.plant || "",
                     salesOffice: oLot.sales_office || "",
-                    paperMachine: oLot.machine_code || (typeof oLot.machine === "string" ? oLot.machine : ""),
+                    paperMachine: String(oLot.machine_code || oLot.machineCode || "").trim(),
                     type: oLot.type_code || oLot.stockType_code || "",
                     description: oLot.description || oLot.prod_code || "",
                     storageLocation: oLot.sloc || "",

@@ -142,27 +142,60 @@ sap.ui.define([
         },
 
         onDownloadTemplate: function () {
-            BusyIndicator.show(0);
+            var sUrl = this.getOwnerComponent().getModel("stockLotOdataModel").sServiceUrl
+                .replace(/\/odata\/v[24]\/stock-lot\/?$/, "/api/stock-lot") + "/downloadStockLotUploadTemplate";
+            var mHeaders = this.getOwnerComponent().getErpHeaders();
+            var fnFail = function (sReason) {
+                MessageBox.error("Unable to download template: " + sReason);
+            };
+            var oXhr = new XMLHttpRequest();
 
-            this.getOwnerComponent().getModel("stockLotOdataModel").read("/downloadStockLotUploadTemplate", {
-                success: function (oData) {
-                    BusyIndicator.hide();
-                    var vFile = (oData && oData.downloadStockLotUploadTemplate) || oData;
-                    var sName = (vFile && vFile.fileName) || "Stock_Lot_Upload_Template.xlsx";
-                    if (vFile && typeof vFile !== "string") {
+            oXhr.open("GET", sUrl);
+            oXhr.responseType = "blob";
+            Object.keys(mHeaders).forEach(function (sKey) {
+                oXhr.setRequestHeader(sKey, mHeaders[sKey]);
+            });
+
+            oXhr.onload = function () {
+                BusyIndicator.hide();
+                if (oXhr.status < 200 || oXhr.status >= 300) {
+                    fnFail("HTTP " + oXhr.status);
+                    return;
+                }
+
+                var sType = oXhr.getResponseHeader("Content-Type") || "";
+                var sDisp = oXhr.getResponseHeader("Content-Disposition") || "";
+                var oMatch = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(sDisp);
+                var sName = oMatch ? decodeURIComponent(oMatch[1]) : "Stock_Lot_Upload_Template.xlsx";
+
+                // Binary file response
+                if (sType.indexOf("application/json") === -1) {
+                    this._saveBlob(oXhr.response, sName);
+                    return;
+                }
+
+                // JSON response with a base64 file
+                oXhr.response.text().then(function (sText) {
+                    var oData = JSON.parse(sText);
+                    var vFile = oData.d || oData;
+                    vFile = vFile.downloadStockLotUploadTemplate || vFile;
+                    var sFileName = vFile.fileName || sName;
+                    if (typeof vFile !== "string") {
                         vFile = vFile.value || vFile.file || vFile.content || vFile.fileContent || vFile.base64;
                     }
-                    if (typeof vFile !== "string" || !vFile) {
-                        MessageToast.show("Unable to download template: empty response");
-                        return;
-                    }
-                    this._saveBase64(vFile, sName);
-                }.bind(this),
-                error: function (oError) {
-                    BusyIndicator.hide();
-                    MessageBox.error("Unable to download template: " + this._getErrorMessage(oError));
-                }.bind(this)
-            });
+                    this._saveBase64(vFile, sFileName);
+                }.bind(this)).catch(function () {
+                    fnFail("invalid response");
+                });
+            }.bind(this);
+
+            oXhr.onerror = function () {
+                BusyIndicator.hide();
+                fnFail("network error");
+            };
+
+            BusyIndicator.show(0);
+            oXhr.send();
         },
 
         _saveBase64: function (sBase64, sFileName) {
@@ -172,9 +205,13 @@ sap.ui.define([
             for (var i = 0; i < sBin.length; i++) {
                 aBytes[i] = sBin.charCodeAt(i);
             }
-            var sUrl = URL.createObjectURL(new Blob([aBytes], {
+            this._saveBlob(new Blob([aBytes], {
                 type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-            }));
+            }), sFileName);
+        },
+
+        _saveBlob: function (oBlob, sFileName) {
+            var sUrl = URL.createObjectURL(oBlob);
             var oLink = document.createElement("a");
             oLink.href = sUrl;
             oLink.download = sFileName;
