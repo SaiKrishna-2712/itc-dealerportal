@@ -29,9 +29,6 @@ sap.ui.define([
 
     _onRouteMatched() {
       this._resetForm();
-      if (this._sLoggedInCustomerId) {
-        this.getView().getModel("form").setProperty("/customer", this._sLoggedInCustomerId);
-      }
       this._resetUi();
     },
 
@@ -104,6 +101,7 @@ sap.ui.define([
       return oOptions
         .loadData(sap.ui.require.toUrl("com/itc/dealerportal/model/mockData/paymentCreate.json"))
         .then(() => {
+          oOptions.setProperty("/customers", this._aCustomerOptions || []);
           // The finance endpoint loads in parallel; don't let this mock-data
           // request clear types that already arrived from the service.
           if (!this._bPaymentTypesLoaded) {
@@ -114,10 +112,10 @@ sap.ui.define([
     },
 
     _loadCustomers() {
-      return LoggedInCustomer.load(this.getOwnerComponent()).then((oResult) => {
+      return LoggedInCustomer.loadV2(this.getOwnerComponent()).then((oResult) => {
         this._sLoggedInCustomerId = oResult.customerId;
-        this.getView().getModel("options").setProperty("/customers", oResult.customers);
-        this.getView().getModel("form").setProperty("/customer", oResult.customerId);
+        this._aCustomerOptions = oResult.customers;
+        this.getView().getModel("options").setProperty("/customers", this._aCustomerOptions);
       }).catch((oError) => {
         console.error("Unable to load customers", oError);
         MessageToast.show("Unable to load customers");

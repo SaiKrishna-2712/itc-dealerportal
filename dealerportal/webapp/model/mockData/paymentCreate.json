@@ -1,7 +1,4 @@
 {
-  "customers": [
-    { "key": "CH_JAVA", "name": "CH.Java & Company" }
-  ],
   "paymentTypes": [
     { "key": "SETTLEMENT_WITH_PAYMENT", "name": "Settlement with Payment" },
     { "key": "SETTLEMENT_WITHOUT_PAYMENT", "name": "Settlement without payment" },

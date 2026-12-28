@@ -340,8 +340,28 @@ sap.ui.define([
 
         onResetFilters: function () {
             this.getView().getModel("filter").setData(this._getDefaultFilters());
+            ["claimCustomer", "claimType", "subClaimType", "claimBusinessArea", "claimInvoicingLocation"]
+                .forEach(function (sId) {
+                    var oComboBox = this.byId(sId);
+                    if (oComboBox) {
+                        oComboBox.setSelectedKey("");
+                        oComboBox.setValue("");
+                    }
+                }.bind(this));
+            ["claimConsignee", "claimDocDateFrom", "claimDocDateTo", "claimInvoiceNumber", "claimGstInvoiceNumber", "claimProduct"]
+                .forEach(function (sId) {
+                    var oControl = this.byId(sId);
+                    if (oControl) {
+                        oControl.setValue("");
+                    }
+                }.bind(this));
+            var oInProcess = this.byId("claimInProcess");
+            if (oInProcess) {
+                oInProcess.setSelected(false);
+            }
             this.getView().getModel("ui").setData(this._getDefaultUi());
             this.getView().getModel("claims").setProperty("/claims", []);
+            this._oLastSearchCriteria = null;
         },
 
         onSearch: function (oEvent) {
@@ -395,7 +415,9 @@ sap.ui.define([
                 ["customer", "customer"],
                 ["claimType", "claim type"],
                 ["subClaimType", "sub claim type"],
-                ["businessArea", "business area"]
+                ["businessArea", "business area"],
+                ["docDateFrom", "document date from"],
+                ["docDateTo", "document date to"]
             ].filter(function (aField) {
                 return !oCriteria[aField[0]];
             }).map(function (aField) {
@@ -459,11 +481,30 @@ sap.ui.define([
                 oView.getModel("ui").setProperty("/resultCount", aClaims.length);
                 this._updateSelectedCount();
             }.bind(this)).catch(function (oError) {
+                var sMessage = "Unable to search claims";
+                try {
+                    var oResponse = JSON.parse(oError && oError.responseText || "{}");
+                    var oApiError = oResponse.error || {};
+                    var aDetails = oApiError.innererror && oApiError.innererror.errordetails || [];
+                    var aMessages = aDetails.map(function (oDetail) {
+                        var oDetailMessage = oDetail.message;
+                        return String(oDetailMessage && typeof oDetailMessage === "object"
+                            ? (oDetailMessage.value || oDetailMessage.message || "")
+                            : (oDetailMessage || ""));
+                    }).filter(Boolean);
+                    var oApiMessage = oApiError.message;
+                    if (oApiMessage && typeof oApiMessage === "object") {
+                        oApiMessage = oApiMessage.value || oApiMessage.message;
+                    }
+                    sMessage = aMessages.length ? aMessages.join("\n") : (oApiMessage || sMessage);
+                } catch (oParseError) {
+                    // Keep a useful default when the response is not OData JSON.
+                }
                 console.error("Unable to search claim invoices", {
                     status: oError && oError.status,
                     responseText: oError && oError.responseText
                 });
-                MessageToast.show("Unable to search claims");
+                MessageBox.error(sMessage, { title: "Claim search" });
             }).finally(function () {
                 oView.setBusy(false);
             });
