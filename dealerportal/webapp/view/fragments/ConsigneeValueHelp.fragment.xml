@@ -1,0 +1,56 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+    <Dialog
+        id="consigneeValueHelpDialog"
+        title="Consignee"
+        contentWidth="40rem"
+        contentHeight="30rem"
+        stretchOnPhone="true"
+        draggable="true"
+        resizable="true"
+        afterClose=".onConsigneeValueHelpAfterClose">
+        <customHeader>
+            <Bar>
+                <contentLeft>
+                    <Title text="Consignee" level="H2" />
+                </contentLeft>
+                <contentRight>
+                    <Button icon="sap-icon://decline" type="Transparent" tooltip="Close" press=".onConsigneeValueHelpClose" />
+                </contentRight>
+            </Bar>
+        </customHeader>
+        <content>
+            <VBox width="100%" height="100%" class="dpConsigneeValueHelpContent">
+                <SearchField
+                    id="consigneeValueHelpSearch"
+                    width="100%"
+                    placeholder="Search by consignee code or name"
+                    liveChange=".onConsigneeValueHelpSearch"
+                    search=".onConsigneeValueHelpSearch"
+                    class="sapUiSmallMarginBottom" />
+                <Table
+                    id="consigneeValueHelpTable"
+                    mode="SingleSelectMaster"
+                    includeItemInSelection="true"
+                    growing="true"
+                    growingThreshold="20"
+                    growingScrollToLoad="true"
+                    noDataText="No consignees found"
+                    class="dpConsigneeValueHelpTable"
+                    items="{consigneeHelp>/items}">
+                    <columns>
+                        <Column><Text text="Consignee Code" /></Column>
+                        <Column><Text text="Consignee Name" /></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem type="Active" press=".onConsigneeValueHelpSelect">
+                            <cells>
+                                <Text text="{consigneeHelp>key}" />
+                                <Text text="{consigneeHelp>name}" />
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </VBox>
+        </content>
+    </Dialog>
+</core:FragmentDefinition>

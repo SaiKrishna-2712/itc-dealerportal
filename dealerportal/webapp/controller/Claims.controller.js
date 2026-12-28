@@ -3,9 +3,12 @@ sap.ui.define([
     "sap/ui/model/json/JSONModel",
     "sap/m/MessageToast",
     "sap/m/MessageBox",
+    "sap/ui/core/Fragment",
+    "sap/ui/model/Filter",
+    "sap/ui/model/FilterOperator",
     "sap/ui/thirdparty/jquery",
     "com/itc/dealerportal/utils/service/LoggedInCustomer"
-], function (Controller, JSONModel, MessageToast, MessageBox, jQuery, LoggedInCustomer) {
+], function (Controller, JSONModel, MessageToast, MessageBox, Fragment, Filter, FilterOperator, jQuery, LoggedInCustomer) {
     "use strict";
 
     return Controller.extend("com.itc.dealerportal.controller.Claims", {
@@ -14,6 +17,8 @@ sap.ui.define([
             this._aClaimTypes = this._getDefaultClaimTypes();
             this._aCustomers = [];
             this._aBusinessAreas = [];
+            this._aConsignees = [];
+            this._oConsigneeValueHelpDialog = null;
             this._mClaimSubTypes = {};
             this._oLastSearchCriteria = null;
             this.getView().setModel(new JSONModel(this._getDefaultFilters()), "filter");
@@ -24,6 +29,7 @@ sap.ui.define([
             this._loadSubClaimTypes();
             this._loadBusinessAreas();
             this._loadCustomers();
+            this._loadConsignees();
 
             this.getOwnerComponent().getRouter()
                 .getRoute("RouteClaims")
@@ -73,6 +79,8 @@ sap.ui.define([
                 businessArea: "",
                 businessAreas: this._aBusinessAreas || [],
                 consignee: "",
+                consigneeText: "",
+                consignees: this._aConsignees || [],
                 docDateFrom: "",
                 docDateTo: "",
                 invoiceNumber: "",
@@ -94,6 +102,161 @@ sap.ui.define([
                 console.error("Unable to load claim customers", oError);
                 MessageToast.show("Unable to load customers");
             });
+        },
+
+        _loadConsignees: function () {
+            return this._readAllConsignees().then(function (aConsignees) {
+                var oSeen = {};
+                this._aConsignees = aConsignees.map(function (oConsignee) {
+                    var sKey = String(oConsignee.Customer_Id || "").trim();
+                    var sName = String(oConsignee.Name || "").trim();
+                    if (!sKey || oSeen[sKey]) {
+                        return null;
+                    }
+                    oSeen[sKey] = true;
+                    return { key: sKey, name: sName, text: sKey + " - " + sName };
+                }).filter(Boolean);
+                this.getView().getModel("filter").setProperty("/consignees", this._aConsignees);
+                var oHelpModel = this.getView().getModel("consigneeHelp");
+                if (oHelpModel) {
+                    oHelpModel.setProperty("/items", this._aConsignees);
+                }
+            }.bind(this)).catch(function (oError) {
+                console.error("Unable to load Consignees", oError);
+                MessageToast.show("Unable to load consignees");
+                return [];
+            });
+        },
+
+        _readAllConsignees: function () {
+            var oComponent = this.getOwnerComponent();
+            return new Promise(function (resolve, reject) {
+                var aAll = [];
+                var fnRead = function (mUrlParams) {
+                    jQuery.ajax({
+                        url: "/pspd_routing/odata/v2/zdealerportal/ConsigneeSet",
+                        method: "GET",
+                        dataType: "json",
+                        data: mUrlParams,
+                        headers: Object.assign({ Accept: "application/json" },
+                            oComponent.getErpHeaders ? oComponent.getErpHeaders() : {})
+                    }).done(function (oResponse) {
+                        var oData = oResponse && (oResponse.d || oResponse) || {};
+                        var aRows = oData.results || oData.value || [];
+                        aAll = aAll.concat(aRows);
+                        var sNext = oData.__next || oResponse.__next || "";
+                        var aNext = sNext && /[?&](\$skiptoken|\$skip)=([^&]+)/.exec(decodeURIComponent(sNext));
+                        if (aNext) {
+                            var mNext = {};
+                            mNext[aNext[1]] = aNext[2];
+                            fnRead(mNext);
+                        } else {
+                            resolve(aAll);
+                        }
+                    }).fail(function (oError) {
+                        reject(oError);
+                    });
+                };
+                fnRead(null);
+            });
+        },
+
+        _getConsigneeName: function (vConsignee) {
+            var sConsignee = String(vConsignee || "").trim();
+            var oConsignee = (this._aConsignees || []).find(function (oItem) {
+                return oItem.key.toLowerCase() === sConsignee.toLowerCase()
+                    || oItem.name.toLowerCase() === sConsignee.toLowerCase();
+            });
+            return oConsignee ? oConsignee.name : sConsignee;
+        },
+
+        onConsigneeValueHelp: function () {
+            var fnOpen = function () {
+                this._prepareConsigneeValueHelp();
+                this._oConsigneeValueHelpDialog.open();
+                var oTable = this.byId("consigneeValueHelpTable");
+                if (oTable) {
+                    oTable.setBusy(true);
+                }
+                this._loadConsignees().then(function () {
+                    if (oTable) {
+                        oTable.setBusy(false);
+                    }
+                });
+            }.bind(this);
+            if (this._oConsigneeValueHelpDialog) {
+                fnOpen();
+                return;
+            }
+            Fragment.load({
+                id: this.getView().getId(),
+                name: "com.itc.dealerportal.view.fragments.ConsigneeValueHelp",
+                controller: this
+            }).then(function (oDialog) {
+                this._oConsigneeValueHelpDialog = oDialog;
+                this.getView().addDependent(oDialog);
+                fnOpen();
+            }.bind(this));
+        },
+
+        _prepareConsigneeValueHelp: function () {
+            var oModel = this.getView().getModel("consigneeHelp");
+            if (!oModel) {
+                oModel = new JSONModel({ items: this._aConsignees || [] });
+                this.getView().setModel(oModel, "consigneeHelp");
+            } else {
+                oModel.setProperty("/items", this._aConsignees || []);
+            }
+            var oSearch = this.byId("consigneeValueHelpSearch");
+            if (oSearch) {
+                oSearch.setValue("");
+            }
+            this._filterConsigneeValueHelp("");
+        },
+
+        onConsigneeValueHelpSearch: function (oEvent) {
+            this._filterConsigneeValueHelp(oEvent.getParameter("newValue") || oEvent.getParameter("query") || "");
+        },
+
+        _filterConsigneeValueHelp: function (sQuery) {
+            var oTable = this.byId("consigneeValueHelpTable");
+            var oBinding = oTable && oTable.getBinding("items");
+            var sSearch = String(sQuery || "").trim();
+            if (!oBinding) {
+                return;
+            }
+            oBinding.filter(sSearch ? [new Filter({
+                filters: [
+                    new Filter("key", FilterOperator.Contains, sSearch),
+                    new Filter("name", FilterOperator.Contains, sSearch)
+                ],
+                and: false
+            })] : []);
+        },
+
+        onConsigneeValueHelpSelect: function (oEvent) {
+            var oConsignee = oEvent.getSource().getBindingContext("consigneeHelp").getObject();
+            var oFilterModel = this.getView().getModel("filter");
+            oFilterModel.setProperty("/consignee", oConsignee.key);
+            oFilterModel.setProperty("/consigneeText", oConsignee.text);
+            this._oConsigneeValueHelpDialog.close();
+        },
+
+        onConsigneeValueHelpClose: function () {
+            if (this._oConsigneeValueHelpDialog) {
+                this._oConsigneeValueHelpDialog.close();
+            }
+        },
+
+        onConsigneeValueHelpAfterClose: function () {
+            var oTable = this.byId("consigneeValueHelpTable");
+            var oBinding = oTable && oTable.getBinding("items");
+            if (oBinding) {
+                oBinding.filter([]);
+            }
+            if (oTable) {
+                oTable.removeSelections(true);
+            }
         },
 
         _getDefaultClaimTypes: function () {
@@ -401,7 +564,7 @@ sap.ui.define([
                 invoicingLocation: getFilterValue("invoicingLocation", "claimInvoicingLocation", true),
                 docDateFrom: oFilters.docDateFrom ? String(oFilters.docDateFrom) : null,
                 docDateTo: oFilters.docDateTo ? String(oFilters.docDateTo) : null,
-                consignee: String(oFilters.consignee || ""),
+                consignee: String(oFilters.consignee || "").trim(),
                 product: String(oFilters.product || ""),
                 invoiceNumbers: aSplitNumbers(oFilters.invoiceNumber),
                 gstInvoiceNumbers: aSplitNumbers(oFilters.gstInvoiceNumber),
@@ -460,7 +623,7 @@ sap.ui.define([
                         docDate: oClaim.docDate ? String(oClaim.docDate).slice(0, 10) : "",
                         businessArea: oClaim.businessArea || "",
                         paymentStatus: oClaim.paymentStatus || "",
-                        consignee: oClaim.consignee || "",
+                        consignee: this._getConsigneeName(oClaim.consignee),
                         product: oClaim.product || "",
                         sTaxType: oClaim.staxType || "",
                         claimStatus: oClaim.claimStatus || "",
@@ -474,7 +637,7 @@ sap.ui.define([
                         crmReferenceNumber: oClaim.crmRefNo || "",
                         claimValue: 0
                     });
-                });
+                }.bind(this));
                 this._oLastSearchCriteria = Object.assign({}, oCriteria);
                 oView.getModel("claims").setProperty("/claims", aClaims);
                 oView.getModel("ui").setProperty("/searched", true);
