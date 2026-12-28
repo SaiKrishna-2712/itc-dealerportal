@@ -444,15 +444,16 @@ sap.ui.define([
             oPicker.click();
         },
 
-        // ---- Export: file download (ODataModel cannot return a binary file) ----
+        // ---- Export: REST file download (not OData) ----
         onExport: function () {
             var sRef = this.getView().getModel("stockLot").getProperty("/header/referenceNo");
             if (!sRef) {
                 MessageToast.show("Select a reference number first");
                 return;
             }
-            var sUrl = this._getStockModel().sServiceUrl.replace(/\/$/, "") +
-                "/exportstocklotbid?referenceNo=" + encodeURIComponent(quote(sRef));
+            var sUrl = this._getStockModel().sServiceUrl
+                .replace(/\/odata\/v[24]\/stock-lot\/?$/, "/api/stock-lot") +
+                "/downloadBidExcel?referenceNo=" + encodeURIComponent(sRef);
 
             jQuery.ajax({
                 url: sUrl,
@@ -461,43 +462,18 @@ sap.ui.define([
                 cache: false,
                 xhrFields: { responseType: "blob" }
             }).done(function (oBlob, sStatus, oXhr) {
-                var sType = oXhr.getResponseHeader("Content-Type") || "";
                 var sDisp = oXhr.getResponseHeader("Content-Disposition") || "";
                 var oMatch = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(sDisp);
-                var sName = oMatch ? decodeURIComponent(oMatch[1]) : "StockLotBid_" + sRef + ".xlsx";
-
-                var fnSave = function (oFile) {
-                    var sObjUrl = URL.createObjectURL(oFile);
-                    var oLink = document.createElement("a");
-                    oLink.href = sObjUrl;
-                    oLink.download = sName;
-                    document.body.appendChild(oLink);
-                    oLink.click();
-                    document.body.removeChild(oLink);
-                    URL.revokeObjectURL(sObjUrl);
-                };
-
-                if (sType.indexOf("application/json") === -1) {
-                    fnSave(oBlob);
-                    return;
-                }
-
-                // JSON response: the file is base64 inside the V2 "d" wrapper
-                oBlob.text().then(function (sText) {
-                    var oData = JSON.parse(sText);
-                    var vRes = oData.d || oData;
-                    var sB64 = vRes.exportstocklotbid || vRes.value;
-                    var sBin = atob(sB64);
-                    var aBytes = new Uint8Array(sBin.length);
-                    for (var i = 0; i < sBin.length; i++) {
-                        aBytes[i] = sBin.charCodeAt(i);
-                    }
-                    fnSave(new Blob([aBytes]));
-                }).catch(function () {
-                    MessageToast.show("Unable to export stock lot bids");
-                });
-            }).fail(function () {
-                MessageToast.show("Unable to export stock lot bids");
+                var sObjUrl = URL.createObjectURL(oBlob);
+                var oLink = document.createElement("a");
+                oLink.href = sObjUrl;
+                oLink.download = oMatch ? decodeURIComponent(oMatch[1]) : "StockLotBid_" + sRef + ".xlsx";
+                document.body.appendChild(oLink);
+                oLink.click();
+                document.body.removeChild(oLink);
+                URL.revokeObjectURL(sObjUrl);
+            }).fail(function (oXhr) {
+                MessageToast.show("Unable to export stock lot bids (" + oXhr.status + ")");
             });
         },
 
