@@ -19,7 +19,7 @@ sap.ui.define([
         });
         oToken.data("path", sPath);
         oToken.data("name", oCust.Customer_Name);
-        oToken.data("email", oCust.customerEmail || "");
+        oToken.data("email", oCust.Email || oCust.Customer_Email || oCust.customerEmail || oCust.Customer_email || "");
         return oToken;
     };
 
