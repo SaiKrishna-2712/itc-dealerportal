@@ -227,6 +227,9 @@ sap.ui.define([
       if (oFilterData.paymentType) {
         aServerFilters.push(new Filter("paymentTypeCode", FilterOperator.EQ, oFilterData.paymentType));
       }
+      if (oFilterData.search) {
+        aServerFilters.push(new Filter("refNo", FilterOperator.Contains, String(oFilterData.search).trim()));
+      }
       this._activeServerFilters = aServerFilters;
       oView.setBusy(true);
       oFinanceModel.read("/Payments", {
@@ -359,7 +362,15 @@ sap.ui.define([
     },
 
     onSearch(oEvent) {
-      this.getView().getModel("filter").setProperty("/search", oEvent.getParameter("newValue") || "");
+      var sQuery = oEvent.getParameter("query");
+      if (sQuery === undefined) {
+        sQuery = oEvent.getParameter("newValue");
+      }
+      if (sQuery === undefined && oEvent.getSource().getValue) {
+        sQuery = oEvent.getSource().getValue();
+      }
+      this.getView().getModel("filter").setProperty("/search", String(sQuery || "").trim());
+      this._loadPayments();
       this._applyFilters();
     },
 

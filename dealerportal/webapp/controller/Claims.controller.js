@@ -137,7 +137,7 @@ sap.ui.define([
                         url: "/pspd_routing/odata/v2/zdealerportal/ConsigneeSet",
                         method: "GET",
                         dataType: "json",
-                        data: mUrlParams,
+                        data: Object.assign({ "$filter": "App eq 'S_create'" }, mUrlParams || {}),
                         headers: Object.assign({ Accept: "application/json" },
                             oComponent.getErpHeaders ? oComponent.getErpHeaders() : {})
                     }).done(function (oResponse) {

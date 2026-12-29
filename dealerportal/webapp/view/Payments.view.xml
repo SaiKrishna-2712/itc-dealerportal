@@ -187,7 +187,7 @@
                                     id="idPaymentsSearch"
                                     width="14rem"
                                     placeholder="{i18n>search}"
-                                    liveChange=".onSearch">
+                                    search=".onSearch">
 
                                     <layoutData>
                                         <OverflowToolbarLayoutData
