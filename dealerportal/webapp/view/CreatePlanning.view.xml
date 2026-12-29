@@ -1,0 +1,68 @@
+<mvc:View controllerName="com.itc.dealerportal.controller.CreatePlanning"
+    xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:u="sap.ui.unified" xmlns:g="sap.ui.layout.cssgrid">
+
+    <Page showHeader="true" showNavButton="true" navButtonPress=".onCancel" title="{= ${create>/isEdit} ? ${i18n>updatePlanning} : ${i18n>createPlanning} }">
+        <content>
+            <Panel class="sapUiSmallMargin" width="auto" expandable="true" expanded="true" headerText="{i18n>planningDetails}">
+                <g:CSSGrid gridTemplateColumns="repeat(auto-fill, minmax(15rem, 1fr))" gridGap="1rem">
+                    <VBox>
+                        <Label text="{i18n>paperMachine}" required="true" labelFor="paperMachine"/>
+                        <Input id="paperMachine" maxLength="100" value="{create>/data/PaperMachine}"
+                            valueState="{= ${create>/errors/PaperMachine} ? 'Error' : 'None'}" valueStateText="{create>/errors/PaperMachine}"/>
+                    </VBox>
+                    <VBox>
+                        <Label text="{i18n>location}" required="true" labelFor="location"/>
+                        <Input id="location" maxLength="100" value="{create>/data/Location}"
+                            valueState="{= ${create>/errors/Location} ? 'Error' : 'None'}" valueStateText="{create>/errors/Location}"/>
+                    </VBox>
+                    <VBox>
+                        <Label text="{i18n>runningQuality}" required="true" labelFor="runningQuality"/>
+                        <Input id="runningQuality" maxLength="100" value="{create>/data/RunningQuality}"
+                            valueState="{= ${create>/errors/RunningQuality} ? 'Error' : 'None'}" valueStateText="{create>/errors/RunningQuality}"/>
+                    </VBox>
+                    <VBox>
+                        <Label text="{i18n>changeoverQuality}" required="true" labelFor="changeoverQuality"/>
+                        <Input id="changeoverQuality" maxLength="100" value="{create>/data/ChangeoverQuality}"
+                            valueState="{= ${create>/errors/ChangeoverQuality} ? 'Error' : 'None'}" valueStateText="{create>/errors/ChangeoverQuality}"/>
+                    </VBox>
+                    <VBox>
+                        <Label text="{i18n>followedByQuality}" required="true" labelFor="followedByQuality"/>
+                        <Input id="followedByQuality" maxLength="100" value="{create>/data/FollowedByQuality}"
+                            valueState="{= ${create>/errors/FollowedByQuality} ? 'Error' : 'None'}" valueStateText="{create>/errors/FollowedByQuality}"/>
+                    </VBox>
+                    <VBox>
+                        <Label text="{i18n>runDateFrom}" required="true" labelFor="runDateFrom"/>
+                        <DatePicker id="runDateFrom" width="100%" valueFormat="yyyy-MM-dd" displayFormat="medium" value="{create>/data/RunDateFrom}"
+                            valueState="{= ${create>/errors/RunDateFrom} ? 'Error' : 'None'}" valueStateText="{create>/errors/RunDateFrom}"/>
+                    </VBox>
+                    <VBox>
+                        <Label text="{i18n>runDateTo}" required="true" labelFor="runDateTo"/>
+                        <DatePicker id="runDateTo" width="100%" valueFormat="yyyy-MM-dd" displayFormat="medium" value="{create>/data/RunDateTo}"
+                            valueState="{= ${create>/errors/RunDateTo} ? 'Error' : 'None'}" valueStateText="{create>/errors/RunDateTo}"/>
+                    </VBox>
+                    <VBox>
+                        <Label text="{i18n>runUpToDate}" required="true" labelFor="runUpToDate"/>
+                        <DatePicker id="runUpToDate" width="100%" valueFormat="yyyy-MM-dd" displayFormat="medium" value="{create>/data/RunUpToDate}"
+                            valueState="{= ${create>/errors/RunUpToDate} ? 'Error' : 'None'}" valueStateText="{create>/errors/RunUpToDate}"/>
+                    </VBox>
+                </g:CSSGrid>
+
+                <VBox class="sapUiSmallMarginTop" alignItems="Start">
+                    <Label text="{i18n>planningImage}" required="{= !${create>/isEdit} }"/>
+                    <Text text="{i18n>keepImageHint}" visible="{create>/isEdit}" class="sapUiTinyMarginBottom"/>
+                    <u:FileUploader id="imageUploader" width="22rem" buttonText="{i18n>browse}" placeholder="{i18n>chooseImage}"
+                        fileType="jpg,jpeg,png" mimeType="image/jpeg,image/png" maximumFileSize="5" sameFilenameAllowed="true"
+                        change=".onImageChange" typeMissmatch=".onImageTypeError" fileSizeExceed=".onImageSizeError"
+                        valueState="{= ${create>/errors/ImageContent} ? 'Error' : 'None'}" valueStateText="{create>/errors/ImageContent}"/>
+                    <Image src="{create>/preview}" width="12rem" class="sapUiTinyMarginTop" visible="{= !!${create>/preview}}"/>
+                </VBox>
+
+                <HBox justifyContent="End">
+                    <Button text="{i18n>reset}" type="Transparent" press=".onReset"/>
+                    <Button text="{i18n>cancel}" type="Transparent" press=".onCancel"/>
+                    <Button text="{= ${create>/isEdit} ? ${i18n>save} : ${i18n>create} }" type="Emphasized" press=".onSubmit"/>
+                </HBox>
+            </Panel>
+        </content>
+    </Page>
+</mvc:View>
