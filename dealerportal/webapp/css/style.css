@@ -2894,3 +2894,28 @@
     max-height: none;
     overflow: visible;
 }
+
+/* Planning table: keep it inside the card so its own scrollbar works */
+.planningCard .sapFCardContent,
+.planningCard .sapFCardContent > *,
+.planningCard .sapMFlexItem {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.planningTable {
+    border: 1px solid var(--sapList_BorderColor);
+}
+
+.planningTable .sapUiTableCell {
+    border-right-color: transparent;
+    border-bottom: 1px solid var(--sapList_BorderColor);
+}
+
+/* Rounded box around the record details */
+.planningDetails {
+    border: 1px solid var(--sapList_BorderColor);
+    border-radius: 0.75rem;
+}

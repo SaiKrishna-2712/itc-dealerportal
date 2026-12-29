@@ -1,0 +1,29 @@
+<mvc:View controllerName="com.itc.dealerportal.controller.Planning"
+    xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f"
+    xmlns:t="sap.ui.table" xmlns:rowmodes="sap.ui.table.rowmodes">
+
+    <Page showHeader="false" class="sapUiContentPadding">
+        <!-- Header: on the page background -->
+        <HBox justifyContent="SpaceBetween" alignItems="Center" wrap="Wrap">
+            <Title text="{i18n>planningTitle}" titleStyle="H4"/>
+            <Button text="{i18n>createPlanning}" icon="sap-icon://add" type="Emphasized" press=".onCreate"/>
+        </HBox>
+
+        <!-- List: in a white box -->
+        <f:Card class="sapUiSmallMarginTop planningCard">
+            <f:content>
+                <VBox>
+                    <Title text="{i18n>planningTitle} ({view>/count})" class="sapUiSmallMargin"/>
+
+                    <t:Table id="table" class="planningTable" rows="{view>/rows}" selectionMode="None"
+                        columnHeaderHeight="64" busyIndicatorDelay="0" noData="{i18n>planningNoData}">
+                        <t:rowMode>
+                            <!-- One row per record; one row is kept for the "no data" text -->
+                            <rowmodes:Fixed rowCount="{= ${view>/count} || 1}"/>
+                        </t:rowMode>
+                    </t:Table>
+                </VBox>
+            </f:content>
+        </f:Card>
+    </Page>
+</mvc:View>

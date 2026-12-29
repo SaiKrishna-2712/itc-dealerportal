@@ -64,6 +64,13 @@
         "settings": {
           "odataVersion": "2.0"
         }
+      },
+      "planningService": {
+        "uri": "/pspd_routing/odata/v2/planning/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "2.0"
+        }
       }
     }
   },
@@ -96,7 +103,8 @@
         "sap.ui.comp": {},
         "sap.ui.table": {},
         "sap.viz": {},
-        "sap.ui.export": {}
+        "sap.ui.export": {},
+        "sap.ui.unified": {}
       }
     },
     "contentDensities": {
@@ -160,6 +168,14 @@
       },
       "favouritesOdataModel": {
         "dataSource": "favouritesService",
+        "type": "sap.ui.model.odata.v2.ODataModel",
+        "preload": true,
+        "settings": {
+          "useBatch": true
+        }
+      },
+      "planningOdataModel": {
+        "dataSource": "planningService",
         "type": "sap.ui.model.odata.v2.ODataModel",
         "preload": true,
         "settings": {
@@ -365,6 +381,27 @@
           ]
         },
         {
+          "name": "RoutePlanning",
+          "pattern": "planning",
+          "target": [
+            "TargetPlanning"
+          ]
+        },
+        {
+          "name": "RouteUpdatePlanning",
+          "pattern": "planning/edit/{id}",
+          "target": [
+            "TargetCreatePlanning"
+          ]
+        },
+        {
+          "name": "RouteCreatePlanning",
+          "pattern": "planning/create",
+          "target": [
+            "TargetCreatePlanning"
+          ]
+        },
+        {
           "pattern": "not-authorized",
           "name": "RouteNotAuthorized",
           "target": "TargetNotAuthorized"
@@ -466,6 +503,14 @@
         "TargetClaimFlag": {
           "id": "idClaimFlag",
           "name": "ClaimFlag"
+        },
+        "TargetPlanning": {
+          "id": "idPlanningPage",
+          "name": "Planning"
+        },
+        "TargetCreatePlanning": {
+          "id": "idCreatePlanningPage",
+          "name": "CreatePlanning"
         },
         "TargetNotAuthorized": {
           "id": "idNotAuthorizedPage",
