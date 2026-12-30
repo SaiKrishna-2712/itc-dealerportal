@@ -2,6 +2,7 @@
     controllerName="com.itc.dealerportal.controller.Claims"
     xmlns:mvc="sap.ui.core.mvc"
     xmlns:core="sap.ui.core"
+    xmlns:control="com.itc.dealerportal.control"
     xmlns:f="sap.f"
     xmlns:card="sap.f.cards"
     xmlns:grid="sap.ui.layout.cssgrid"
@@ -47,16 +48,16 @@
                                 <Button text="{i18n>hideFilters}" type="Transparent" press=".onToggleFilters"/>
                             </HBox>
                             <grid:CSSGrid class="dpClaimFilterGrid" gridTemplateColumns="repeat(4, minmax(0, 1fr))" gridGap="0.75rem 1rem">
-                                <VBox><Label text="{i18n>customer}" labelFor="claimCustomer"/><ComboBox id="claimCustomer" width="100%" placeholder="{i18n>customer}" selectedKey="{filter>/customer}" items="{filter>/customers}"><core:Item key="{filter>key}" text="{filter>name}"/></ComboBox></VBox>
-                                <VBox><Label text="{i18n>claimType}" labelFor="claimType"/><ComboBox id="claimType" width="100%" placeholder="{i18n>select}" selectedKey="{filter>/claimType}" selectionChange=".onClaimTypeChange" items="{filter>/claimTypes}"><core:Item key="{filter>key}" text="{filter>name}"/></ComboBox></VBox>
-                                <VBox visible="{= ${filter>/claimType} !== '08' }"><Label text="{i18n>subClaimType}" labelFor="subClaimType"/><ComboBox id="subClaimType" width="100%" placeholder="{i18n>select}" selectedKey="{filter>/subClaimType}" items="{filter>/subClaimTypes}"><core:Item key="{filter>key}" text="{filter>name}"/></ComboBox></VBox>
-                                <VBox><Label text="{i18n>businessArea}" labelFor="claimBusinessArea"/><ComboBox id="claimBusinessArea" width="100%" placeholder="{i18n>select}" selectedKey="{filter>/businessArea}" items="{filter>/businessAreas}"><core:Item key="{filter>key}" text="{filter>name}"/></ComboBox></VBox>
+                                <VBox><Label text="{i18n>customer}" labelFor="claimCustomer"/><control:ClaimsComboBox id="claimCustomer" width="100%" placeholder="{i18n>customer}" selectedKey="{filter>/customer}" items="{filter>/customers}"><core:Item key="{filter>key}" text="{filter>name}"/></control:ClaimsComboBox></VBox>
+                                <VBox><Label text="{i18n>claimType}" labelFor="claimType"/><control:ClaimsComboBox id="claimType" width="100%" placeholder="{i18n>select}" selectedKey="{filter>/claimType}" selectionChange=".onClaimTypeChange" items="{filter>/claimTypes}"><core:Item key="{filter>key}" text="{filter>name}"/></control:ClaimsComboBox></VBox>
+                                <VBox visible="{= ${filter>/claimType} !== '08' }"><Label text="{i18n>subClaimType}" labelFor="subClaimType"/><control:ClaimsComboBox id="subClaimType" width="100%" placeholder="{i18n>select}" selectedKey="{filter>/subClaimType}" items="{filter>/subClaimTypes}"><core:Item key="{filter>key}" text="{filter>name}"/></control:ClaimsComboBox></VBox>
+                                <VBox><Label text="{i18n>businessArea}" labelFor="claimBusinessArea"/><control:ClaimsComboBox id="claimBusinessArea" width="100%" placeholder="{i18n>select}" selectedKey="{filter>/businessArea}" items="{filter>/businessAreas}"><core:Item key="{filter>key}" text="{filter>name}"/></control:ClaimsComboBox></VBox>
                                 <VBox><Label text="{i18n>consignee}" labelFor="claimConsignee"/><Input id="claimConsignee" width="100%" placeholder="{i18n>consigneePlaceholder}" value="{filter>/consigneeText}" showValueHelp="true" valueHelpOnly="true" valueHelpRequest=".onConsigneeValueHelp"/></VBox>
                                 <VBox><Label text="{i18n>docDateFrom}" required="true" labelFor="claimDocDateFrom"/><DatePicker id="claimDocDateFrom" width="100%" displayFormat="dd/MM/yyyy" valueFormat="yyyy-MM-dd" value="{filter>/docDateFrom}"/></VBox>
                                 <VBox><Label text="{i18n>docDateTo}" required="true" labelFor="claimDocDateTo"/><DatePicker id="claimDocDateTo" width="100%" displayFormat="dd/MM/yyyy" valueFormat="yyyy-MM-dd" value="{filter>/docDateTo}"/></VBox>
                                 <VBox><Label text="{i18n>invoiceNumber}" labelFor="claimInvoiceNumber"/><Input id="claimInvoiceNumber" width="100%" placeholder="{i18n>invoiceNumberPlaceholder}" value="{filter>/invoiceNumber}"/></VBox>
                                 <VBox><Label text="{i18n>gstInvoiceNumber}" labelFor="claimGstInvoiceNumber"/><Input id="claimGstInvoiceNumber" width="100%" placeholder="{i18n>gstInvoiceNumber}" value="{filter>/gstInvoiceNumber}"/></VBox>
-                                <VBox><Label text="{i18n>invoicingLocation}" labelFor="claimInvoicingLocation"/><ComboBox id="claimInvoicingLocation" width="100%" placeholder="{i18n>invoicingLocation}" selectedKey="{filter>/invoicingLocation}" items="{filter>/invoicingLocations}"><core:Item key="{filter>key}" text="{filter>name}"/></ComboBox></VBox>
+                                <VBox><Label text="{i18n>invoicingLocation}" labelFor="claimInvoicingLocation"/><control:ClaimsComboBox id="claimInvoicingLocation" width="100%" placeholder="{i18n>invoicingLocation}" selectedKey="{filter>/invoicingLocation}" items="{filter>/invoicingLocations}"><core:Item key="{filter>key}" text="{filter>name}"/></control:ClaimsComboBox></VBox>
                                 <VBox><Label text="{i18n>product}" labelFor="claimProduct"/><Input id="claimProduct" width="100%" placeholder="{i18n>product}" value="{filter>/product}"/></VBox>
                                 <HBox class="dpClaimInProcess" alignItems="Center"><CheckBox id="claimInProcess" text="{i18n>inProcessClaims}" selected="{filter>/inProcess}"/></HBox>
                             </grid:CSSGrid>
@@ -161,13 +162,13 @@
                                                 <Text text="{ui>product}"/>
                                                 <Text text="{ui>claimQuantity}"/>
                                                 <Text text="{ui>claimType}"/>
-                                                <Input value="{ui>amount}" placeholder="{i18n>placeAmount}" width="6rem"/>
+                                                <Input value="{ui>amount}" placeholder="{i18n>placeAmount}" width="6rem" valueLiveUpdate="true" liveChange=".onClaimAmountChange" valueState="{= ${ui>claimValueError} ? 'Error' : 'None' }" valueStateText="{ui>claimValueError}"/>
                                                 <Text text="{ui>consignee}"/>
                                                 <Text text="{ui>crmReferenceNumber}"/>
                                                 <CheckBox selected="{ui>cenvat}"/>
-                                                <Input value="{ui>otherCharges}" placeholder="{i18n>placeAmount}" width="6rem"/>
+                                                <Input value="{ui>otherCharges}" placeholder="{i18n>placeAmount}" width="6rem" valueLiveUpdate="true" liveChange=".onClaimAmountChange"/>
                                                 <Text text="{path:'ui>claimValue', formatter:'formatter.amount'}"/>
-                                                <Input value="{ui>freight}" placeholder="{i18n>placeAmount}" width="6rem"/>
+                                                <Input value="{ui>freight}" placeholder="{i18n>placeAmount}" width="6rem" valueLiveUpdate="true" liveChange=".onClaimAmountChange"/>
                                                 <Input value="{ui>remarks}" placeholder="{i18n>remarksPlaceholder}" width="8rem"/>
                                             </cells>
                                         </ColumnListItem>
@@ -199,17 +200,18 @@
                                 <VBox><Label text="{i18n>debitNoteGstAmount}" labelFor="claimDebitNoteGstAmount"/><Input id="claimDebitNoteGstAmount" type="Number" value="{claimEntry>/debitNoteGstAmount}"/></VBox>
                             </grid:CSSGrid>
                             <Label text="{i18n>attachments}" class="sapUiTinyMarginTop"/>
+                            <MessageStrip id="claimAttachmentSizeHint" text="{i18n>claimAttachmentSizeHint}" type="Information" showIcon="true" showCloseButton="false" class="sapUiTinyMarginBottom"/>
                             <VBox class="dpClaimAttachments" renderType="Bare">
                                 <FlexBox alignItems="Center" wrap="Wrap">
-                                    <u:FileUploader width="12rem" buttonText="{i18n>chooseFile}"/>
+                                    <u:FileUploader id="claimAttachment1" width="12rem" buttonText="{i18n>chooseFile}" maximumFileSize="10" sameFilenameAllowed="true" fileSizeExceed=".onClaimAttachmentSizeExceed" ariaDescribedBy="claimAttachmentSizeHint"/>
                                     <Button text="{i18n>uploadFile}" icon="sap-icon://upload" type="Transparent"/>
                                 </FlexBox>
                                 <FlexBox alignItems="Center" wrap="Wrap">
-                                    <u:FileUploader width="12rem" buttonText="{i18n>chooseFile}"/>
+                                    <u:FileUploader id="claimAttachment2" width="12rem" buttonText="{i18n>chooseFile}" maximumFileSize="10" sameFilenameAllowed="true" fileSizeExceed=".onClaimAttachmentSizeExceed" ariaDescribedBy="claimAttachmentSizeHint"/>
                                     <Button text="{i18n>uploadFile}" icon="sap-icon://upload" type="Transparent"/>
                                 </FlexBox>
                                 <FlexBox alignItems="Center" wrap="Wrap">
-                                    <u:FileUploader width="12rem" buttonText="{i18n>chooseFile}"/>
+                                    <u:FileUploader id="claimAttachment3" width="12rem" buttonText="{i18n>chooseFile}" maximumFileSize="10" sameFilenameAllowed="true" fileSizeExceed=".onClaimAttachmentSizeExceed" ariaDescribedBy="claimAttachmentSizeHint"/>
                                     <Button text="{i18n>uploadFile}" icon="sap-icon://upload" type="Transparent"/>
                                 </FlexBox>
                             </VBox>

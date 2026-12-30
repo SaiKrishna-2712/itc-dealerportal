@@ -14,9 +14,10 @@ sap.ui.define([
     return Controller.extend("com.itc.dealerportal.controller.Claims", {
 
         onInit: function () {
-            this._aClaimTypes = this._getDefaultClaimTypes();
+            this._aClaimTypes = [];
             this._aCustomers = [];
             this._aBusinessAreas = [];
+            this._aInvoicingLocations = [];
             this._aConsignees = [];
             this._oConsigneeValueHelpDialog = null;
             this._mClaimSubTypes = {};
@@ -26,8 +27,8 @@ sap.ui.define([
             this.getView().setModel(new JSONModel(this._getDefaultClaimEntry()), "claimEntry");
 
             this._loadClaimTypes();
-            this._loadSubClaimTypes();
             this._loadBusinessAreas();
+            this._loadInvoicingLocations();
             this._loadCustomers();
             this._loadConsignees();
 
@@ -73,9 +74,9 @@ sap.ui.define([
                 customer: "",
                 customers: this._aCustomers || [],
                 claimType: "",
-                claimTypes: this._aClaimTypes || this._getDefaultClaimTypes(),
+                claimTypes: this._aClaimTypes || [],
                 subClaimType: "",
-                subClaimTypes: this._getDefaultSubClaimTypes(),
+                subClaimTypes: [],
                 businessArea: "",
                 businessAreas: this._aBusinessAreas || [],
                 consignee: "",
@@ -86,7 +87,7 @@ sap.ui.define([
                 invoiceNumber: "",
                 gstInvoiceNumber: "",
                 invoicingLocation: "",
-                invoicingLocations: [],
+                invoicingLocations: this._aInvoicingLocations || [],
                 product: "",
                 inProcess: false
             };
@@ -235,7 +236,15 @@ sap.ui.define([
         },
 
         onConsigneeValueHelpSelect: function (oEvent) {
-            var oConsignee = oEvent.getSource().getBindingContext("consigneeHelp").getObject();
+            if (oEvent.getParameter("selected") === false) {
+                return;
+            }
+            var oItem = oEvent.getParameter("listItem") || oEvent.getSource();
+            var oContext = oItem.getBindingContext("consigneeHelp");
+            if (!oContext) {
+                return;
+            }
+            var oConsignee = oContext.getObject();
             var oFilterModel = this.getView().getModel("filter");
             oFilterModel.setProperty("/consignee", oConsignee.key);
             oFilterModel.setProperty("/consigneeText", oConsignee.text);
@@ -259,109 +268,110 @@ sap.ui.define([
             }
         },
 
-        _getDefaultClaimTypes: function () {
-            return [
-                { key: "01", name: "Price Difference", subTypes: [] },
-                {
-                    key: "02",
-                    name: "Quality",
-                    subTypes: ["Quality with GST", "Quality without GST", "Transit Damage", "Quantity Shortage"].map(function (sValue, iIndex) {
-                        return { key: String(iIndex + 1).padStart(2, "0"), name: sValue };
-                    })
-                },
-                { key: "03", name: "Short Shipment", subTypes: [] },
-                { key: "04", name: "OD Interest Waiver", subTypes: [] },
-                { key: "05", name: "Other Claims", subTypes: [] },
-                { key: "06", name: "Offline Special Discount", subTypes: [] },
-                { key: "07", name: "Offline Dealer Incentive", subTypes: [] },
-                { key: "08", name: "Offline Cash Discount", subTypes: [] }
-            ];
-        },
-
-        _getDefaultSubClaimTypes: function () {
-            var oQuality = (this._aClaimTypes || []).find(function (oType) {
-                return oType.key === "02";
-            });
-            return oQuality ? oQuality.subTypes : [];
-        },
-
         _loadBusinessAreas: function () {
-            var oRequest = new JSONModel();
-            oRequest.loadData(
-                "/pspd_routing/odata/v2/finance/BusinessAreas",
-                null,
-                true,
-                "GET",
-                false,
-                false,
-                { Accept: "application/json" }
-            ).then(function () {
-                var oData = oRequest.getData();
-                var aBusinessAreaData = Array.isArray(oData)
-                    ? oData
-                    : (oData.value || oData.results || (oData.d && oData.d.results) || []);
-                var aBusinessAreas = aBusinessAreaData
-                    .map(function (oBusinessArea) {
-                        var sCode = String(oBusinessArea.code || "").trim();
-                        var sDescription = String(oBusinessArea.description || "").trim();
-                        return sCode && sDescription ? { key: sCode, name: sDescription } : null;
-                    })
-                    .filter(Boolean);
-                this._aBusinessAreas = aBusinessAreas;
-                this.getView().getModel("filter").setProperty("/businessAreas", aBusinessAreas);
-            }.bind(this)).catch(function (oError) {
-                console.error("Unable to load Business Areas", oError);
-                MessageToast.show("Unable to load Business Areas");
+            var oModel = this.getOwnerComponent().getModel("paymentFinanceOdataModel");
+            if (!oModel) {
+                console.error("Payment Finance OData V2 model is not configured");
+                return;
+            }
+            oModel.read("/BusinessAreas", {
+                success: function (oData) {
+                    var aBusinessAreaData = this._getODataResults(oData);
+                    var aBusinessAreas = aBusinessAreaData
+                        .map(function (oBusinessArea) {
+                            var sCode = String(oBusinessArea.code || oBusinessArea.Code || "").trim();
+                            var sDescription = String(oBusinessArea.description || oBusinessArea.Description || "").trim();
+                            return sCode && sDescription ? { key: sCode, name: sDescription } : null;
+                        })
+                        .filter(Boolean);
+                    this._aBusinessAreas = aBusinessAreas;
+                    this.getView().getModel("filter").setProperty("/businessAreas", aBusinessAreas);
+                }.bind(this),
+                error: function (oError) {
+                    this._aBusinessAreas = [];
+                    this.getView().getModel("filter").setProperty("/businessAreas", []);
+                    console.error("Unable to load Business Areas", oError);
+                    MessageToast.show("Unable to load Business Areas");
+                }.bind(this)
+            });
+        },
+
+        _loadInvoicingLocations: function () {
+            var oModel = this.getOwnerComponent().getModel("codeListOdataModel");
+            if (!oModel) {
+                console.error("Code List OData V2 model is not configured");
+                this._aInvoicingLocations = [];
+                this.getView().getModel("filter").setProperty("/invoicingLocations", []);
+                return;
+            }
+            var oAuthorizationModel = this.getOwnerComponent().getModel("authorizationModel");
+            var sErp = oAuthorizationModel && oAuthorizationModel.getProperty("/selectedErp");
+            oModel.read("/Location", {
+                headers: sErp ? { "x-erp": sErp } : {},
+                success: function (oData) {
+                    var aLocations = this._getODataResults(oData)
+                        .map(function (oLocation) {
+                            var sCode = String(oLocation.code || oLocation.Code || "").trim();
+                            var sDescription = String(oLocation.description || oLocation.Description || "").trim();
+                            return sCode ? { key: sCode, name: sDescription || sCode } : null;
+                        })
+                        .filter(Boolean);
+                    this._aInvoicingLocations = aLocations;
+                    this.getView().getModel("filter").setProperty("/invoicingLocations", aLocations);
+                }.bind(this),
+                error: function (oError) {
+                    console.error("Unable to load Invoicing Locations", oError);
+                    this._aInvoicingLocations = [];
+                    this.getView().getModel("filter").setProperty("/invoicingLocations", []);
+                    MessageToast.show("Unable to load Invoicing Locations");
+                }.bind(this)
             });
         },
 
         _loadClaimTypes: function () {
             var oModel = this.getOwnerComponent().getModel("paymentFinanceOdataModel");
+            if (!oModel) {
+                console.error("Payment Finance OData V2 model is not configured");
+                return;
+            }
             oModel.read("/ClaimTypes", {
                 urlParameters: {
                     "$orderby": "code",
-                    "$select": "code,description"
+                    "$expand": "subTypes"
                 },
                 success: function (oData) {
                     var aTypes = this._getODataResults(oData);
-                    if (!aTypes.length) {
-                        return;
-                    }
-                    this._applyClaimTypes(aTypes);
-                }.bind(this),
-                error: function (oError) {
-                    console.error("Unable to load Claim Types", oError);
-                    MessageToast.show("Unable to load Claim Types; showing available local options.");
-                }
-            });
-        },
-
-        _loadSubClaimTypes: function () {
-            var oModel = this.getOwnerComponent().getModel("paymentFinanceOdataModel");
-            oModel.read("/ClaimTypes", {
-                urlParameters: { "$expand": "subTypes" },
-                success: function (oData) {
-                    var aTypes = this._getODataResults(oData);
-                    if (!aTypes.length) {
-                        return;
-                    }
-                    this._mClaimSubTypes = aTypes.reduce(function (mSubTypes, oType) {
-                        var aSubTypes = Array.isArray(oType.subTypes)
-                            ? oType.subTypes
-                            : (oType.subTypes && Array.isArray(oType.subTypes.results) ? oType.subTypes.results : []);
-                        mSubTypes[String(oType.code)] = aSubTypes
-                            .filter(function (oSubType) { return oSubType.active !== false; })
+                    this._mClaimSubTypes = {};
+                    aTypes.forEach(function (oType) {
+                        var sCode = String(oType.code || oType.Code || oType.key || "");
+                        var vSubTypes = oType.subTypes || oType.SubTypes || [];
+                        var aSubTypes = Array.isArray(vSubTypes)
+                            ? vSubTypes
+                            : (vSubTypes.results || []);
+                        this._mClaimSubTypes[sCode] = aSubTypes
+                            .filter(function (oSubType) {
+                                var vActive = oSubType.active !== undefined ? oSubType.active : oSubType.Active;
+                                return vActive !== false && vActive !== "false" && vActive !== 0 && vActive !== "0";
+                            })
                             .map(function (oSubType) {
-                                return { key: String(oSubType.code), name: oSubType.description };
-                            });
-                        return mSubTypes;
-                    }, {});
+                                return {
+                                    key: String(oSubType.code || oSubType.Code || oSubType.key || ""),
+                                    name: oSubType.description || oSubType.Description || oSubType.name || ""
+                                };
+                            })
+                            .filter(function (oSubType) { return oSubType.key && oSubType.name; });
+                    }.bind(this));
                     this._applyClaimTypes(aTypes);
                 }.bind(this),
                 error: function (oError) {
-                    console.error("Unable to load Sub Claim Types", oError);
-                    MessageToast.show("Unable to load Sub Claim Types; showing available local options.");
-                }
+                    this._aClaimTypes = [];
+                    this._mClaimSubTypes = {};
+                    var oFilterModel = this.getView().getModel("filter");
+                    oFilterModel.setProperty("/claimTypes", []);
+                    oFilterModel.setProperty("/subClaimTypes", []);
+                    console.error("Unable to load Claim Types", oError);
+                    MessageToast.show("Unable to load Claim Types");
+                }.bind(this)
             });
         },
 
@@ -388,15 +398,18 @@ sap.ui.define([
 
         _applyClaimTypes: function (aTypes) {
             this._aClaimTypes = aTypes.filter(function (oType) {
-                return oType.active !== false;
+                var vActive = oType.active !== undefined ? oType.active : oType.Active;
+                return vActive !== false && vActive !== "false" && vActive !== 0 && vActive !== "0";
             }).map(function (oType) {
-                var sCode = String(oType.code || oType.key);
+                var sCode = String(oType.code || oType.Code || oType.key || "");
                 return {
                     key: sCode,
-                    name: oType.description || oType.name,
-                    subTypes: this._mClaimSubTypes[sCode] || oType.subTypes || []
+                    name: oType.description || oType.Description || oType.name || "",
+                    subTypes: this._mClaimSubTypes[sCode] || []
                 };
-            }.bind(this)).sort(function (oLeft, oRight) {
+            }.bind(this)).filter(function (oType) {
+                return oType.key && oType.name;
+            }).sort(function (oLeft, oRight) {
                 return oLeft.key.localeCompare(oRight.key, undefined, { numeric: true });
             });
 
@@ -406,7 +419,7 @@ sap.ui.define([
             var oSelectedType = this._aClaimTypes.find(function (oType) {
                 return oType.key === sSelectedCode;
             });
-            oFilterModel.setProperty("/subClaimTypes", oSelectedType ? oSelectedType.subTypes : this._getDefaultSubClaimTypes());
+            oFilterModel.setProperty("/subClaimTypes", oSelectedType ? oSelectedType.subTypes : []);
         },
 
         onClaimTypeChange: function (oEvent) {
@@ -533,7 +546,6 @@ sap.ui.define([
 
         _loadClaims: function () {
             var oView = this.getView();
-            var oModel = this.getOwnerComponent().getModel("paymentFinanceV4OdataModel");
             var oFilters = oView.getModel("filter").getData();
             var aSplitNumbers = function (sValue) {
                 return String(sValue || "").split(/[\n,;]+/).map(function (sItem) {
@@ -542,22 +554,24 @@ sap.ui.define([
             };
             var getFilterValue = function (sPath, sControlId, bAllowTypedValue) {
                 var oControl = this.byId(sControlId);
-                var sValue = oFilters[sPath];
+                var sValue = String(oFilters[sPath] || "").trim();
+                if (bAllowTypedValue && oControl && oControl.getValue) {
+                    var sTypedValue = String(oControl.getValue() || "").trim();
+                    if (sTypedValue) {
+                        var oMatchedItem = oControl.getItems && oControl.getItems().find(function (oItem) {
+                            return String(oItem.getKey()).trim().toLowerCase() === sTypedValue.toLowerCase()
+                                || String(oItem.getText()).trim().toLowerCase() === sTypedValue.toLowerCase();
+                        });
+                        sValue = oMatchedItem ? oMatchedItem.getKey() : sTypedValue;
+                    }
+                }
                 if (!sValue && oControl && oControl.getSelectedKey) {
                     sValue = oControl.getSelectedKey();
-                }
-                if (!sValue && bAllowTypedValue && oControl && oControl.getValue) {
-                    var sTypedValue = String(oControl.getValue() || "").trim();
-                    var oMatchedItem = oControl.getItems && oControl.getItems().find(function (oItem) {
-                        return String(oItem.getKey()).trim().toLowerCase() === sTypedValue.toLowerCase()
-                            || String(oItem.getText()).trim().toLowerCase() === sTypedValue.toLowerCase();
-                    });
-                    sValue = oMatchedItem ? oMatchedItem.getKey() : sTypedValue;
                 }
                 return String(sValue || "").trim();
             }.bind(this);
             var oCriteria = {
-                customer: getFilterValue("customer", "claimCustomer", false),
+                customer: getFilterValue("customer", "claimCustomer", true),
                 claimType: getFilterValue("claimType", "claimType", true),
                 subClaimType: getFilterValue("subClaimType", "subClaimType", true),
                 businessArea: getFilterValue("businessArea", "claimBusinessArea", true),
@@ -570,10 +584,6 @@ sap.ui.define([
                 gstInvoiceNumbers: aSplitNumbers(oFilters.gstInvoiceNumber),
                 inProcessClaims: !!oFilters.inProcess
             };
-            if (!oModel) {
-                MessageToast.show("Unable to search claims");
-                return;
-            }
             var aMissingCriteria = [
                 ["customer", "customer"],
                 ["claimType", "claim type"],
@@ -635,7 +645,7 @@ sap.ui.define([
                         claimQuantity: oClaim.claimQty == null ? "" : oClaim.claimQty,
                         claimBasis: oClaim.claimBasis || "",
                         crmReferenceNumber: oClaim.crmRefNo || "",
-                        claimValue: 0
+                        claimValue: oClaim.claimValue == null ? 0 : oClaim.claimValue
                     });
                 }.bind(this));
                 this._oLastSearchCriteria = Object.assign({}, oCriteria);
@@ -714,10 +724,7 @@ sap.ui.define([
                     remarks: ""
                 }, oClaim);
             }.bind(this)));
-            oUi.setProperty("/selectedClaimCount", aSelected.length);
-            oUi.setProperty("/totalAmount", aSelected.reduce(function (nTotal, oClaim) {
-                return nTotal + Number(oClaim.claimValue || 0);
-            }, 0));
+            this._updateClaimTotals();
             oUi.setProperty("/step", 2);
         },
 
@@ -757,8 +764,108 @@ sap.ui.define([
             oModel.setProperty("/claims", aClaims);
         },
 
+        _calculateClaimValue: function (oItem) {
+            var aAmounts = [oItem.amount, oItem.otherCharges, oItem.freight];
+            var hasValue = function (vValue) {
+                return vValue !== null && vValue !== undefined && String(vValue).trim() !== "";
+            };
+            if (!aAmounts.some(hasValue)) {
+                return Number(oItem.claimValue || 0);
+            }
+            var nTotal = aAmounts.reduce(function (nSum, vValue) {
+                return nSum + (hasValue(vValue) ? Number(vValue) : 0);
+            }, 0);
+            return Math.round(nTotal * 100) / 100;
+        },
+
+        _updateClaimTotals: function () {
+            var oUi = this.getView().getModel("ui");
+            var aRows = oUi.getProperty("/selectedClaims") || [];
+            var nTotal = 0;
+            var iCount = 0;
+            aRows.forEach(function (oRow, iIndex) {
+                var nValue = this._calculateClaimValue(oRow);
+                oUi.setProperty("/selectedClaims/" + iIndex + "/claimValue", Number.isFinite(nValue) ? nValue : null);
+                if (oRow.selected !== false) {
+                    iCount++;
+                    if (Number.isFinite(nValue)) {
+                        nTotal += nValue;
+                    }
+                }
+            }.bind(this));
+            oUi.setProperty("/selectedClaimCount", iCount);
+            oUi.setProperty("/totalAmount", Math.round(nTotal * 100) / 100);
+        },
+
+        onClaimAmountChange: function (oEvent) {
+            var oInput = oEvent.getSource();
+            var oContext = oInput.getBindingContext("ui");
+            var oModel = oContext.getModel();
+            var sPath = oContext.getPath();
+            var sField = oInput.getBinding("value").getPath();
+            oModel.setProperty(sPath + "/" + sField, oEvent.getParameter("value"));
+            oModel.setProperty(sPath + "/claimValue", 0);
+            var nValue = this._calculateClaimValue(oContext.getObject());
+            var sError = Number.isFinite(nValue) && nValue > 0 ? ""
+                : this.getView().getModel("i18n").getResourceBundle().getText("claimValuePositiveError");
+            oModel.setProperty(sPath + "/claimValueError", sError);
+            this._updateClaimTotals();
+        },
+
+        onClaimAttachmentSizeExceed: function (oEvent) {
+            var oUploader = oEvent.getSource();
+            var sMessage = this.getView().getModel("i18n").getResourceBundle()
+                .getText("claimAttachmentSizeError");
+            oUploader.clear();
+            MessageBox.error(sMessage);
+        },
+
+        _getClaimSubmissionErrorMessage: function (oError) {
+            var sFallback = "Unable to submit claim";
+            var oResponse = oError && oError.responseJSON;
+            if (!oResponse) {
+                try {
+                    oResponse = JSON.parse(oError && oError.responseText || "{}");
+                } catch (oParseError) {
+                    return sFallback;
+                }
+            }
+            var oApiError = oResponse && oResponse.error || {};
+            var getMessage = function (vMessage) {
+                return String(vMessage && typeof vMessage === "object"
+                    ? (vMessage.value || vMessage.message || "")
+                    : (vMessage || ""));
+            };
+            var aMessages = [];
+            var collectDetails = function (oDetail) {
+                if (!oDetail || typeof oDetail !== "object") {
+                    return;
+                }
+                var sDetailMessage = getMessage(oDetail.message);
+                if (sDetailMessage) {
+                    var sTarget = oDetail.target ? String(oDetail.target) : "";
+                    var sLine = sTarget ? sTarget + ": " + sDetailMessage : sDetailMessage;
+                    if (aMessages.indexOf(sLine) === -1) {
+                        aMessages.push(sLine);
+                    }
+                }
+                (Array.isArray(oDetail.details) ? oDetail.details : []).forEach(collectDetails);
+                var oInnerError = oDetail.innererror || {};
+                (Array.isArray(oInnerError.errordetails) ? oInnerError.errordetails : []).forEach(collectDetails);
+            };
+            var sMessage = getMessage(oApiError.message) || sFallback;
+            (Array.isArray(oApiError.details) ? oApiError.details : []).forEach(collectDetails);
+            var oInnerError = oApiError.innererror || {};
+            (Array.isArray(oInnerError.errordetails) ? oInnerError.errordetails : []).forEach(collectDetails);
+            aMessages = aMessages.filter(function (sDetail) { return sDetail !== sMessage; });
+            return aMessages.length ? sMessage + "\n\n" + aMessages.join("\n") : sMessage;
+        },
+
         onSubmit: function () {
             var oView = this.getView();
+            if (this._bSubmittingClaim) {
+                return;
+            }
             var oFilters = this._oLastSearchCriteria || oView.getModel("filter").getData();
             var oEntry = oView.getModel("claimEntry").getData();
             var aSelectedClaims = (oView.getModel("ui").getProperty("/selectedClaims") || [])
@@ -781,10 +888,27 @@ sap.ui.define([
                 return;
             }
 
+            var oUi = oView.getModel("ui");
+            var sValueError = oView.getModel("i18n").getResourceBundle().getText("claimValuePositiveError");
+            var aInvalidItems = [];
+            (oUi.getProperty("/selectedClaims") || []).forEach(function (oItem, iIndex) {
+                var nValue = this._calculateClaimValue(oItem);
+                var bInvalid = oItem.selected !== false && (!Number.isFinite(nValue) || nValue <= 0);
+                oUi.setProperty("/selectedClaims/" + iIndex + "/claimValueError", bInvalid ? sValueError : "");
+                if (bInvalid) {
+                    aInvalidItems.push(String(oItem.invoiceNumber || oItem.docNo || "")
+                        + " / " + String(oItem.item || oItem.itemNo || (iIndex + 1)));
+                }
+            }.bind(this));
+            this._updateClaimTotals();
+            if (aInvalidItems.length) {
+                MessageBox.error(sValueError + "\n\n" + aInvalidItems.join("\n"), { title: "Claim submission" });
+                return;
+            }
+
             var aItems = aSelectedClaims.map(function (oItem) {
                 var nAmount = toAmount(oItem.amount);
                 var nOtherCharges = toAmount(oItem.otherCharges);
-                var nFreight = toAmount(oItem.freight);
                 return {
                     businessArea: String(oItem.businessArea || oFilters.businessArea || ""),
                     invoicingLocation: String(oItem.invoicingLocation || oFilters.invoicingLocation || ""),
@@ -804,11 +928,9 @@ sap.ui.define([
                     crmRefNo: String(oItem.crmReferenceNumber || oItem.crmRefNo || ""),
                     cenvat: !!oItem.cenvat,
                     otherCharges: nOtherCharges,
-                    claimValue: nAmount === null && nOtherCharges === null && nFreight === null
-                        ? toAmount(oItem.claimValue)
-                        : (nAmount || 0) + (nOtherCharges || 0) + (nFreight || 0)
+                    claimValue: this._calculateClaimValue(oItem)
                 };
-            });
+            }.bind(this));
             var oPayload = {
                 claim: {
                     customer: sCustomer,
@@ -824,10 +946,14 @@ sap.ui.define([
                 }
             };
 
+            this._bSubmittingClaim = true;
             oView.setBusy(true);
-            new Promise(function (resolve, reject) {
+            var oComponent = this.getOwnerComponent();
+            var mHeaders = oComponent.getErpHeaders ? oComponent.getErpHeaders() : {};
+            return new Promise(function (resolve, reject) {
                 jQuery.ajax({
-                    url: "/pspd_routing/odata/v2/finance/submitClaim",
+                    url: "/pspd_routing/odata/v4/finance/submitClaim",
+                    headers: mHeaders,
                     method: "POST",
                     contentType: "application/json",
                     dataType: "json",
@@ -837,35 +963,16 @@ sap.ui.define([
                 var sReference = oResult && (oResult.claimNo || oResult.ID);
                 MessageToast.show(sReference ? "Claim submitted: " + sReference : "Claim submitted");
             }).catch(function (oError) {
-                var sMessage = "Unable to submit claim";
-                try {
-                    var oResponse = JSON.parse(oError && oError.responseText || "{}");
-                    var oApiError = oResponse.error || {};
-                    var oApiMessage = oApiError.message;
-                    if (oApiMessage && typeof oApiMessage === "object") {
-                        oApiMessage = oApiMessage.value || oApiMessage.message;
-                    }
-                    var aErrorDetails = oApiError.innererror && oApiError.innererror.errordetails;
-                    var oDetailMessage = aErrorDetails && aErrorDetails[0] && aErrorDetails[0].message;
-                    if (!oApiMessage && oDetailMessage) {
-                        oApiMessage = typeof oDetailMessage === "object"
-                            ? (oDetailMessage.value || oDetailMessage.message)
-                            : oDetailMessage;
-                    }
-                    if (oApiMessage) {
-                        sMessage = String(oApiMessage);
-                    }
-                } catch (oParseError) {
-                    // Keep the default message when the response is not OData JSON.
-                }
+                var sMessage = this._getClaimSubmissionErrorMessage(oError);
                 console.error("Unable to submit claim", {
                     status: oError && oError.status,
                     responseText: oError && oError.responseText
                 });
-                MessageBox.error(sMessage, { title: "Claim submission " });
-            }).finally(function () {
+                MessageBox.error(sMessage, { title: "Claim submission" });
+            }.bind(this)).finally(function () {
+                this._bSubmittingClaim = false;
                 oView.setBusy(false);
-            });
+            }.bind(this));
         },
 
         onRemoveAllClaims: function () {
@@ -887,13 +994,7 @@ sap.ui.define([
                 oClaimsModel.setProperty("/claims/" + oSelectedClaim._sourceIndex + "/selected", bSelected);
             }
             this._updateSelectedCount();
-            var aSelected = (oClaimsModel.getProperty("/claims") || []).filter(function (oClaim) {
-                return oClaim.selected;
-            });
-            this.getView().getModel("ui").setProperty("/selectedClaimCount", aSelected.length);
-            this.getView().getModel("ui").setProperty("/totalAmount", aSelected.reduce(function (nTotal, oClaim) {
-                return nTotal + Number(oClaim.claimValue || 0);
-            }, 0));
+            this._updateClaimTotals();
         },
 
         onAdjustClaims: function () {

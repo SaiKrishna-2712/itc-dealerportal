@@ -28,17 +28,40 @@ sap.ui.define([
     return aIsoDate ? aIsoDate[1] : "";
   }
 
+  function toDisplayText(value) {
+    if (value == null) {
+      return "";
+    }
+    if (typeof value !== "object") {
+      return String(value).trim();
+    }
+    var aTextProperties = ["description", "name", "text", "value", "title"];
+    for (var i = 0; i < aTextProperties.length; i += 1) {
+      var vText = value[aTextProperties[i]];
+      if (vText != null && vText !== value) {
+        var sText = toDisplayText(vText);
+        if (sText) {
+          return sText;
+        }
+      }
+    }
+    return "";
+  }
+
   function mapPayment(payment) {
     var documents = Array.isArray(payment.documents) ? payment.documents : [];
     var submittedOn = toDate(payment.submittedOn);
     var paymentDate = toDate(payment.paymentDate);
     var status = payment.status || "";
+    var sPaymentType = toDisplayText(payment.paymentTypeCode || payment.paymentType_code
+      || payment.PaymentType_code || payment.paymentType);
     return Object.assign({}, payment, {
       id: payment.refNo || payment.ID || payment.id || "",
       customer: payment.customerId || payment.customer_ID || payment.Customer_ID || payment.customer || payment.customerName || "",
       customerRaw: payment.customerId || payment.customer_ID || payment.Customer_ID || payment.customer || payment.customerName || "",
-      paymentTypeKey: payment.paymentTypeCode || payment.paymentType_code || payment.PaymentType_code || payment.paymentType || "",
-      paymentTypeRaw: payment.paymentTypeCode || payment.paymentType_code || payment.PaymentType_code || payment.paymentType || "",
+      paymentTypeKey: sPaymentType,
+      paymentTypeRaw: sPaymentType,
+      paymentType: sPaymentType,
       submittedOn: submittedOn,
       submittedAt: submittedOn,
       paymentDate: paymentDate,
@@ -57,115 +80,25 @@ sap.ui.define([
     });
   }
 
-  function createInvoiceItems() {
-    return [
-      { docTypeName: "Invoice", docNo: "0900113433", docType: "RV", invoiceNo: "0900113433", docDate: "9/24/2024", dueDate: "10/24/2024", paymentTerm: "C030", docAmount: 566400, balanceAmount: 566400, overdue: true, referenceNo: "E24AC22161000009", remarks: "", tds: 0, baseForTds: 0, tdsAmount: 0, balancePayable: 566400 },
-      { docTypeName: "Invoice", docNo: "0900113445", docType: "RV", invoiceNo: "0900113445", docDate: "2/19/2025", dueDate: "3/21/2025", paymentTerm: "C030", docAmount: 47369, balanceAmount: 47369, overdue: true, referenceNo: "E36A125101000095", remarks: "", tds: 0, baseForTds: 0, tdsAmount: 0, balancePayable: 47369 }
-    ];
-  }
-
-  function createMockPayment(iIndex, sStatus) {
-    var sId = "PAY-2026-001" + String(284 - iIndex).padStart(3, "0");
-    var oPayment = {
-      id: sId,
-      customer: "CH_JAVA",
-      submittedOn: "2026-10-28",
-      submittedAt: "28 Oct 2026, 11:42 AM",
-      submittedBy: "Dealer User",
-      paymentType: iIndex % 2 ? "Settlement with Payment" : "Settlement without Payment",
-      instrumentType: "NEFT",
-      instrumentNo: "HDFC458921",
-      paymentDate: "2026-10-27",
-      paymentDateDisplay: "27 Oct 2026",
-      amount: 613769,
-      docCount: 2,
-      linkedInvoices: "2 documents",
-      instrumentDetails: "NEFT · HDFC458921",
-      status: sStatus,
-      detailStatus: sStatus === "Pending" ? "Pending ITC Finance" : sStatus,
-      detailStatusState: sStatus === "Approved" ? "Success" : (sStatus === "Rejected" ? "Error" : "Warning"),
-      lastUpdated: "2025-12-08",
-      attachment: "Bank_PayinSlip.pdf",
-      invoices: createInvoiceItems()
-    };
-    oPayment.invoices.push({
-      docTypeName: "Total",
-      docNo: "",
-      docType: "",
-      invoiceNo: "",
-      docDate: "",
-      dueDate: "",
-      paymentTerm: "",
-      docAmount: 613769,
-      balanceAmount: 613769,
-      overdue: false,
-      referenceNo: "",
-      remarks: "",
-      tds: 0,
-      baseForTds: 0,
-      tdsAmount: 0,
-      balancePayable: 613769,
-      isTotal: true
-    });
-    return oPayment;
-  }
-
-  function escapePdfText(sText) {
-    return String(sText || "")
-      .replace(/[^\x20-\x7E]/g, "?")
-      .replace(/\\/g, "\\\\")
-      .replace(/\(/g, "\\(")
-      .replace(/\)/g, "\\)");
-  }
-
-  function createPaymentReferencePdf(oPayment) {
-    var aLines = [
-      "ITC Limited",
-      "PAYMENT REFERENCE",
-      "",
-      "Payment / Adjustment Ref.No: " + oPayment.id,
-      "Customer: CH.Java & Company",
-      "Payment Date: 27 Oct 2026",
-      "Payment Type: " + oPayment.paymentType,
-      "Instrument: " + oPayment.instrumentType + " - " + oPayment.instrumentNo,
-      "Total Amount: INR " + Number(oPayment.amount).toLocaleString("en-IN"),
-      "Payment Status: " + oPayment.status,
-      "",
-      "Linked Invoices",
-      "0900113433     566,400",
-      "0900113445      47,369",
-      "",
-      "This is a development preview generated from local mock payment data."
-    ];
-    var aCommands = ["BT", "/F1 18 Tf", "50 770 Td", "(" + escapePdfText(aLines[0]) + ") Tj", "/F1 14 Tf"];
-    aLines.slice(1).forEach(function (sLine) {
-      aCommands.push("0 -28 Td");
-      if (sLine) {
-        aCommands.push("(" + escapePdfText(sLine) + ") Tj");
+  function getODataResults(oData) {
+    if (Array.isArray(oData)) {
+      return oData;
+    }
+    if (oData && typeof oData === "object") {
+      if (Array.isArray(oData.results)) {
+        return oData.results;
       }
-    });
-    aCommands.push("ET");
-    var sStream = aCommands.join("\n");
-    var aObjects = [
-      "<< /Type /Catalog /Pages 2 0 R >>",
-      "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
-      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
-      "<< /Length " + sStream.length + " >>\nstream\n" + sStream + "\nendstream"
-    ];
-    var sPdf = "%PDF-1.4\n";
-    var aOffsets = [0];
-    aObjects.forEach(function (sObject, iIndex) {
-      aOffsets.push(sPdf.length);
-      sPdf += (iIndex + 1) + " 0 obj\n" + sObject + "\nendobj\n";
-    });
-    var iXrefOffset = sPdf.length;
-    sPdf += "xref\n0 " + (aObjects.length + 1) + "\n0000000000 65535 f \n";
-    aOffsets.slice(1).forEach(function (iOffset) {
-      sPdf += String(iOffset).padStart(10, "0") + " 00000 n \n";
-    });
-    sPdf += "trailer\n<< /Size " + (aObjects.length + 1) + " /Root 1 0 R >>\nstartxref\n" + iXrefOffset + "\n%%EOF";
-    return sPdf;
+      if (Array.isArray(oData.value)) {
+        return oData.value;
+      }
+      if (oData.d) {
+        return getODataResults(oData.d);
+      }
+      if (oData.data) {
+        return getODataResults(oData.data);
+      }
+    }
+    return [];
   }
 
   return BaseController.extend("com.itc.dealerportal.controller.Payments", {
@@ -178,23 +111,19 @@ sap.ui.define([
         previewSource: "",
         customers: [],
         paymentTypes: [],
-        statuses: [
-          { key: "Approved", name: "Approved" },
-          { key: "Pending", name: "Pending" },
-          { key: "Rejected", name: "Rejected" }
-        ]
+        statuses: []
       }), "payments");
       this.getView().setModel(new JSONModel(this._getDefaultFilters()), "filter");
       this._aCustomerOptions = [];
       this._aPaymentTypeOptions = [];
-      this._loadCustomers();
       this.getRouter().getRoute("RoutePayments").attachPatternMatched(this._onRouteMatched, this);
+      this._pCustomersLoaded = this._loadCustomers();
     },
 
     _onRouteMatched() {
-      this._loadPayments();
+      this.getView().getModel("payments").setProperty("/payments", []);
       this._loadPaymentTypes();
-      this._applyFilters();
+      this._loadPayments();
     },
 
     _loadCustomers() {
@@ -203,10 +132,10 @@ sap.ui.define([
         this._aCustomerOptions = oResult.customers;
         this.getView().getModel("payments").setProperty("/customers", this._aCustomerOptions);
         this._applyPaymentLookups();
-        this._applyFilters();
       }).catch((oError) => {
         console.error("Unable to load payment customers", oError);
         MessageToast.show("Unable to load customers");
+        throw oError;
       });
     },
 
@@ -220,64 +149,92 @@ sap.ui.define([
         return;
       }
       var oFilterData = oView.getModel("filter").getData();
+      var sCustomerId = String(oFilterData.customer || "").trim();
       var aServerFilters = [];
-      if (oFilterData.customer) {
-        aServerFilters.push(new Filter("customer", FilterOperator.EQ, String(oFilterData.customer).trim()));
+      if (sCustomerId) {
+        aServerFilters.push(new Filter("customer", FilterOperator.EQ, sCustomerId));
       }
       if (oFilterData.paymentType) {
-        aServerFilters.push(new Filter("paymentTypeCode", FilterOperator.EQ, oFilterData.paymentType));
+        var oSelectedType = this._aPaymentTypeOptions.find(function (oType) {
+          return oType.key === oFilterData.paymentType;
+        });
+        aServerFilters.push(new Filter("paymentType", FilterOperator.EQ, oSelectedType ? oSelectedType.name : oFilterData.paymentType));
       }
-      if (oFilterData.search) {
-        aServerFilters.push(new Filter("refNo", FilterOperator.Contains, String(oFilterData.search).trim()));
+      if (oFilterData.submittedDate) {
+        aServerFilters.push(new Filter("submittedOn", FilterOperator.EQ, new Date(oFilterData.submittedDate + "T00:00:00")));
+      }
+      if (oFilterData.paymentDate) {
+        aServerFilters.push(new Filter("paymentDate", FilterOperator.EQ, new Date(oFilterData.paymentDate + "T00:00:00")));
+      }
+      var sStatus = oFilterData.status || (oFilterData.tab !== "all" ? oFilterData.tab : "");
+      if (sStatus) {
+        aServerFilters.push(new Filter("status", FilterOperator.EQ, sStatus));
       }
       this._activeServerFilters = aServerFilters;
-      oView.setBusy(true);
+      var iRequestId = (this._iPaymentsRequestId || 0) + 1;
+      this._iPaymentsRequestId = iRequestId;
       oFinanceModel.read("/Payments", {
-        headers: {
-            "x-erp": sErp
-        },
         filters: this._activeServerFilters,
+        headers: sErp ? { "x-erp": sErp } : {},
         success: function (oData) {
-          var aRows = (oData.results || (oData.d && oData.d.results) || []).map(mapPayment);
+          if (iRequestId !== this._iPaymentsRequestId) {
+            return;
+          }
+          var vRows = getODataResults(oData);
+          var aRows = (Array.isArray(vRows) ? vRows : []).map(mapPayment);
           var oModel = oView.getModel("payments");
           oModel.setProperty("/payments", aRows);
+          var mStatuses = {};
+          aRows.forEach(function (oPayment) {
+            var sStatusValue = toDisplayText(oPayment.status);
+            if (sStatusValue) {
+              mStatuses[sStatusValue] = true;
+            }
+          });
+          oModel.setProperty("/statuses", Object.keys(mStatuses).map(function (sStatus) {
+            return { key: sStatus, name: sStatus };
+          }));
           this._applyPaymentLookups();
-          this._applyFilters();
-          oView.setBusy(false);
         }.bind(this),
         error: function (oError) {
-          console.error("Failed to load payments", oError);
+          if (iRequestId !== this._iPaymentsRequestId) {
+            return;
+          }
+          console.error("Failed to load Payments", oError);
+          oView.getModel("payments").setProperty("/payments", []);
           MessageToast.show("Unable to load payments");
-          oView.setBusy(false);
-        }
+        }.bind(this)
       });
     },
 
     _loadPaymentTypes() {
       var oFinanceModel = this.getOwnerComponent().getModel("paymentFinanceOdataModel");
       if (!oFinanceModel) {
-        MessageToast.show("Unable to load payment types");
+        console.error("Payment Finance OData V2 model is not configured");
+        this.getView().getModel("payments").setProperty("/paymentTypes", []);
         return;
       }
+
       oFinanceModel.read("/PaymentTypes", {
         success: function (oData) {
-          var aData = oData.results || (oData.d && oData.d.results) || [];
+          var aData = getODataResults(oData);
           this._aPaymentTypeOptions = aData
             .filter(function (oType) { return oType.active !== false; })
             .map(function (oType) {
-              var sCode = String(oType.code || "").trim();
-              var sDescription = String(oType.description || "").trim();
+              var sCode = toDisplayText(oType.code);
+              var sDescription = toDisplayText(oType.description);
               return sCode && sDescription ? { key: sCode, name: sDescription } : null;
             })
             .filter(Boolean);
           this.getView().getModel("payments").setProperty("/paymentTypes", this._aPaymentTypeOptions);
           this._applyPaymentLookups();
-          this._applyFilters();
         }.bind(this),
         error: function (oError) {
+          this._aPaymentTypeOptions = [];
+          this.getView().getModel("payments").setProperty("/paymentTypes", []);
           console.error("Unable to load payment filter types", oError);
           MessageToast.show("Unable to load payment types");
-        }
+        }.bind(this)
       });
     },
 
@@ -290,15 +247,16 @@ sap.ui.define([
           return oOption.key.toLowerCase() === sCustomer.toLowerCase()
             || oOption.name.toLowerCase() === sCustomer.toLowerCase();
         });
-        var sType = String(oRow.paymentTypeRaw || "").trim();
+        var sType = toDisplayText(oRow.paymentTypeRaw);
         var oPaymentType = this._aPaymentTypeOptions.find(function (oOption) {
+          var sName = toDisplayText(oOption.name).toLowerCase();
           return oOption.key.toLowerCase() === sType.toLowerCase()
-            || oOption.name.toLowerCase() === sType.toLowerCase();
+            || sName === sType.toLowerCase();
         });
         return Object.assign({}, oRow, {
           customer: oCustomer ? oCustomer.key : sCustomer,
           paymentTypeKey: oPaymentType ? oPaymentType.key : sType,
-          paymentType: oPaymentType ? oPaymentType.name : sType
+          paymentType: oPaymentType ? toDisplayText(oPaymentType.name) : sType
         });
       }.bind(this));
       oModel.setProperty("/payments", aNormalizedRows);
@@ -315,50 +273,22 @@ sap.ui.define([
         paymentType: "",
         submittedDate: null,
         paymentDate: null,
-        status: "",
-        search: ""
+        status: ""
       };
-    },
-
-    _applyFilters() {
-      var oData = this.getView().getModel("filter").getData();
-      var aFilters = [];
-      if (oData.tab !== "all") {
-        aFilters.push(new Filter("status", FilterOperator.EQ, oData.tab));
-      }
-      [
-        ["customer", oData.customer],
-        ["paymentTypeKey", oData.paymentType],
-        ["submittedOn", oData.submittedDate],
-        ["paymentDate", oData.paymentDate],
-        ["status", oData.status]
-      ].forEach(function (aFilter) {
-        if (aFilter[1]) {
-          aFilters.push(new Filter(aFilter[0], FilterOperator.EQ, aFilter[1]));
-        }
-      });
-      if (oData.search) {
-        aFilters.push(new Filter("id", FilterOperator.Contains, oData.search));
-      }
-      var oTable = this.byId("idPaymentsTable");
-      var oBinding = oTable && oTable.getBinding("items");
-      if (oBinding) {
-        oBinding.filter(aFilters);
-      }
     },
 
     onTabSelect(oEvent) {
       var oModel = this.getView().getModel("filter");
       oModel.setProperty("/tab", oEvent.getParameter("key"));
       oModel.setProperty("/status", "");
-      this._applyFilters();
+      this._loadPayments();
     },
 
     onMobileTabSelect(oEvent) {
       var oModel = this.getView().getModel("filter");
       oModel.setProperty("/tab", oEvent.getSource().getSelectedKey());
       oModel.setProperty("/status", "");
-      this._applyFilters();
+      this._loadPayments();
     },
 
     onSearch(oEvent) {
@@ -369,24 +299,38 @@ sap.ui.define([
       if (sQuery === undefined && oEvent.getSource().getValue) {
         sQuery = oEvent.getSource().getValue();
       }
-      this.getView().getModel("filter").setProperty("/search", String(sQuery || "").trim());
-      this._loadPayments();
-      this._applyFilters();
+      var sReference = String(sQuery || "").trim();
+      var oTable = this.byId("idPaymentsTable");
+      var oBinding = oTable && oTable.getBinding("items");
+      if (oBinding) {
+        oBinding.filter(sReference
+          ? [new Filter("id", FilterOperator.Contains, sReference)]
+          : []);
+      }
     },
 
     onApplyFilter() {
       this._loadPayments();
-      this._applyFilters();
+    },
+
+    onCustomerFilterChange(oEvent) {
+      var oItem = oEvent.getParameter("selectedItem");
+      var sCustomerId = oItem ? oItem.getKey() : oEvent.getSource().getSelectedKey();
+      this.getView().getModel("filter").setProperty("/customer", sCustomerId || "");
     },
 
     onResetFilter() {
       this.getView().getModel("filter").setData(this._getDefaultFilters());
-      this._loadPayments();
       var oSearch = this.byId("idPaymentsSearch");
       if (oSearch) {
         oSearch.setValue("");
       }
-      this._applyFilters();
+      var oTable = this.byId("idPaymentsTable");
+      var oBinding = oTable && oTable.getBinding("items");
+      if (oBinding) {
+        oBinding.filter([]);
+      }
+      this._loadPayments();
     },
 
     onPaymentReferencePress(oEvent) {
@@ -409,14 +353,17 @@ sap.ui.define([
       if (!oPayment) {
         return;
       }
-      if (this._sPaymentReferenceUrl) {
-        URL.revokeObjectURL(this._sPaymentReferenceUrl);
+      var aDocuments = Array.isArray(oPayment.documents) ? oPayment.documents : [];
+      var sDocumentUrl = oPayment.documentUrl || oPayment.attachmentUrl
+        || (aDocuments.find(function (oDocument) {
+          return oDocument.url || oDocument.downloadUrl;
+        }) || {}).url
+        || (aDocuments.find(function (oDocument) { return oDocument.downloadUrl; }) || {}).downloadUrl;
+      if (!sDocumentUrl) {
+        MessageToast.show("No payment document is available from the Finance API");
+        return;
       }
-      var sPdf = createPaymentReferencePdf(oPayment);
-      this._sPaymentReferenceUrl = URL.createObjectURL(new Blob([sPdf], { type: "application/pdf" }));
-      this.getView().getModel("payments").setProperty("/previewTitle", "Payment Reference - " + oPayment.id);
-      this.getView().getModel("payments").setProperty("/previewSource", this._sPaymentReferenceUrl);
-      this.byId("paymentReferencePreviewDialog").open();
+      window.open(sDocumentUrl, "_blank", "noopener");
     },
 
     onClosePaymentReference() {

@@ -95,6 +95,7 @@
                                     maxPickerHeight="12rem"
                                     placeholder="{i18n>customer}"
                                     selectedKey="{filter>/customer}"
+                                    selectionChange=".onCustomerFilterChange"
                                     items="{payments>/customers}">
                                     <core:Item
                                         key="{payments>key}"
@@ -150,7 +151,7 @@
                                     alignItems="Stretch">
 
                                     <Button
-                                        text="{i18n>applyFilter}"
+                                        text="{i18n>search}"
                                         type="Emphasized"
                                         press=".onApplyFilter"/>
 
@@ -220,6 +221,7 @@
                                     growing="true"
                                     growingThreshold="12"
                                     growingTriggerText="{i18n>showMore}"
+                                    noDataText="No data found"
                                     items="{payments>/payments}">
 
                                     <!-- Table Columns -->
