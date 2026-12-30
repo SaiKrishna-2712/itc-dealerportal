@@ -10,7 +10,32 @@ sap.ui.define([
   "use strict";
 
   function toDate(value) {
-    return value ? String(value).slice(0, 10) : "";
+    if (!value) {
+      return "";
+    }
+    if (value instanceof Date && !Number.isNaN(value.getTime())) {
+      return DateFormat.getDateInstance({ pattern: "yyyy-MM-dd" }).format(value);
+    }
+    const aODataDate = String(value).match(/^\/Date\((\d+)/);
+    const sValue = aODataDate ? new Date(Number(aODataDate[1])).toISOString() : String(value);
+    const aIsoDate = sValue.match(/^(\d{4}-\d{2}-\d{2})/);
+    return aIsoDate ? aIsoDate[1] : "";
+  }
+
+  function getODataResults(data) {
+    if (Array.isArray(data)) {
+      return data;
+    }
+    if (Array.isArray(data && data.results)) {
+      return data.results;
+    }
+    if (Array.isArray(data && data.value)) {
+      return data.value;
+    }
+    if (Array.isArray(data && data.d && data.d.results)) {
+      return data.d.results;
+    }
+    return [];
   }
 
   function mapInvoice(invoice) {
@@ -55,8 +80,9 @@ sap.ui.define([
     },
 
     _onRouteMatched() {
-      this._loadData();
+      this.getView().getModel("invoice").setProperty("/invoices", []);
       this._loadCustomers();
+      this._loadData();
     },
 
     _getDefaultFilters() {
@@ -72,22 +98,16 @@ sap.ui.define([
 
     _loadData() {
       const oView = this.getView();
-      const oRequest = new JSONModel();
+      const oFinanceModel = this.getOwnerComponent().getModel("paymentFinanceOdataModel");
+      if (!oFinanceModel) {
+        MessageToast.show("Finance OData V2 model is not configured");
+        return;
+      }
 
       oView.setBusy(true);
-      oRequest.loadData(
-        "/pspd_routing/odata/v2/finance/getInvoiceStatuses",
-        null,
-        true,
-        "GET",
-        false,
-        false,
-        { Accept: "application/json" }
-      ).then(() => {
-        const data = oRequest.getData();
-        const aInvoiceData = Array.isArray(data)
-          ? data
-          : (data.value || data.results || (data.d && data.d.results) || []);
+      oFinanceModel.read("/getInvoiceStatuses", {
+        success: (data) => {
+        const aInvoiceData = getODataResults(data);
         const aInvoices = aInvoiceData.map(mapInvoice);
         const uniqueOptions = (sField) => Array.from(new Set(aInvoices.map((invoice) => invoice[sField]).filter(Boolean)))
           .map((value) => ({ key: value, name: value }));
@@ -111,12 +131,15 @@ sap.ui.define([
         });
         this._applyCustomerLookup();
         this._applyFilters();
-      })
-        .catch((error) => {
+        oView.setBusy(false);
+      },
+        error: (error) => {
           console.error("Failed to load customer ledger", error);
           MessageToast.show("Unable to load customer ledger");
-        })
-        .finally(() => oView.setBusy(false));
+          oView.getModel("invoice").setProperty("/invoices", []);
+          oView.setBusy(false);
+        }
+      });
     },
 
     _loadCustomers() {
@@ -203,12 +226,12 @@ sap.ui.define([
     },
 
     onApplyFilter() {
-      this._applyFilters();
+      this._loadData();
     },
 
     onResetFilter() {
       this.getView().getModel("filter").setData(this._getDefaultFilters());
-      this._applyFilters();
+      this._loadData();
     },
 
     onExport() {

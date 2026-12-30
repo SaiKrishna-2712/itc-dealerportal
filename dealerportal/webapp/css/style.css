@@ -2092,7 +2092,49 @@
 }
 .dpClaimCreate .dpClaimFilterContent { padding: 0.75rem 0.875rem 1rem; }
 .dpClaimCreate .dpClaimFilterHeader { margin-bottom: 0.5rem; }
-.dpClaimCreate .dpClaimFilterGrid { align-items: end; }
+.dpClaimCreate .dpClaimFilterGrid {
+  align-items: end;
+}
+.dpClaimCreate .dpClaimFilterGrid > .sapMVBox {
+  width: 100%;
+  min-width: 0;
+}
+.dpClaimCreate .dpClaimFilterGrid .sapMComboBox {
+  width: 100% !important;
+  min-width: 0;
+  box-sizing: border-box;
+}
+/* Popup controls render outside the Claims page in the UI5 static area. */
+.dpClaimsDropdownPopup.sapMPopover {
+  width: 16rem !important;
+  min-width: 0 !important;
+  max-width: calc(100vw - 2rem) !important;
+  box-sizing: border-box;
+}
+.dpClaimsDropdownPopup .sapMPopoverCont,
+.dpClaimsDropdownPopup .sapMPopoverScroll {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+/* Keep all Claims search fields at the same compact height. */
+.dpClaimCreate .dpClaimFilterGrid .sapMInputBase {
+  height: 2rem;
+  margin-block: 0;
+}
+.dpClaimCreate .dpClaimFilterGrid .sapMInputBaseContentWrapper {
+  height: 1.625rem;
+  box-sizing: border-box;
+}
+.dpClaimCreate .dpClaimFilterGrid .sapMInputBaseInner {
+  height: 100%;
+}
+.dpClaimCreate .dpClaimFilterGrid .sapMInputBaseIcon {
+  min-height: 0;
+  height: 100%;
+  line-height: 1.625rem;
+}
 .dpClaimCreate .dpClaimSearchActions { margin-top: 0.75rem; }
 .dpClaimCreate .dpClaimShowFilters { padding: 0.75rem 1rem; }
 .dpClaimCreate .dpClaimInProcess {

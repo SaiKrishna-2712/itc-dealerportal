@@ -31,6 +31,7 @@
                     id="consigneeValueHelpTable"
                     mode="SingleSelectMaster"
                     includeItemInSelection="true"
+                    selectionChange=".onConsigneeValueHelpSelect"
                     growing="true"
                     growingThreshold="20"
                     growingScrollToLoad="true"
@@ -42,7 +43,7 @@
                         <Column><Text text="Consignee Name" /></Column>
                     </columns>
                     <items>
-                        <ColumnListItem type="Active" press=".onConsigneeValueHelpSelect">
+                        <ColumnListItem type="Active">
                             <cells>
                                 <Text text="{consigneeHelp>key}" />
                                 <Text text="{consigneeHelp>name}" />
