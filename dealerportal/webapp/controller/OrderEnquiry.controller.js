@@ -12,9 +12,12 @@ sap.ui.define([
     "sap/m/MessageBox",
     "sap/m/MessageStrip",
     "sap/ui/core/BusyIndicator",
-    "sap/ui/core/format/DateFormat"
-], function (Controller, Fragment, JSONModel, Filter, FilterOperator, MessageToast, Dialog, Input, Label, Button, MessageBox, MessageStrip, BusyIndicator, DateFormat) {
+    "sap/ui/core/format/DateFormat",
+    "com/itc/dealerportal/utils/formatter"
+], function (Controller, Fragment, JSONModel, Filter, FilterOperator, MessageToast, Dialog, Input, Label, Button, MessageBox, MessageStrip, BusyIndicator, DateFormat, formatter) {
     "use strict";
+
+    formatter: formatter;
 
     var MATERIAL_TYPES = [
         "ZHAL",
@@ -77,6 +80,8 @@ sap.ui.define([
             showInventory: false,
 
             canSearchInventory: false,
+            canPressSheetingMaterials: true,
+            canPressFinishedInventory: true,
             allInventorySelected: false,
             hasSelectedInventory: false,
             canCreateOrder: false
@@ -203,8 +208,8 @@ sap.ui.define([
                     .getProperty("/form");
             },
 
-            _setModelProperty: function (sPath,vValue) {
-                this._getOrderEnquiryModel().setProperty(sPath,vValue);
+            _setModelProperty: function (sPath, vValue) {
+                this._getOrderEnquiryModel().setProperty(sPath, vValue);
             },
 
             _getText: function (sKey) {
@@ -220,15 +225,12 @@ sap.ui.define([
             /* ========================================================= */
 
             _loadFavourites: function () {
-                var oDateFormat =
-                    DateFormat.getDateInstance({
-                        style: "medium"
-                    });
+                var oDateFormat = DateFormat.getDateInstance({ style: "medium" });
 
                 this._oFavouritesModel.read("/Favourites", {
 
                     headers: {
-                        "x-erp": this.getOwnerComponent().getModel("authorizationModel").getProperty("/selectedErp") || "PSPD"
+                        "x-erp": this.getOwnerComponent().getModel("authorizationModel").getProperty("/selectedErp")
                     },
                     filters: [
                         new Filter("moduleName", FilterOperator.EQ,
@@ -237,114 +239,25 @@ sap.ui.define([
                     ],
 
                     success: function (oData) {
-                        var aFavourites =
-                            (
-                                oData.results ||
-                                []
-                            ).map(
-                                function (
-                                    oRow
-                                ) {
-                                    var sFavouritePath =
-                                        "/" +
-                                        this
-                                            ._oFavouritesModel
-                                            .getKey(
-                                                oRow
-                                            );
+                        var aFavourites = (oData.results || []);
 
-                                    return {
-                                        bundleKey:
-                                            sFavouritePath,
+                        var aBundles = aFavourites.map(function (oFavourite) {
+                            return {
+                                ...oFavourite,
+                                key: oFavourite.bundleKey,
+                                text: oFavourite.favouriteName,
+                                icon: "sap-icon://unfavorite"
+                            };
+                        });
 
-                                        name:
-                                            oRow.favouriteName,
+                        this._setModelProperty("/bundles", aBundles);
 
-                                        customerName:
-                                            oRow.customerName,
+                        this._setModelProperty("/favourites", aFavourites);
 
-                                        lastUpdated:
-                                            oRow.modifiedAt
-                                                ? oDateFormat.format(
-                                                    new Date(
-                                                        oRow.modifiedAt
-                                                    )
-                                                )
-                                                : "",
-
-                                        form: {
-                                            customer:
-                                                String(
-                                                    oRow.customerId ||
-                                                    ""
-                                                ),
-
-                                            material:
-                                                oRow.materialNumber ||
-                                                "",
-
-                                            packingType:
-                                                oRow.packingType ||
-                                                "",
-
-                                            width:
-                                                String(
-                                                    Number(
-                                                        oRow.width
-                                                    ) || ""
-                                                ),
-
-                                            length:
-                                                String(
-                                                    Number(
-                                                        oRow.length
-                                                    ) || ""
-                                                ),
-
-                                            orderQuantity:
-                                                Number(
-                                                    oRow.orderQuantity
-                                                ) || 1
-                                        }
-                                    };
-                                }.bind(this)
-                            );
-
-                        var oModel =
-                            this._getOrderEnquiryModel();
-
-                        oModel.setProperty(
-                            "/favourites",
-                            aFavourites
-                        );
-
-                        oModel.setProperty(
-                            "/bundles",
-                            aFavourites.map(
-                                function (
-                                    oFavourite
-                                ) {
-                                    return {
-                                        key:
-                                            oFavourite.bundleKey,
-
-                                        text:
-                                            oFavourite.name,
-
-                                        icon:
-                                            "sap-icon://favorite"
-                                    };
-                                }
-                            )
-                        );
-
-                        this._restoreSelectedFavourite();
                     }.bind(this),
 
                     error: function () {
-                        MessageToast.show(
-                            "Unable to load favourites."
-                        );
+
                     }
                 }
                 );
@@ -354,63 +267,35 @@ sap.ui.define([
                 var oModel =
                     this._getOrderEnquiryModel();
 
-                var sSelectedBundle =
-                    oModel.getProperty(
-                        "/form/bundle"
-                    );
+                var sSelectedBundle = oModel.getProperty("/form/bundle");
 
                 if (!sSelectedBundle) {
                     return;
                 }
 
-                var aFavourites =
-                    oModel.getProperty(
-                        "/favourites"
-                    ) || [];
+                var aFavourites = oModel.getProperty("/favourites") || [];
 
-                var bFavouriteExists =
-                    aFavourites.some(
-                        function (oFavourite) {
-                            return (
-                                oFavourite.bundleKey ===
-                                sSelectedBundle
-                            );
-                        }
+                var bFavouriteExists = aFavourites.some(function (oFavourite) {
+                    return (
+                        oFavourite.bundleKey === sSelectedBundle
                     );
+                }
+                );
 
                 this._setSelectedBundle("");
 
                 if (bFavouriteExists) {
-                    this._setSelectedBundle(
-                        sSelectedBundle
-                    );
+                    this._setSelectedBundle(sSelectedBundle);
                 }
             },
 
-            _setSelectedBundle: function (
-                sBundleKey
-            ) {
-                var oModel =
-                    this._getOrderEnquiryModel();
+            _setSelectedBundle: function (sBundleKey) {
+                var oModel = this._getOrderEnquiryModel();
 
-                oModel.setProperty(
-                    "/form/bundle",
-                    sBundleKey
-                );
+                oModel.setProperty("/form/bundle", sBundleKey);
 
-                oModel.setProperty(
-                    "/selectedBundleIcon",
-                    sBundleKey
-                        ? "sap-icon://favorite"
-                        : "sap-icon://unfavorite"
-                );
-
-                oModel.setProperty(
-                    "/selectedBundleColor",
-                    sBundleKey
-                        ? "#e3b341"
-                        : "#6a6d70"
-                );
+                var oControl = this.byId("idFavSelect");
+                oControl.setSelectedKey("");
             },
 
             onSaveFavourite: function () {
@@ -546,21 +431,12 @@ sap.ui.define([
             },
 
             onConfirmSaveFavourite: function () {
-                var oDialog =
-                    this._oFavouriteSaveDialog;
+                var oDialog = this._oFavouriteSaveDialog;
 
-                var sFavouriteName =
-                    this
-                        ._oFavouriteSaveInput
-                        .getValue()
-                        .trim();
+                var sFavouriteName = this._oFavouriteSaveInput.getValue().trim();
 
                 if (!sFavouriteName) {
-                    this
-                        ._oFavouriteSaveInput
-                        .setValueState(
-                            "Error"
-                        );
+                    this._oFavouriteSaveInput.setValueState("Error");
 
                     return;
                 }
@@ -569,79 +445,50 @@ sap.ui.define([
                     return;
                 }
 
-                var oModel =
-                    this._getOrderEnquiryModel();
+                var oModel = this._getOrderEnquiryModel();
 
-                var oFormData =
-                    this._getFormData();
+                var oFormData = this._getFormData();
 
-                var aCustomers =
-                    oModel.getProperty(
-                        "/customers"
-                    ) || [];
+                var aCustomers = oModel.getProperty("/customers") || [];
 
-                var oCustomer =
-                    aCustomers.find(
-                        function (oItem) {
+                var oCustomer = aCustomers.find(function (oItem) {
                             return (
-                                oItem.key ===
-                                oFormData.customer
+                                oItem.key === oFormData.customer
                             );
                         }
                     );
 
                 var oPayload = {
-                    moduleName:
-                        MODULE_NAME,
+                    moduleName: MODULE_NAME,
 
-                    favouriteName:
-                        sFavouriteName,
+                    favouriteName: sFavouriteName,
 
-                    customerId:
-                        oFormData.customer,
+                    customerId: oFormData.customer,
 
-                    customerName:
-                        oCustomer
-                            ? oCustomer.name
-                            : "",
+                    customerName: oCustomer ? oCustomer.name : "",
 
-                    materialNumber:
-                        oFormData.materialCode,
+                    materialNumber: oFormData.materialCode,
 
-                    packingType:
-                        oFormData.packingType,
+                    packingType: oFormData.packingType,
 
-                    width:
-                        Number(
-                            oFormData.width
-                        ) || 0,
+                    width: Number( oFormData.width ) || 0,
 
-                    length:
-                        Number(
-                            oFormData.length
-                        ) || 0,
+                    length: Number(oFormData.length) || 0,
 
-                    orderQuantity:
-                        Number(
-                            oFormData.orderQuantity
-                        ) || 1,
+                    orderQuantity: Number(oFormData.orderQuantity) || 1,
+
+                    reelOuterDiameter: Number(oFormData.outerDiameter) || 0,
+
+                    reelInnerDiameter: oFormData.innerDiameter || "",
 
                     fullTruck: false
                 };
 
                 oDialog.setBusy(true);
 
-                this._oFavouritesModel.create(
-                    "/Favourites",
-                    oPayload,
-                    {
-                        success:
-                            function (
-                                oCreatedFavourite
-                            ) {
-                                oDialog.setBusy(
-                                    false
-                                );
+                this._oFavouritesModel.create("/Favourites",oPayload,{
+                        success: function (oCreatedFavourite) {
+                                oDialog.setBusy(false);
 
                                 oDialog.close();
 
@@ -677,34 +524,26 @@ sap.ui.define([
             },
 
             onBundleChange: function (oEvent) {
-                var oSelectedItem =
-                    oEvent.getParameter(
-                        "selectedItem"
-                    );
 
-                var aFavourites = this._getOrderEnquiryModel().getProperty("/favourites") || [];
+                var oSelectedItem = oEvent.getParameter("selectedItem");
 
-                var oFavourite = oSelectedItem && aFavourites.find(function (oItem) {
-                                                                            return (
-                                                                                oItem.bundleKey ===
-                                                                                oSelectedItem.getKey()
-                                                                            );
-                                                                        }
-                                                                    );
+                if (!oSelectedItem) {
+                    return;
+                }
 
-                if (oFavourite) {
-                    this._applyFavourite(oFavourite);
+                var oContext = oSelectedItem.getBindingContext("orderEnquiry");
+
+                var oSelectedBundle = oContext.getObject();
+
+                if (oSelectedBundle) {
+                    this._applyFavourite(oSelectedBundle);
                 } else {
                     this._setSelectedBundle("");
                 }
             },
 
             onManageFavourites: function () {
-                this._loadFavourites();
-
-                this.byId(
-                    "manageFavouritesDialog"
-                ).open();
+                this.byId("manageFavouritesDialog").open();
             },
 
             onCloseFavourites: function () {
@@ -734,39 +573,35 @@ sap.ui.define([
 
                 var oCurrentFormData = this._getFormData();
 
-                var oFormData = Object.assign({},oCurrentFormData,oFavourite.form);
+                var oFormData = {
+                    bundle: oFavourite.bundleKey || "",
+                    customer: oFavourite.customerId || "",
+                    location: oCurrentFormData.location || "",
+                    material: oFavourite.materialNumber || "",
+                    materialType: oFavourite.materialType || "",
+                    materialDescription: oFavourite.materialDescription || "",
+                    materialCode: oFavourite.materialNumber || "",
+                    packingType: oFavourite.packingType || "",
+                    innerDiameter: oFavourite.reelInnerDiameter || "",
+                    outerDiameter: oFavourite.reelOuterDiameter || "",
+                    width: oFavourite.width || "",
+                    length: oFavourite.length || "",
+                    orderQuantity: oFavourite.orderQuantity || 1
+                };
 
-                var aCustomers = oModel.getProperty("/customers") || [];
-
-                // var bCustomerAllowed =aCustomers.some(function (oCustomer) {
-                //                                             return (
-                //                                                 oCustomer.key ===
-                //                                                 oFormData.customer
-                //                                             );
-                //                                         }
-                //                                     );
-
-                // if (!bCustomerAllowed) {
-                //     oFormData.customer = oCurrentFormData.customer;
-                // }
-
-                oModel.setProperty("/form",oFormData);
+                oModel.setProperty("/form", oFormData);
 
                 this._resetInventoryState();
 
-                this._setSelectedBundle(
-                    oFavourite.bundleKey
-                );
+                // this._setSelectedBundle(
+                //     oFavourite.bundleKey
+                // );
 
-                var sPackingType =
-                    oFormData.packingType;
+                var sPackingType = oFormData.packingType;
 
                 this._syncPackingTypes();
 
-                oModel.setProperty(
-                    "/form/packingType",
-                    sPackingType
-                );
+                oModel.setProperty("/form/packingType",sPackingType);
 
                 this._updateSelectionState();
             },
@@ -1086,43 +921,21 @@ sap.ui.define([
                 var oAuthorizationModel = this.getOwnerComponent().getModel("authorizationModel");
                 var sErp = oAuthorizationModel.getProperty("/selectedErp");
 
-                this._oCodeListModel.read(
-                    "/Location",
-                    {
-                        headers: {
-                            "x-erp": sErp
-                        },
+                this._oCodeListModel.read("/Location", {
+                        headers: {"x-erp": sErp},
                         success:
                             function (oData) {
-                                var aLocations =
-                                    (
-                                        oData.results ||
-                                        []
-                                    ).map(
-                                        function (
-                                            oLocation
-                                        ) {
-                                            var sLocationCode =
-                                                String(
-                                                    oLocation.code ||
-                                                    ""
-                                                );
+                                var aLocations = ( oData.results || [] ).map(function ( oLocation ) {
+                                            var sLocationCode = String( oLocation.code || "" );
 
                                             return {
-                                                key:
-                                                    sLocationCode,
-
-                                                text:
-                                                    oLocation.description ||
-                                                    sLocationCode
+                                                key: sLocationCode,
+                                                text: oLocation.description || sLocationCode
                                             };
                                         }
                                     );
 
-                                this._setModelProperty(
-                                    "/locations",
-                                    aLocations
-                                );
+                                this._setModelProperty("/locations", aLocations);
                             }.bind(this),
 
                         error: function () {
@@ -1416,50 +1229,26 @@ sap.ui.define([
             /* ========================================================= */
 
             _syncPackingTypes: function () {
-                var oModel =
-                    this._getOrderEnquiryModel();
+                var oModel = this._getOrderEnquiryModel();
 
-                var sMaterial =
-                    String(
-                        oModel.getProperty(
-                            "/form/materialCode"
-                        ) || ""
-                    ).trim();
+                var sMaterial = String(oModel.getProperty("/form/materialCode") || "").trim();
 
-                if (
-                    sMaterial ===
-                    this._sPackingMaterial
-                ) {
+                if (sMaterial === this._sPackingMaterial) {
                     return;
                 }
 
-                this._sPackingMaterial =
-                    sMaterial;
+                this._sPackingMaterial = sMaterial;
 
-                this._applyFieldRules(
-                    sMaterial
-                );
+                this._applyFieldRules(sMaterial);
 
-                oModel.setProperty(
-                    "/packingTypes",
-                    []
-                );
+                oModel.setProperty("/packingTypes", []);
 
-                oModel.setProperty(
-                    "/form/packingType",
-                    ""
-                );
+                oModel.setProperty("/form/packingType", "");
 
                 if (!sMaterial) {
-                    oModel.setProperty(
-                        "/form/materialDescription",
-                        ""
-                    );
+                    oModel.setProperty("/form/materialDescription", "");
 
-                    oModel.setProperty(
-                        "/form/materialType",
-                        ""
-                    );
+                    oModel.setProperty("/form/materialType", "");
 
                     return;
                 }
@@ -1468,9 +1257,7 @@ sap.ui.define([
                 //     sMaterial
                 // );
 
-                this._loadPackingTypes(
-                    sMaterial
-                );
+                this._loadPackingTypes(sMaterial);
             },
 
             _applyFieldRules: function (
@@ -1558,11 +1345,7 @@ sap.ui.define([
                                 function (
                                     oData
                                 ) {
-                                    if (
-                                        sMaterial !==
-                                        this
-                                            ._sPackingMaterial
-                                    ) {
+                                    if (sMaterial !== this._sPackingMaterial) {
                                         return;
                                     }
 
@@ -1618,11 +1401,7 @@ sap.ui.define([
                                 function (
                                     oData
                                 ) {
-                                    if (
-                                        sMaterial !==
-                                        this
-                                            ._sPackingMaterial
-                                    ) {
+                                    if (sMaterial !== this._sPackingMaterial) {
                                         return;
                                     }
 
@@ -1680,13 +1459,9 @@ sap.ui.define([
             },
 
             onResetForm: function () {
-                var oModel =
-                    this._getOrderEnquiryModel();
+                var oModel = this._getOrderEnquiryModel();
 
-                oModel.setProperty(
-                    "/form",
-                    _createInitialFormData()
-                );
+                oModel.setProperty("/form",_createInitialFormData());
 
                 this._setSelectedBundle("");
 
@@ -1730,150 +1505,145 @@ sap.ui.define([
                     );
                 },
 
-            onShowFinishedInventory:
-                function () {
-                    this._setModelProperty(
-                        "/inventory",
-                        []
-                    );
+            onShowFinishedInventory: function () {
+                this._setModelProperty("/inventory", []);
+                this._setModelProperty("/canPressFinishedInventory", true);
+                this._setModelProperty("/canPressSheetingMaterials", false);
 
-                    this._updateSelectionState();
 
-                    this._showInventory(
-                        this._getText(
-                            "finishedInventory"
+                this._updateSelectionState();
+
+                this._showInventory(this._getText("finishedInventory"));
+            },
+
+            onShowSheetingMaterials: function () {
+                var oModel = this._getOrderEnquiryModel();
+
+                this._setModelProperty("/canPressFinishedInventory", false);
+                this._setModelProperty("/canPressSheetingMaterials", true);
+
+                var oFormData = this._getFormData();
+
+                var aFilterValues = [
+                    [
+                        "Material",
+                        oFormData.materialCode
+                    ],
+                    [
+                        "Plant",
+                        oFormData.location
+                    ],
+                    [
+                        "PACK_TYPE",
+                        oFormData.packingType
+                    ],
+                    [
+                        "INN_DIA",
+                        oFormData.innerDiameter
+                    ],
+                    [
+                        "OUT_DIA",
+                        oFormData.outerDiameter
+                    ]
+                ];
+
+                var aFilters =
+                    aFilterValues
+                        .filter(
+                            function (
+                                aFilterValue
+                            ) {
+                                return Boolean(
+                                    aFilterValue[1]
+                                );
+                            }
                         )
-                    );
-                },
-
-            onShowSheetingMaterials:
-                function () {
-                    var oModel =
-                        this._getOrderEnquiryModel();
-
-                    var oFormData =
-                        this._getFormData();
-
-                    var aFilterValues = [
-                        [
-                            "Material",
-                            oFormData.materialCode
-                        ],
-                        [
-                            "Plant",
-                            oFormData.location
-                        ],
-                        [
-                            "PACK_TYPE",
-                            oFormData.packingType
-                        ],
-                        [
-                            "INN_DIA",
-                            oFormData.innerDiameter
-                        ],
-                        [
-                            "OUT_DIA",
-                            oFormData.outerDiameter
-                        ]
-                    ];
-
-                    var aFilters =
-                        aFilterValues
-                            .filter(
-                                function (
-                                    aFilterValue
-                                ) {
-                                    return Boolean(
+                        .map(
+                            function (
+                                aFilterValue
+                            ) {
+                                return new Filter(
+                                    aFilterValue[0],
+                                    FilterOperator.EQ,
+                                    String(
                                         aFilterValue[1]
-                                    );
-                                }
-                            )
-                            .map(
-                                function (
-                                    aFilterValue
-                                ) {
-                                    return new Filter(
-                                        aFilterValue[0],
-                                        FilterOperator.EQ,
-                                        String(
-                                            aFilterValue[1]
-                                        )
-                                    );
-                                }
-                            );
+                                    )
+                                );
+                            }
+                        );
 
-                    BusyIndicator.show(0);
+                BusyIndicator.show(0);
 
-                    this._oDealerModel.read(
-                        "/Material_sheet_invSet",
-                        {
-                            filters:
-                                aFilters,
+                this._oDealerModel.read(
+                    "/Material_sheet_invSet",
+                    {
+                        filters:
+                            aFilters,
 
-                            success:
-                                function (
-                                    oData
-                                ) {
-                                    BusyIndicator.hide();
+                        success:
+                            function (
+                                oData
+                            ) {
+                                BusyIndicator.hide();
 
-                                    var aInventory =
-                                        (
-                                            oData.results ||
-                                            []
-                                        ).map(
-                                            function (
-                                                oRow
-                                            ) {
-                                                return {
-                                                    selected:
-                                                        false,
+                                var aInventory =
+                                    (
+                                        oData.results ||
+                                        []
+                                    ).map(
+                                        function (
+                                            oRow
+                                        ) {
+                                            return {
+                                                selected:
+                                                    false,
 
-                                                    material:
-                                                        oRow.Material,
+                                                material:
+                                                    oRow.Material,
 
-                                                    length:
-                                                        oRow.LENGTH,
+                                                length:
+                                                    oRow.LENGTH,
 
-                                                    innerDiameter:
-                                                        oRow.INN_DIA,
+                                                innerDiameter:
+                                                    oRow.INN_DIA,
 
-                                                    outerDiameter:
-                                                        oRow.OUT_DIA,
+                                                outerDiameter:
+                                                    oRow.OUT_DIA,
 
-                                                    batchQuantity:
-                                                        oRow.ORD_QTY,
+                                                batchQuantity:
+                                                    oRow.ORD_QTY,
 
-                                                    packingType:
-                                                        oRow.PACK_TYPE
-                                                };
-                                            }
-                                        );
-
-                                    oModel.setProperty(
-                                        "/inventory",
-                                        aInventory
+                                                packingType:
+                                                    oRow.PACK_TYPE
+                                            };
+                                        }
                                     );
 
-                                    this._updateSelectionState();
+                                oModel.setProperty(
+                                    "/inventory",
+                                    aInventory
+                                );
 
-                                    this._showInventory(
-                                        this._getText(
-                                            "materialForSheetingTitle"
-                                        )
-                                    );
-                                }.bind(this),
+                                this._updateSelectionState();
 
-                            error:
-                                function () {
-                                    BusyIndicator.hide();
+                                this._showInventory(
+                                    this._getText(
+                                        "materialForSheetingTitle"
+                                    )
+                                );
+                            }.bind(this),
 
-                                    MessageToast.show(
-                                        "Unable to load materials for sheeting."
-                                    );
-                                }
-                        }
-                    );
-                },
+                        error:
+                            function () {
+                                BusyIndicator.hide();
+
+                                MessageToast.show(
+                                    "Unable to load materials for sheeting."
+                                );
+                            }
+                    }
+                );
+            },
 
             _showInventory: function (
                 sTitle
@@ -1881,10 +1651,7 @@ sap.ui.define([
                 var oModel =
                     this._getOrderEnquiryModel();
 
-                var bCanSearchInventory =
-                    oModel.getProperty(
-                        "/canSearchInventory"
-                    );
+                var bCanSearchInventory = oModel.getProperty("/canSearchInventory");
 
                 if (!bCanSearchInventory) {
                     return;
@@ -1952,79 +1719,65 @@ sap.ui.define([
                     this._updateSelectionState();
                 },
 
-            _updateSelectionState:
-                function () {
-                    var oModel =
-                        this._getOrderEnquiryModel();
+            _updateSelectionState: function () {
+                var oModel = this._getOrderEnquiryModel();
 
-                    var aInventory =
-                        oModel.getProperty(
-                            "/inventory"
-                        ) || [];
+                var aInventory = oModel.getProperty("/inventory") || [];
 
-                    var bAnyInventorySelected =
-                        aInventory.some(
-                            function (
-                                oInventoryItem
-                            ) {
-                                return (
-                                    oInventoryItem.selected
-                                );
-                            }
-                        );
+                var bAnyInventorySelected = aInventory.some(function (oInventoryItem) {
+                    return (
+                        oInventoryItem.selected
+                    );
+                }
+                );
 
-                    var bAllInventorySelected =
-                        aInventory.length > 0 &&
-                        aInventory.every(
-                            function (
-                                oInventoryItem
-                            ) {
-                                return (
-                                    oInventoryItem.selected
-                                );
-                            }
-                        );
+                var bAllInventorySelected = aInventory.length > 0 && aInventory.every(function (oInventoryItem) {
+                    return (
+                        oInventoryItem.selected
+                    );
+                }
+                );
 
-                    var oFormData =
-                        this._getFormData();
+                var oFormData = this._getFormData();
 
-                    var bFormComplete =
-                        Boolean(
-                            oFormData.customer &&
-                            oFormData.location &&
-                            oFormData.materialCode &&
-                            oFormData.packingType
-                        );
+                var bFormComplete =
+                    Boolean(
+                        oFormData.customer &&
+                        oFormData.location &&
+                        oFormData.materialCode &&
+                        oFormData.packingType
+                    );
 
-                    oModel.setProperty(
-                        "/canSearchInventory",
+                oModel.setProperty(
+                    "/canSearchInventory",
+                    bFormComplete
+                );
+
+                oModel.setProperty(
+                    "/hasSelectedInventory",
+                    bAnyInventorySelected
+                );
+
+                oModel.setProperty(
+                    "/allInventorySelected",
+                    bAllInventorySelected
+                );
+
+                oModel.setProperty(
+                    "/canCreateOrder",
+                    Boolean(
+                        bAnyInventorySelected &&
                         bFormComplete
-                    );
-
-                    oModel.setProperty(
-                        "/hasSelectedInventory",
-                        bAnyInventorySelected
-                    );
-
-                    oModel.setProperty(
-                        "/allInventorySelected",
-                        bAllInventorySelected
-                    );
-
-                    oModel.setProperty(
-                        "/canCreateOrder",
-                        Boolean(
-                            bAnyInventorySelected &&
-                            bFormComplete
-                        )
-                    );
-                },
+                    )
+                );
+            },
 
             /* ========================================================= */
             /* Order                                                      */
             /* ========================================================= */
 
             onMoveToOrder: function () {
+
                 MessageToast.show(
                     this._getText(
                         "materialsAddedToOrder"

@@ -513,12 +513,12 @@ sap.ui.define([
 
                 canViewStockBidEvaluation:
                     AuthorizationService.hasScope(
-                        "StockLot.Bid"
+                        "StockLot.Approve"
                     ),
 
                 canViewStockBidReport:
                     AuthorizationService.hasScope(
-                        "StockLot.Bid"
+                        "StockLot.Report"
                     ),
 
                 canViewClaimFlag:
@@ -562,14 +562,9 @@ sap.ui.define([
                 return;
             }
 
-            var oAuthorizationModel =
-                this.getOwnerComponent()
-                    .getModel("authorizationModel");
+            var oAuthorizationModel = this.getOwnerComponent().getModel("authorizationModel");
 
-            var aErpSystems =
-                oAuthorizationModel.getProperty(
-                    "/erpOptions"
-                ) || [];
+            var aErpSystems = oAuthorizationModel.getProperty("/erpOptions") || [];
 
             /*
              * No ERP available

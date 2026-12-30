@@ -1,6 +1,7 @@
 sap.ui.define([
-    "com/itc/dealerportal/utils/formatter"
-], (formatter) => {
+    "com/itc/dealerportal/utils/formatter",
+    "sap/ui/core/format/DateFormat"
+], (formatter, DateFormat) => {
     "use strict";
 
     var UNITS = [
@@ -89,6 +90,16 @@ sap.ui.define([
             return oEndDate > oCurrentDate;
         },
 
+        formatDateDDMMMYYYY: function (sDate) {
+
+            if (!sDate) {
+                return "";
+            }
+
+
+            return DateFormat.getDateInstance({pattern: "dd-MMM-yyyy"}).format(sDate);
+        },
+
         formatDateTime: function (sDateTime) {
             if (!sDateTime) {
                 return "";
@@ -126,6 +137,7 @@ sap.ui.define([
                 hour12: true
             });
         },
+
         amount: fnAmount,
 
         rupee(vValue) {

@@ -123,7 +123,7 @@
         "type": "sap.ui.model.odata.v2.ODataModel",
         "preload": true,
         "settings": {
-          "useBatch": true
+          "useBatch": false
         }
       },
       "customerOdataModel": {
@@ -131,7 +131,7 @@
         "type": "sap.ui.model.odata.v2.ODataModel",
         "preload": true,
         "settings": {
-          "useBatch": true
+          "useBatch": false
         }
       },
       "paymentFinanceOdataModel": {
@@ -139,7 +139,7 @@
         "type": "sap.ui.model.odata.v2.ODataModel",
         "preload": true,
         "settings": {
-          "useBatch": true
+          "useBatch": false
         }
       },
       "salesOdataModel": {
@@ -147,7 +147,7 @@
         "type": "sap.ui.model.odata.v2.ODataModel",
         "preload": true,
         "settings": {
-          "useBatch": true
+          "useBatch": false
         }
       },
       "codeListOdataModel": {
@@ -155,7 +155,7 @@
         "type": "sap.ui.model.odata.v2.ODataModel",
         "preload": true,
         "settings": {
-          "useBatch": true
+          "useBatch": false
         }
       },
       "portalLockOdataModel": {
@@ -163,7 +163,7 @@
         "type": "sap.ui.model.odata.v2.ODataModel",
         "preload": true,
         "settings": {
-          "useBatch": true
+          "useBatch": false
         }
       },
       "favouritesOdataModel": {
@@ -171,7 +171,7 @@
         "type": "sap.ui.model.odata.v2.ODataModel",
         "preload": true,
         "settings": {
-          "useBatch": true
+          "useBatch": false
         }
       },
       "planningOdataModel": {
