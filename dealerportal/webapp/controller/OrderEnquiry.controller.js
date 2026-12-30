@@ -481,6 +481,10 @@ sap.ui.define([
 
                     reelInnerDiameter: oFormData.innerDiameter || "",
 
+                    materialDescription: oFormData.materialDescription || "",
+
+                    saleOrderLocation: oFormData.location,
+
                     fullTruck: false
                 };
 
@@ -492,32 +496,17 @@ sap.ui.define([
 
                                 oDialog.close();
 
-                                this._setSelectedBundle(
-                                    "/" +
-                                    this
-                                        ._oFavouritesModel
-                                        .getKey(
-                                            oCreatedFavourite
-                                        )
-                                );
+                                this._setSelectedBundle("/" +this._oFavouritesModel.getKey(oCreatedFavourite));
 
                                 this._loadFavourites();
 
-                                MessageToast.show(
-                                    this._getText(
-                                        "favouriteSaved"
-                                    )
-                                );
+                                MessageToast.show(this._getText("favouriteSaved"));
                             }.bind(this),
 
                         error: function () {
-                            oDialog.setBusy(
-                                false
-                            );
+                            oDialog.setBusy(false);
 
-                            MessageToast.show(
-                                "Unable to save the favourite."
-                            );
+                            MessageToast.show("Unable to save the favourite.");
                         }.bind(this)
                     }
                 );

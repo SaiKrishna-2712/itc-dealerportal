@@ -220,11 +220,11 @@ sap.ui.define([
         ],
 
         RouteStockBidEvaluation: [
-          "StockLot.Bid"
+          "StockLot.Approve"
         ],
 
         RouteStockBidReport: [
-          "StockLot.Bid"
+          "StockLot.Report"
         ],
 
         RouteStockLotApplication: [
