@@ -12,6 +12,13 @@
         </customHeader>
 
         <content>
+            <VBox alignItems="Center" class="sapUiSmallMargin">
+                <BusyIndicator visible="{= !!${view>/image/busy} }"/>
+                <Image src="{view>/image/src}" visible="{= !!${view>/image/src} }"
+                    width="20rem" densityAware="false" decorative="false" alt="{i18n>planningImageAlt}"/>
+                <Text text="{view>/image/message}" visible="{= !!${view>/image/message} }"/>
+            </VBox>
+
             <FlexBox wrap="Wrap" class="planningDetails sapUiSmallMargin" items="{view>/details}">
                 <VBox class="sapUiSmallMargin" width="16rem">
                     <Label text="{view>label}"/>
