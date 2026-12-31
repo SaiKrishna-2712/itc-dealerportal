@@ -246,7 +246,9 @@ sap.ui.define([
                                 ...oFavourite,
                                 key: oFavourite.bundleKey,
                                 text: oFavourite.favouriteName,
-                                icon: "sap-icon://unfavorite"
+                                icon: "sap-icon://unfavorite",
+                                deleteIcon: "sap-icon://delete",
+                                editIcon: "sap-icon://edit"
                             };
                         });
 
@@ -452,11 +454,11 @@ sap.ui.define([
                 var aCustomers = oModel.getProperty("/customers") || [];
 
                 var oCustomer = aCustomers.find(function (oItem) {
-                            return (
-                                oItem.key === oFormData.customer
-                            );
-                        }
+                    return (
+                        oItem.key === oFormData.customer
                     );
+                }
+                );
 
                 var oPayload = {
                     moduleName: MODULE_NAME,
@@ -471,7 +473,7 @@ sap.ui.define([
 
                     packingType: oFormData.packingType,
 
-                    width: Number( oFormData.width ) || 0,
+                    width: Number(oFormData.width) || 0,
 
                     length: Number(oFormData.length) || 0,
 
@@ -479,36 +481,36 @@ sap.ui.define([
 
                     reelOuterDiameter: Number(oFormData.outerDiameter) || 0,
 
-                    reelInnerDiameter: oFormData.innerDiameter || "",
+                    reelInnerDiameter_code: oFormData.innerDiameter || "",
 
                     materialDescription: oFormData.materialDescription || "",
 
-                    saleOrderLocation: oFormData.location,
+                    saleOrderLocation_code: oFormData.location,
 
                     fullTruck: false
                 };
 
                 oDialog.setBusy(true);
 
-                this._oFavouritesModel.create("/Favourites",oPayload,{
-                        success: function (oCreatedFavourite) {
-                                oDialog.setBusy(false);
+                this._oFavouritesModel.create("/Favourites", oPayload, {
+                    success: function (oCreatedFavourite) {
+                        oDialog.setBusy(false);
 
-                                oDialog.close();
+                        oDialog.close();
 
-                                this._setSelectedBundle("/" +this._oFavouritesModel.getKey(oCreatedFavourite));
+                        this._setSelectedBundle("/" + this._oFavouritesModel.getKey(oCreatedFavourite));
 
-                                this._loadFavourites();
+                        this._loadFavourites();
 
-                                MessageToast.show(this._getText("favouriteSaved"));
-                            }.bind(this),
+                        MessageToast.show(this._getText("favouriteSaved"));
+                    }.bind(this),
 
-                        error: function () {
-                            oDialog.setBusy(false);
+                    error: function () {
+                        oDialog.setBusy(false);
 
-                            MessageToast.show("Unable to save the favourite.");
-                        }.bind(this)
-                    }
+                        MessageToast.show("Unable to save the favourite.");
+                    }.bind(this)
+                }
                 );
             },
 
@@ -565,13 +567,13 @@ sap.ui.define([
                 var oFormData = {
                     bundle: oFavourite.bundleKey || "",
                     customer: oFavourite.customerId || "",
-                    location: oCurrentFormData.location || "",
+                    location: oFavourite.saleOrderLocation_code || "",
                     material: oFavourite.materialNumber || "",
                     materialType: oFavourite.materialType || "",
                     materialDescription: oFavourite.materialDescription || "",
                     materialCode: oFavourite.materialNumber || "",
                     packingType: oFavourite.packingType || "",
-                    innerDiameter: oFavourite.reelInnerDiameter || "",
+                    innerDiameter: oFavourite.reelInnerDiameter_code || "",
                     outerDiameter: oFavourite.reelOuterDiameter || "",
                     width: oFavourite.width || "",
                     length: oFavourite.length || "",
@@ -590,32 +592,21 @@ sap.ui.define([
 
                 this._syncPackingTypes();
 
-                oModel.setProperty("/form/packingType",sPackingType);
+                oModel.setProperty("/form/packingType", sPackingType);
 
                 this._updateSelectionState();
             },
 
             onEditFavourite: function (oEvent) {
-                var oFavourite =
-                    oEvent
-                        .getSource()
-                        .getBindingContext(
-                            "orderEnquiry"
-                        )
-                        .getObject();
+                var oFavourite = oEvent.getSource().getBindingContext("orderEnquiry").getObject();
 
-                this._sEditingFavouritePath =
-                    oFavourite.bundleKey;
+                this._sEditingFavouritePath = "/Favourites(guid'" + oFavourite.ID + "')";
 
                 this._createFavouriteEditDialog();
 
-                this._oFavouriteEditInput
-                    .setValue(
-                        oFavourite.name
-                    );
+                this._oFavouriteEditInput.setValue(oFavourite.name);
 
-                this._oFavouriteEditInput
-                    .setValueState("None");
+                this._oFavouriteEditInput.setValueState("None");
 
                 this._oFavouriteEditDialog.open();
             },
@@ -625,200 +616,112 @@ sap.ui.define([
                     return;
                 }
 
-                this._oFavouriteEditInput =
-                    new Input({
-                        maxLength: 60
-                    });
+                this._oFavouriteEditInput = new Input({
+                    maxLength: 60
+                });
 
-                this._oFavouriteEditDialog =
-                    new Dialog({
-                        title: this._getText(
-                            "editFavouriteTitle"
-                        ),
+                this._oFavouriteEditDialog = new Dialog({
+                    title: this._getText("editFavouriteTitle"),
+                    contentWidth: "24rem",
+                    stretchOnPhone: true,
 
-                        contentWidth: "24rem",
-                        stretchOnPhone: true,
+                    content: [
+                        new Label({
+                            text: this._getText("favouriteNameLabel"),
+                            labelFor: this._oFavouriteEditInput
+                        }),
 
-                        content: [
-                            new Label({
-                                text: this._getText(
-                                    "favouriteNameLabel"
-                                ),
+                        this._oFavouriteEditInput
+                    ],
 
-                                labelFor:
-                                    this
-                                        ._oFavouriteEditInput
-                            }),
+                    beginButton: new Button({
+                        text: this._getText("save"),
+                        type: "Emphasized",
+                        press: this.onSaveFavouriteName.bind(this)
+                    }),
 
-                            this
-                                ._oFavouriteEditInput
-                        ],
+                    endButton: new Button({
+                        text: this._getText("cancel"),
+                        press: function () {
+                            this._oFavouriteEditDialog.close();
+                        }.bind(this)
+                    })
+                }).addStyleClass("sapUiContentPadding");
 
-                        beginButton:
-                            new Button({
-                                text:
-                                    this._getText(
-                                        "save"
-                                    ),
-
-                                type:
-                                    "Emphasized",
-
-                                press:
-                                    this
-                                        .onSaveFavouriteName
-                                        .bind(this)
-                            }),
-
-                        endButton:
-                            new Button({
-                                text:
-                                    this._getText(
-                                        "cancel"
-                                    ),
-
-                                press:
-                                    function () {
-                                        this
-                                            ._oFavouriteEditDialog
-                                            .close();
-                                    }.bind(this)
-                            })
-                    }).addStyleClass(
-                        "sapUiContentPadding"
-                    );
-
-                this.getView().addDependent(
-                    this._oFavouriteEditDialog
-                );
+                this.getView().addDependent(this._oFavouriteEditDialog);
             },
 
             onSaveFavouriteName: function () {
-                var oDialog =
-                    this._oFavouriteEditDialog;
+                var oDialog = this._oFavouriteEditDialog;
 
-                var sFavouriteName =
-                    this
-                        ._oFavouriteEditInput
-                        .getValue()
-                        .trim();
+                var sFavouriteName = this._oFavouriteEditInput.getValue().trim();
 
                 if (!sFavouriteName) {
-                    this
-                        ._oFavouriteEditInput
-                        .setValueState(
-                            "Error"
-                        );
+                    this._oFavouriteEditInput.setValueState("Error");
 
                     return;
                 }
 
                 oDialog.setBusy(true);
 
-                this._oFavouritesModel.update(
-                    this._sEditingFavouritePath,
+                this._oFavouritesModel.update(this._sEditingFavouritePath,
                     {
-                        favouriteName:
-                            sFavouriteName
+                        favouriteName: sFavouriteName
                     },
                     {
-                        success:
-                            function () {
-                                oDialog.setBusy(
-                                    false
-                                );
+                        success: function () {
+                            oDialog.setBusy(false);
 
-                                oDialog.close();
+                            oDialog.close();
 
-                                this._loadFavourites();
-                            }.bind(this),
+                            this._loadFavourites();
+                        }.bind(this),
 
                         error: function () {
-                            oDialog.setBusy(
-                                false
-                            );
+                            oDialog.setBusy(false);
 
-                            MessageToast.show(
-                                "Unable to update the favourite."
-                            );
+                            MessageToast.show("Unable to update the favourite.");
                         }.bind(this)
                     }
                 );
             },
 
             onDeleteFavourite: function (oEvent) {
-                var oFavourite =
-                    oEvent
-                        .getSource()
-                        .getBindingContext(
-                            "orderEnquiry"
-                        )
-                        .getObject();
+                var oFavourite = oEvent.getSource().getBindingContext("orderEnquiry").getObject();
 
-                var sFavouritePath =
-                    oFavourite.bundleKey;
+                var sFavouritePath = "/Favourites(guid'" + oFavourite.ID + "')";
 
-                MessageBox.confirm(
-                    this._getText(
-                        "deleteFavouriteConfirm"
-                    ),
-                    {
-                        actions: [
-                            MessageBox.Action.DELETE,
-                            MessageBox.Action.CANCEL
-                        ],
+                MessageBox.confirm(this._getText("deleteFavouriteConfirm"), {
+                    actions: [
+                        MessageBox.Action.DELETE,
+                        MessageBox.Action.CANCEL
+                    ],
 
-                        emphasizedAction:
-                            MessageBox.Action.DELETE,
+                    emphasizedAction: MessageBox.Action.DELETE,
 
-                        onClose:
-                            function (sAction) {
-                                if (
-                                    sAction !==
-                                    MessageBox.Action.DELETE
-                                ) {
-                                    return;
+                    onClose: function (sAction) {
+                        if (sAction !== MessageBox.Action.DELETE) {
+                            return;
+                        }
+
+                        this._oFavouritesModel.remove(sFavouritePath, {
+                            success: function () {
+                                var sSelectedBundle = this._getOrderEnquiryModel().getProperty("/form/bundle");
+
+                                if (sSelectedBundle === sFavouritePath) {
+                                    this._setSelectedBundle("");
                                 }
 
-                                this
-                                    ._oFavouritesModel
-                                    .remove(
-                                        sFavouritePath,
-                                        {
-                                            success:
-                                                function () {
-                                                    var sSelectedBundle =
-                                                        this
-                                                            ._getOrderEnquiryModel()
-                                                            .getProperty(
-                                                                "/form/bundle"
-                                                            );
+                                this._loadFavourites();
+                            }.bind(this),
 
-                                                    if (
-                                                        sSelectedBundle ===
-                                                        sFavouritePath
-                                                    ) {
-                                                        this
-                                                            ._setSelectedBundle(
-                                                                ""
-                                                            );
-                                                    }
-
-                                                    this._loadFavourites();
-                                                }.bind(
-                                                    this
-                                                ),
-
-                                            error:
-                                                function () {
-                                                    MessageToast.show(
-                                                        "Unable to delete the favourite."
-                                                    );
-                                                }
-                                        }
-                                    );
-                            }.bind(this)
-                    }
+                            error: function () {
+                                MessageToast.show("Unable to delete the favourite.");
+                            }
+                        }
+                        );
+                    }.bind(this)
+                }
                 );
             },
 
@@ -910,36 +813,36 @@ sap.ui.define([
                 var oAuthorizationModel = this.getOwnerComponent().getModel("authorizationModel");
                 var sErp = oAuthorizationModel.getProperty("/selectedErp");
 
-                this._oCodeListModel.read("/Location", {
-                        headers: {"x-erp": sErp},
-                        success:
-                            function (oData) {
-                                var aLocations = ( oData.results || [] ).map(function ( oLocation ) {
-                                            var sLocationCode = String( oLocation.code || "" );
+                this._oCodeListModel.read("/sale_order_location", {
+                    headers: { "x-erp": sErp },
+                    success:
+                        function (oData) {
+                            var aLocations = (oData.results || []).map(function (oLocation) {
+                                var sLocationCode = String(oLocation.code || "");
 
-                                            return {
-                                                key: sLocationCode,
-                                                text: oLocation.description || sLocationCode
-                                            };
-                                        }
-                                    );
-
-                                this._setModelProperty("/locations", aLocations);
-                            }.bind(this),
-
-                        error: function () {
-                            MessageToast.show(
-                                "Unable to load requirement locations."
+                                return {
+                                    key: sLocationCode,
+                                    text: oLocation.description || sLocationCode
+                                };
+                            }
                             );
-                        }
+
+                            this._setModelProperty("/locations", aLocations);
+                        }.bind(this),
+
+                    error: function () {
+                        MessageToast.show(
+                            "Unable to load requirement locations."
+                        );
                     }
+                }
                 );
             },
 
             _loadReelInnerDiameters: function () {
                 var oAuthorizationModel = this.getOwnerComponent().getModel("authorizationModel");
                 var sErp = oAuthorizationModel.getProperty("/selectedErp");
-                this._oSalesModel.read("/getReelInnerDiameters", {
+                this._oCodeListModel.read("/sales_innerDiameter_Data", {
                     headers: {
                         "x-erp": sErp
                     },
@@ -948,28 +851,18 @@ sap.ui.define([
                         var aDiameters = (oData.results || []).map(
                             function (oDiameter) {
                                 return {
-                                    code: String(
-                                        oDiameter.code || ""
-                                    ),
-                                    description: String(
-                                        oDiameter.description || ""
-                                    )
+                                    code: String(oDiameter.code || ""),
+                                    description: String(oDiameter.description || "")
                                 };
                             }
                         );
 
-                        this.getView()
-                            .getModel("reelDiameters")
-                            .setProperty(
-                                "/value",
-                                aDiameters
-                            );
+                        this.getView().getModel("reelDiameters").setProperty("/value", aDiameters);
+
                     }.bind(this),
 
                     error: function () {
-                        MessageToast.show(
-                            "Unable to load Reel Inner Diameter options."
-                        );
+                        MessageToast.show("Unable to load Reel Inner Diameter options.");
                     }
                 });
             },
@@ -978,15 +871,11 @@ sap.ui.define([
             /* Material Value Help                                       */
             /* ========================================================= */
 
-            onMaterialValueHelp: function (
-                oEvent
-            ) {
-                this._oMaterialValueHelpInput =
-                    oEvent.getSource();
+            onMaterialValueHelp: function (oEvent) {
+                this._oMaterialValueHelpInput = oEvent.getSource();
 
                 if (
-                    !this
-                        ._oMaterialValueHelpDialog
+                    !this._oMaterialValueHelpDialog
                 ) {
                     this._loadMaterialValueHelp();
                     return;
@@ -1450,7 +1339,7 @@ sap.ui.define([
             onResetForm: function () {
                 var oModel = this._getOrderEnquiryModel();
 
-                oModel.setProperty("/form",_createInitialFormData());
+                oModel.setProperty("/form", _createInitialFormData());
 
                 this._setSelectedBundle("");
 

@@ -559,14 +559,14 @@
                                             renderType="Bare"
                                         >
                                             <Button
-                                                icon="sap-icon://edit"
+                                                icon="{orderEnquiry>editIcon}"
                                                 type="Transparent"
                                                 tooltip="{i18n>editFavourite}"
                                                 press=".onEditFavourite"
                                             />
 
                                             <Button
-                                                icon="sap-icon://delete"
+                                                icon="{orderEnquiry>deleteIcon}"
                                                 type="Transparent"
                                                 tooltip="{i18n>deleteFavourite}"
                                                 press=".onDeleteFavourite"
