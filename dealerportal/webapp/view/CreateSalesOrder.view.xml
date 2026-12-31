@@ -49,19 +49,19 @@
                         alignItems="Center"
                     >
                         <core:Icon
-                            src="{so>/selectedBundleIcon}"
-                            color="{so>/selectedBundleColor}"
+                            src="{salesOrder>/selectedBundleIcon}"
+                            color="{salesOrder>/selectedBundleColor}"
                         />
                         <ComboBox
                             width="12rem"
-                            selectedKey="{so>/form/bundle}"
-                            items="{so>/bundles}"
+                            selectedKey="{salesOrder>/form/bundle}"
+                            items="{salesOrder>/bundles}"
                             selectionChange=".onBundleChange"
                         >
                             <core:ListItem
-                                key="{so>key}"
-                                text="{so>text}"
-                                icon="{so>icon}"
+                                key="{salesOrder>key}"
+                                text="{salesOrder>text}"
+                                icon="{salesOrder>icon}"
                             />
                         </ComboBox>
                         <layoutData>
@@ -93,8 +93,8 @@
                             <ToolbarSpacer />
                             <Button
                                 type="Transparent"
-                                tooltip="{= ${so>/entryExpanded} === false ? ${i18n>expandSalesOrderEntry} : ${i18n>collapseSalesOrderEntry} }"
-                                icon="{= ${so>/entryExpanded} === false ? 'sap-icon://slim-arrow-down' : 'sap-icon://slim-arrow-up' }"
+                                tooltip="{= ${salesOrder>/entryExpanded} === false ? ${i18n>expandSalesOrderEntry} : ${i18n>collapseSalesOrderEntry} }"
+                                icon="{= ${salesOrder>/entryExpanded} === false ? 'sap-icon://slim-arrow-down' : 'sap-icon://slim-arrow-up' }"
                                 press=".onToggleEntryPanel"
                             />
                         </OverflowToolbar>
@@ -103,7 +103,7 @@
                         <VBox
                             class="sapUiSmallMargin"
                             renderType="Bare"
-                            visible="{= ${so>/entryExpanded} !== false }"
+                            visible="{= ${salesOrder>/entryExpanded} !== false }"
                         >
                             <grid:CSSGrid
                                 class="dpCsoFormGrid"
@@ -119,13 +119,13 @@
                                     <ComboBox
                                         id="soCustomer"
                                         width="100%"
-                                        selectedKey="{so>/form/customer}"
+                                        selectedKey="{salesOrder>/form/customer}"
                                         selectionChange=".onFormChange"
-                                        items="{so>/customers}"
+                                        items="{salesOrder>/customers}"
                                     >
                                         <core:Item
-                                            key="{so>key}"
-                                            text="{so>text}"
+                                            key="{salesOrder>key}"
+                                            text="{salesOrder>text}"
                                         />
                                     </ComboBox>
                                 </VBox>
@@ -138,13 +138,13 @@
                                     <ComboBox
                                         id="soOrderType"
                                         width="100%"
-                                        selectedKey="{so>/form/orderType}"
+                                        selectedKey="{salesOrder>/form/orderType}"
                                         selectionChange=".onFormChange"
-                                        items="{so>/orderTypes}"
+                                        items="{salesOrder>/orderTypes}"
                                     >
                                         <core:Item
-                                            key="{so>key}"
-                                            text="{so>text}"
+                                            key="{salesOrder>key}"
+                                            text="{salesOrder>text}"
                                         />
                                     </ComboBox>
                                 </VBox>
@@ -156,7 +156,7 @@
                                     />
                                     <Input
                                         id="soEndUseSegment"
-                                        value="{so>/form/endUseSegment}"
+                                        value="{salesOrder>/form/endUseSegment}"
                                         showValueHelp="true"
                                         valueHelpRequest=".onValueHelp"
                                         change=".onFormChange"
@@ -170,7 +170,7 @@
                                     />
                                     <Input
                                         id="soConvertingPartner"
-                                        value="{so>/form/convertingPartner}"
+                                        value="{salesOrder>/form/convertingPartner}"
                                         placeholder="{i18n>selectPartner}"
                                         showValueHelp="true"
                                         valueHelpRequest=".onValueHelp"
@@ -186,13 +186,13 @@
                                     <ComboBox
                                         id="soOrderMethod"
                                         width="100%"
-                                        selectedKey="{so>/form/orderMethod}"
+                                        selectedKey="{salesOrder>/form/orderMethod}"
                                         selectionChange=".onFormChange"
-                                        items="{so>/orderMethods}"
+                                        items="{salesOrder>/orderMethods}"
                                     >
                                         <core:Item
-                                            key="{so>key}"
-                                            text="{so>text}"
+                                            key="{salesOrder>key}"
+                                            text="{salesOrder>text}"
                                         />
                                     </ComboBox>
                                 </VBox>
@@ -206,13 +206,13 @@
                                         id="soLoadingPattern"
                                         width="100%"
                                         placeholder="{i18n>selectPattern}"
-                                        selectedKey="{so>/form/loadingPattern}"
+                                        selectedKey="{salesOrder>/form/loadingPattern}"
                                         selectionChange=".onFormChange"
-                                        items="{so>/loadingPatterns}"
+                                        items="{salesOrder>/loadingPatterns}"
                                     >
                                         <core:Item
-                                            key="{so>key}"
-                                            text="{so>text}"
+                                            key="{salesOrder>key}"
+                                            text="{salesOrder>text}"
                                         />
                                     </ComboBox>
                                 </VBox>
@@ -224,7 +224,7 @@
                                     />
                                     <Input
                                         id="soConsignee"
-                                        value="{so>/form/consignee}"
+                                        value="{salesOrder>/form/consignee}"
                                         placeholder="{i18n>selectConsignee}"
                                         showValueHelp="true"
                                         valueHelpRequest=".onValueHelp"
@@ -239,7 +239,7 @@
                                     />
                                     <Input
                                         id="soPONumber"
-                                        value="{so>/form/poNumber}"
+                                        value="{salesOrder>/form/poNumber}"
                                         placeholder="{i18n>enterPONumber}"
                                         change=".onFormChange"
                                     />
@@ -253,7 +253,7 @@
                                     <DatePicker
                                         id="soPODate"
                                         width="100%"
-                                        value="{so>/form/poDate}"
+                                        value="{salesOrder>/form/poDate}"
                                         valueFormat="yyyy-MM-dd"
                                         displayFormat="dd/MM/yyyy"
                                         change=".onFormChange"
@@ -268,13 +268,13 @@
                                     <ComboBox
                                         id="soFullTruck"
                                         width="100%"
-                                        selectedKey="{so>/form/fullTruck}"
+                                        selectedKey="{salesOrder>/form/fullTruck}"
                                         selectionChange=".onFormChange"
-                                        items="{so>/yesNoOptions}"
+                                        items="{salesOrder>/yesNoOptions}"
                                     >
                                         <core:Item
-                                            key="{so>key}"
-                                            text="{so>text}"
+                                            key="{salesOrder>key}"
+                                            text="{salesOrder>text}"
                                         />
                                     </ComboBox>
                                 </VBox>
@@ -287,13 +287,13 @@
                                     <ComboBox
                                         id="soVehiclePreference"
                                         width="100%"
-                                        selectedKey="{so>/form/vehiclePreference}"
+                                        selectedKey="{salesOrder>/form/vehiclePreference}"
                                         selectionChange=".onFormChange"
-                                        items="{so>/vehiclePreferences}"
+                                        items="{salesOrder>/vehiclePreferences}"
                                     >
                                         <core:Item
-                                            key="{so>key}"
-                                            text="{so>text}"
+                                            key="{salesOrder>key}"
+                                            text="{salesOrder>text}"
                                         />
                                     </ComboBox>
                                 </VBox>
@@ -331,7 +331,7 @@
                 <Panel
                     class="dpCsoPanel sapUiSmallMarginTop sapUiNoContentPadding"
                     expandable="false"
-                    visible="{so>/showOrderLines}"
+                    visible="{salesOrder>/showOrderLines}"
                 >
                     <headerToolbar>
                         <OverflowToolbar>
@@ -366,7 +366,7 @@
                             <Button
                                 text="{i18n>delete}"
                                 icon="sap-icon://delete"
-                                enabled="{so>/hasSelectedLine}"
+                                enabled="{salesOrder>/hasSelectedLine}"
                                 press=".onDeleteLines"
                             />
                         </OverflowToolbar>
@@ -382,7 +382,7 @@
                                 class="dpSalesOrderLineTable sapUiSizeCompact"
                                 width="100%"
                                 fixedLayout="false"
-                                items="{so>/lines}"
+                                items="{salesOrder>/lines}"
                             >
                                 <columns>
                                     <Column
@@ -391,7 +391,7 @@
                                     >
                                         <CheckBox
                                             select=".onSelectAllLines"
-                                            selected="{so>/allLinesSelected}"
+                                            selected="{salesOrder>/allLinesSelected}"
                                         />
                                     </Column>
                                     <Column width="5rem">
@@ -452,82 +452,82 @@
                                     <ColumnListItem vAlign="Middle">
                                         <cells>
                                             <CheckBox
-                                                selected="{so>selected}"
+                                                selected="{salesOrder>selected}"
                                                 select=".onLineSelectionChange"
                                             />
-                                            <Text text="{so>itemNumber}" />
+                                            <Text text="{salesOrder>itemNumber}" />
                                             <Input
-                                                value="{so>materialNumber}"
+                                                value="{salesOrder>materialNumber}"
                                                 placeholder="{i18n>materialSelect}"
                                                 showValueHelp="true"
                                                 valueHelpRequest=".onValueHelp"
                                                 change=".onLineChange"
                                             />
                                             <Input
-                                                value="{so>materialDescription}"
+                                                value="{salesOrder>materialDescription}"
                                                 placeholder="{i18n>placeholder}"
                                                 change=".onLineChange"
                                             />
                                             <Input
-                                                value="{so>orderQuantity}"
+                                                value="{salesOrder>orderQuantity}"
                                                 placeholder="{i18n>enterQuantity}"
                                                 type="Number"
                                                 change=".onLineChange"
                                             />
-                                            <Text text="{so>uom}" />
+                                            <Text text="{salesOrder>uom}" />
                                             <ComboBox
                                                 width="100%"
                                                 placeholder="{i18n>selectLocation}"
-                                                selectedKey="{so>billingLocation}"
+                                                selectedKey="{salesOrder>billingLocation}"
                                                 selectionChange=".onLineChange"
-                                                items="{so>/billingLocations}"
+                                                items="{salesOrder>/billingLocations}"
                                             >
                                                 <core:Item
-                                                    key="{so>key}"
-                                                    text="{so>text}"
+                                                    key="{salesOrder>key}"
+                                                    text="{salesOrder>text}"
                                                 />
                                             </ComboBox>
                                             <DatePicker
                                                 width="100%"
                                                 placeholder="{i18n>datePlaceholder}"
-                                                value="{so>requiredDeliveryDate}"
+                                                value="{salesOrder>requiredDeliveryDate}"
                                                 valueFormat="yyyy-MM-dd"
                                                 displayFormat="dd/MM/yyyy"
                                                 change=".onLineChange"
                                             />
                                             <Input
-                                                value="{so>deliveryAddress}"
+                                                value="{salesOrder>deliveryAddress}"
                                                 placeholder="{i18n>select}"
                                                 showValueHelp="true"
                                                 valueHelpRequest=".onValueHelp"
                                                 change=".onLineChange"
                                             />
                                             <Input
-                                                value="{so>endUse}"
+                                                value="{salesOrder>endUse}"
                                                 placeholder="{i18n>placeholder}"
                                                 change=".onLineChange"
                                             />
                                             <ComboBox
                                                 width="100%"
                                                 placeholder="{i18n>select}"
-                                                selectedKey="{so>packingType}"
+                                                selectedKey="{salesOrder>packingType}"
                                                 selectionChange=".onLineChange"
-                                                items="{so>/packingTypes}"
+                                                items="{salesOrder>/packingTypes}"
                                             >
                                                 <core:Item
-                                                    key="{so>key}"
-                                                    text="{so>text}"
+                                                    key="{salesOrder>key}"
+                                                    text="{salesOrder>text}"
                                                 />
                                             </ComboBox>
                                             <ComboBox
                                                 width="100%"
                                                 placeholder="{i18n>select}"
-                                                selectedKey="{so>conversionPacking}"
-                                                items="{so>/conversionPackingOptions}"
+                                                selectedKey="{salesOrder>conversionPacking}"
+                                                items="{salesOrder>/conversionPackingOptions}"
                                             >
                                                 <core:Item
-                                                    key="{so>key}"
-                                                    text="{so>text}"
+                                                    key="{salesOrder>key}"
+                                                    text="{salesOrder>text}"
                                                 />
                                             </ComboBox>
                                         </cells>
@@ -556,7 +556,7 @@
                 <Button
                     text="{i18n>createOrder}"
                     type="Emphasized"
-                    enabled="{so>/canCreateOrder}"
+                    enabled="{salesOrder>/canCreateOrder}"
                     press=".onCreateOrder"
                 />
             </OverflowToolbar>
@@ -590,7 +590,7 @@
                 <content>
                     <VBox class="sapUiSmallMargin">
                         <Table
-                            items="{so>/favorites}"
+                            items="{salesOrder>/favorites}"
                             growing="false"
                         >
                             <columns>
@@ -614,11 +614,11 @@
                                 <ColumnListItem vAlign="Middle">
                                     <cells>
                                         <Link
-                                            text="{so>name}"
+                                            text="{salesOrder>name}"
                                             press=".onFavouriteSelect"
                                         />
-                                        <Text text="{so>customerName}" />
-                                        <Text text="{so>lastUpdated}" />
+                                        <Text text="{salesOrder>customerName}" />
+                                        <Text text="{salesOrder>lastUpdated}" />
                                         <HBox
                                             justifyContent="Center"
                                             renderType="Bare"

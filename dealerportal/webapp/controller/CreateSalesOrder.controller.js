@@ -171,7 +171,7 @@ sap.ui.define([
     return Controller.extend("com.itc.dealerportal.controller.CreateSalesOrder", {
 
         onInit: function () {
-            this.getView().setModel(new JSONModel(createData()), "so");
+            this.getView().setModel(new JSONModel(createData()), "salesOrder");
         },
 
         _text: function (sKey) {
@@ -185,7 +185,7 @@ sap.ui.define([
         onBundleChange: function (oEvent) {
             var oItem = oEvent.getParameter("selectedItem");
             var sIcon = oItem && oItem.getIcon ? oItem.getIcon() : "sap-icon://unfavorite";
-            var oModel = this.getView().getModel("so");
+            var oModel = this.getView().getModel("salesOrder");
 
             oModel.setProperty("/selectedBundleIcon", sIcon);
             oModel.setProperty("/selectedBundleColor", sIcon === "sap-icon://favorite" ? "#e3b341" : "#6a6d70");
@@ -228,7 +228,7 @@ sap.ui.define([
                 this.getView().addDependent(this._oFavouriteSaveDialog);
             }
 
-            var oModel = this.getView().getModel("so");
+            var oModel = this.getView().getModel("salesOrder");
             var oBundle = (oModel.getProperty("/bundles") || []).find(function (oItem) {
                 return oItem.key === oModel.getProperty("/form/bundle");
             });
@@ -246,7 +246,7 @@ sap.ui.define([
                 return;
             }
 
-            var oModel = this.getView().getModel("so");
+            var oModel = this.getView().getModel("salesOrder");
             var oForm = Object.assign({}, oModel.getProperty("/form"));
             var sBundleKey = oForm.bundle;
             var aBundles = oModel.getProperty("/bundles") || [];
@@ -304,8 +304,8 @@ sap.ui.define([
         },
 
         onFavouriteSelect: function (oEvent) {
-            var oFavorite = oEvent.getSource().getBindingContext("so").getObject();
-            var oModel = this.getView().getModel("so");
+            var oFavorite = oEvent.getSource().getBindingContext("salesOrder").getObject();
+            var oModel = this.getView().getModel("salesOrder");
             var oForm = Object.assign({}, oModel.getProperty("/form"), oFavorite.form);
 
             oModel.setProperty("/form", oForm);
@@ -322,7 +322,7 @@ sap.ui.define([
         },
 
         onEditFavourite: function (oEvent) {
-            var oContext = oEvent.getSource().getBindingContext("so");
+            var oContext = oEvent.getSource().getBindingContext("salesOrder");
             this._sEditingFavouritePath = oContext.getPath();
 
             var oFavorite = oContext.getObject();
@@ -369,7 +369,7 @@ sap.ui.define([
                 return;
             }
 
-            var oModel = this.getView().getModel("so");
+            var oModel = this.getView().getModel("salesOrder");
             var oFavorite = oModel.getProperty(this._sEditingFavouritePath);
 
             oFavorite.name = sName;
@@ -386,8 +386,8 @@ sap.ui.define([
         },
 
         onDeleteFavourite: function (oEvent) {
-            var sPath = oEvent.getSource().getBindingContext("so").getPath();
-            var oModel = this.getView().getModel("so");
+            var sPath = oEvent.getSource().getBindingContext("salesOrder").getPath();
+            var oModel = this.getView().getModel("salesOrder");
             var oFavorite = oModel.getProperty(sPath);
 
             MessageBox.confirm(this._text("deleteFavouriteConfirm"), {
@@ -440,7 +440,7 @@ sap.ui.define([
         },
 
         _updateState: function () {
-            var oModel = this.getView().getModel("so");
+            var oModel = this.getView().getModel("salesOrder");
             var oForm = oModel.getProperty("/form");
 
             var aRequiredFormFields = [
@@ -489,7 +489,7 @@ sap.ui.define([
 
         onSelectAllLines: function (oEvent) {
             var bSelected = oEvent.getParameter("selected");
-            var oModel = this.getView().getModel("so");
+            var oModel = this.getView().getModel("salesOrder");
             var aLines = oModel.getProperty("/lines") || [];
 
             aLines.forEach(function (oLine) {
@@ -505,7 +505,7 @@ sap.ui.define([
         },
 
         onAddRow: function () {
-            var oModel = this.getView().getModel("so");
+            var oModel = this.getView().getModel("salesOrder");
             var aLines = oModel.getProperty("/lines") || [];
 
             aLines.push(createLine((aLines.length + 1) * 10));
@@ -515,7 +515,7 @@ sap.ui.define([
         },
 
         onDeleteLines: function () {
-            var oModel = this.getView().getModel("so");
+            var oModel = this.getView().getModel("salesOrder");
             var aLines = (oModel.getProperty("/lines") || []).filter(function (oLine) {
                 return !oLine.selected;
             });
@@ -533,7 +533,7 @@ sap.ui.define([
         },
 
         onCopyLines: function () {
-            var oModel = this.getView().getModel("so");
+            var oModel = this.getView().getModel("salesOrder");
             var aLines = oModel.getProperty("/lines") || [];
             var aSelected = aLines.filter(function (oLine) {
                 return oLine.selected;
@@ -562,7 +562,7 @@ sap.ui.define([
         },
 
         onReset: function () {
-            var oModel = this.getView().getModel("so");
+            var oModel = this.getView().getModel("salesOrder");
             var oDefaults = createData();
 
             oModel.setProperty("/form", oDefaults.form);
@@ -575,7 +575,7 @@ sap.ui.define([
         onProceed: function () {
             this._updateState();
 
-            var oModel = this.getView().getModel("so");
+            var oModel = this.getView().getModel("salesOrder");
             oModel.setProperty("/showOrderLines", true);
 
             if (!oModel.getProperty("/isEntryComplete")) {
